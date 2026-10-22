@@ -1,0 +1,69 @@
+package io.github.hanryu27.openiptv.core.data.di
+
+import android.content.ContentResolver
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.room.Room
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
+import io.github.hanryu27.openiptv.core.data.network.DefaultPlaylistOpener
+import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
+import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
+import io.github.hanryu27.openiptv.core.data.work.WorkRefreshScheduler
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DataModule {
+    @Provides
+    @Singleton
+    fun database(
+        @ApplicationContext context: Context,
+    ): OpenIptvDatabase = Room.databaseBuilder(context, OpenIptvDatabase::class.java, OpenIptvDatabase.NAME).build()
+
+    @Provides
+    @Singleton
+    fun settingsStore(
+        @ApplicationContext context: Context,
+    ): DataStore<Preferences> = PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
+
+    @Provides
+    fun contentResolver(
+        @ApplicationContext context: Context,
+    ): ContentResolver = context.contentResolver
+
+    /** Cliente compartido por la descarga de listas, la reproducción y la carga de logos. */
+    @Provides
+    @Singleton
+    fun okHttpClient(): OkHttpClient =
+        OkHttpClient
+            .Builder()
+            .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .build()
+
+    private const val CONNECT_TIMEOUT_SECONDS = 15L
+    private const val READ_TIMEOUT_SECONDS = 30L
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataBindings {
+    @Binds
+    abstract fun playlistOpener(impl: DefaultPlaylistOpener): PlaylistOpener
+
+    @Binds
+    abstract fun refreshScheduler(impl: WorkRefreshScheduler): RefreshScheduler
+}
