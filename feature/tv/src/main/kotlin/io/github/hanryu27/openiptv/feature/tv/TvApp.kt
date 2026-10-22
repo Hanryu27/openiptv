@@ -10,11 +10,15 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.ui.navigation.popKeepingRoot
 import io.github.hanryu27.openiptv.feature.tv.home.HomeScreen
+import io.github.hanryu27.openiptv.feature.tv.player.TvPlayerScreen
 import io.github.hanryu27.openiptv.feature.tv.sources.TvSourceEditorScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
 private data object Home : NavKey
+
+@Serializable
+private data object Player : NavKey
 
 /** [sourceId] `null` = fuente nueva. Si el fichero ya se eligió, vienen [fileUri] y [fileLabel]. */
 @Serializable
@@ -41,6 +45,7 @@ fun TvApp() {
             entryProvider {
                 entry<Home> {
                     HomeScreen(
+                        onOpenPlayer = { backStack.add(Player) },
                         onAddUrl = { backStack.add(SourceEditor(null, SourceType.M3U_URL)) },
                         onAddFile = {
                             uri,
@@ -50,6 +55,9 @@ fun TvApp() {
                         },
                         onEditSource = { id -> backStack.add(SourceEditor(id, SourceType.M3U_URL)) },
                     )
+                }
+                entry<Player> {
+                    TvPlayerScreen(onClose = { backStack.popKeepingRoot() })
                 }
                 entry<SourceEditor> { key ->
                     TvSourceEditorScreen(

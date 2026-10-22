@@ -42,4 +42,26 @@
     <string name="tv_editor_saving">Downloading the playlist…</string>
     <string name="tv_editor_import_failed">The source was saved, but the playlist could not be downloaded.</string>
     <string name="tv_editor_keyboard_hint">Press OK on a field to type with the on-screen keyboard.</string>
+
+    <!-- Canales, favoritos y recientes -->
+    <string name="tv_channels_title">Channels</string>
+    <string name="tv_channels_search">Search</string>
+    <string name="tv_channels_search_hint">Search channels</string>
+    <string name="tv_channels_search_clear">Clear search: “%1$s”</string>
+    <string name="tv_channels_no_results">No channel matches “%1$s”.</string>
+    <string name="tv_channels_no_sources">You have no playlists yet. Add one in Sources.</string>
+    <string name="tv_channels_all_sources">All</string>
+    <string name="tv_channels_empty">This playlist has no channels</string>
+    <string name="tv_favorites_title">Favorites</string>
+    <string name="tv_favorites_empty">No favorites. Tap a channel\'s star to add it here.</string>
+    <string name="tv_favorites_move_up">Move up</string>
+    <string name="tv_favorites_move_down">Move down</string>
+    <string name="tv_recents_title">Recent</string>
+    <string name="tv_recents_empty">The last channels you watch will show up here.</string>
+    <string name="tv_favorite_add">Add to favorites</string>
+    <string name="tv_favorite_remove">Remove from favorites</string>
+    <plurals name="tv_channels_group_count">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
 </resources>

@@ -42,4 +42,26 @@
     <string name="tv_editor_saving">Descargando la lista…</string>
     <string name="tv_editor_import_failed">La fuente se ha guardado, pero no se pudo descargar la lista.</string>
     <string name="tv_editor_keyboard_hint">Pulsa OK sobre un campo para escribirlo con el teclado en pantalla.</string>
+
+    <!-- Canales, favoritos y recientes -->
+    <string name="tv_channels_title">Canales</string>
+    <string name="tv_channels_search">Buscar</string>
+    <string name="tv_channels_search_hint">Buscar canales</string>
+    <string name="tv_channels_search_clear">Quitar búsqueda: «%1$s»</string>
+    <string name="tv_channels_no_results">Ningún canal coincide con «%1$s».</string>
+    <string name="tv_channels_no_sources">Aún no tienes listas. Añade una en Fuentes.</string>
+    <string name="tv_channels_all_sources">Todas</string>
+    <string name="tv_channels_empty">Esta lista no tiene canales</string>
+    <string name="tv_favorites_title">Favoritos</string>
+    <string name="tv_favorites_empty">Sin favoritos. Marca la estrella de un canal para añadirlo aquí.</string>
+    <string name="tv_favorites_move_up">Subir</string>
+    <string name="tv_favorites_move_down">Bajar</string>
+    <string name="tv_recents_title">Recientes</string>
+    <string name="tv_recents_empty">Aquí aparecerán los últimos canales que veas.</string>
+    <string name="tv_favorite_add">Añadir a favoritos</string>
+    <string name="tv_favorite_remove">Quitar de favoritos</string>
+    <plurals name="tv_channels_group_count">
+        <item quantity="one">%1$d canal</item>
+        <item quantity="other">%1$d canales</item>
+    </plurals>
 </resources>
