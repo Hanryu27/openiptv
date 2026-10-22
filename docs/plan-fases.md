@@ -24,11 +24,16 @@ Hecho cuando: CI en verde, la APK se instala en móvil y Chromecast y aparece en
 Requisitos: REQ-SRC-01 a 06 y 08, REQ-CH-01 a 06, REQ-PLAY-01 a 08.
 
 Orden sugerido:
-1. Room + repositorios + importación de lista por URL y por fichero.
-2. `PlaybackService` con ExoPlayer y `MediaController`.
-3. Pantallas móviles: fuentes, grupos/canales, búsqueda, favoritos, recientes, reproductor.
-4. Segundo plano, PiP, modo solo audio, reconexión.
-5. Refresco periódico.
+
+- [x] 1. Room + repositorios + importación de lista por URL y por fichero.
+- [x] 2. `PlaybackService` con ExoPlayer y `MediaController`.
+- [x] 3. Pantallas móviles: fuentes, grupos/canales, búsqueda, favoritos, recientes, reproductor.
+- [x] 4. Segundo plano, PiP, modo solo audio, reconexión.
+- [x] 5. Refresco periódico.
+
+Pendiente de F1 (aplazado a F2, ver D15 en `decisiones.md`):
+
+- [ ] Extensión FFmpeg de Media3 como respaldo de audio AC3/E-AC3/MP2 (parte de REQ-PLAY-05). Mientras tanto se usan los decodificadores del dispositivo.
 
 Hecho cuando: Alejandro puede añadir su lista M3U por URL y por fichero, y ver y escuchar canales en el móvil.
 

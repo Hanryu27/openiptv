@@ -17,6 +17,10 @@ Tomadas con Alejandro el 22 de octubre de 2026. Si algo de aquí parece equivoca
 | D11 | LibVLC no se incluye de entrada; solo si ExoPlayer no abre streams relevantes. | Peso (~20-30 MB por arquitectura) y licencia LGPL. |
 | D12 | API mínima 26 (Android 8). | Cubre más dispositivos con poco coste; Auto exige Android 9 en el móvil y se comprueba en tiempo de ejecución. |
 | D13 | Paquete `io.github.hanryu27.openiptv` (definitivo). | Sin dominio propio; convención de proyectos libres en GitHub. |
+| D14 | Se permite el tráfico HTTP sin cifrar (`usesCleartextTraffic`). | La mayoría de listas y streams IPTV usan `http://`; sin esto no funcionarían. Decidido con Alejandro al empezar F1. |
+| D15 | La extensión FFmpeg de Media3 se aplaza a F2; en F1 solo se usan los decodificadores del dispositivo. | No se publica en Maven y hay que compilarla; `arquitectura.md` permitía aplazarla. REQ-PLAY-05 queda parcial hasta entonces. |
+| D16 | Navegación móvil con Navigation 3 (`androidx.navigation3`). | Librería de navegación actual de AndroidX para Compose; estado de pila propio y sencillo. |
+| D17 | Tests de la capa de datos con Robolectric (Room real en memoria, WorkManager de pruebas). | Software libre y corre en CI sin emulador; los parsers siguen siendo JVM puros. |
 
 ## Pendientes de confirmar
 
