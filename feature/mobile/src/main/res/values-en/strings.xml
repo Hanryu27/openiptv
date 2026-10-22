@@ -1,4 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hello_mobile">Hello from the phone</string>
+    <!-- Navigation -->
+    <string name="tab_channels">Channels</string>
+    <string name="tab_favorites">Favorites</string>
+    <string name="tab_recents">Recent</string>
+    <string name="tab_sources">Sources</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="retry">Retry</string>
+
+    <!-- Channels -->
+    <string name="channels_title">Channels</string>
+    <string name="channels_search">Search channels</string>
+    <string name="channels_search_hint">Search by name</string>
+    <string name="channels_search_close">Close search</string>
+    <string name="channels_no_results">No results</string>
+    <string name="channels_no_results_message">No channel matches “%1$s”.</string>
+    <string name="channels_no_sources">You have no playlists yet</string>
+    <string name="channels_no_sources_message">Add an M3U playlist by URL or from a file to see your channels.</string>
+    <string name="channels_add_source">Add playlist</string>
+    <string name="channels_empty">This playlist has no channels</string>
+    <string name="channels_all_sources">All</string>
+    <plurals name="channels_group_count">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
+    <string name="channels_manage_groups">Manage groups</string>
+    <string name="channels_manage_groups_done">Finish managing groups</string>
+    <string name="channels_hide_group">Hide group</string>
+    <string name="channels_show_group">Show group</string>
+    <string name="channels_all_hidden">All groups are hidden</string>
+    <string name="channels_all_hidden_message">Use “Manage groups” to show them again.</string>
+
+    <!-- Favorites and recents -->
+    <string name="favorites_title">Favorites</string>
+    <string name="favorites_empty">No favorites</string>
+    <string name="favorites_empty_message">Tap a channel\'s star to add it here.</string>
+    <string name="favorites_move_up">Move up</string>
+    <string name="favorites_move_down">Move down</string>
+    <string name="recents_title">Recent</string>
+    <string name="recents_empty">No recent channels</string>
+    <string name="recents_empty_message">The last channels you watch will show up here.</string>
+
+    <!-- Sources -->
+    <string name="sources_title">Sources</string>
+    <string name="sources_empty">No sources</string>
+    <string name="sources_empty_message">Add your first M3U playlist.</string>
+    <string name="sources_add">Add source</string>
+    <string name="sources_add_url">From a URL</string>
+    <string name="sources_add_file">From a file</string>
+    <string name="sources_refresh">Refresh</string>
+    <string name="sources_refresh_all">Refresh all</string>
+    <string name="sources_edit">Edit</string>
+    <string name="sources_more">More options</string>
+    <string name="sources_refreshing">Refreshing…</string>
+    <string name="sources_never_refreshed">Not downloaded yet</string>
+    <string name="sources_updated">Updated %1$s</string>
+    <string name="sources_type_url">URL playlist</string>
+    <string name="sources_type_file">Local file</string>
+    <string name="sources_delete_title">Delete “%1$s”?</string>
+    <string name="sources_delete_message">Its channels, favorites and recents will be deleted too.</string>
+    <string name="sources_failed_prefix">Could not refresh: %1$s</string>
+
+    <!-- Source editor -->
+    <string name="editor_title_new">New source</string>
+    <string name="editor_title_edit">Edit source</string>
+    <string name="editor_name">Name</string>
+    <string name="editor_url">Playlist URL</string>
+    <string name="editor_file">File</string>
+    <string name="editor_choose_file">Choose file</string>
+    <string name="editor_change_file">Change file</string>
+    <string name="editor_no_file">No file chosen</string>
+    <string name="editor_user_agent">User-Agent (optional)</string>
+    <string name="editor_referer">Referer (optional)</string>
+    <string name="editor_interval">Automatic refresh</string>
+    <string name="editor_interval_off">Off</string>
+    <string name="editor_interval_6">Every 6 hours</string>
+    <string name="editor_interval_12">Every 12 hours</string>
+    <string name="editor_interval_24">Every 24 hours</string>
+    <string name="editor_saving">Downloading the playlist…</string>
+    <string name="editor_error_name">Enter a name</string>
+    <string name="editor_error_url_required">Enter the playlist address</string>
+    <string name="editor_error_url_invalid">Must be a valid http:// or https:// URL</string>
+    <string name="editor_error_file_required">Choose a file</string>
+    <string name="editor_import_failed">The source was saved, but the playlist could not be downloaded.</string>
+
+    <!-- Import errors -->
+    <string name="import_error_invalid_url">The address is not a valid http or https URL.</string>
+    <string name="import_error_unreachable">Could not reach the server. Check the address and your connection.</string>
+    <string name="import_error_http_auth">The server denied access (error %1$d). Check the address, User-Agent and Referer.</string>
+    <string name="import_error_http_not_found">The playlist does not exist at that address (error %1$d).</string>
+    <string name="import_error_http_other">The server responded with error %1$d.</string>
+    <string name="import_error_file_unavailable">The file cannot be read. Choose it again.</string>
+    <string name="import_error_empty">The playlist is empty or has no channels.</string>
+    <string name="import_error_not_playlist">The content is not an M3U playlist.</string>
+    <string name="import_error_unknown">Unexpected error while importing the playlist.</string>
+
+    <!-- Player -->
+    <string name="player_back">Leave player</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_previous">Previous channel</string>
+    <string name="player_next">Next channel</string>
+    <string name="player_audio_only">Audio only</string>
+    <string name="player_audio_only_on">Audio only is on</string>
+    <string name="player_audio_only_note">Audio only: video is still being downloaded.</string>
+    <string name="player_tracks">Audio and subtitles</string>
+    <string name="player_audio_tracks">Audio</string>
+    <string name="player_text_tracks">Subtitles</string>
+    <string name="player_text_off">Off</string>
+    <string name="player_pip">Picture-in-picture</string>
+    <string name="player_reconnecting">Reconnecting… (%1$d of 3)</string>
+    <string name="player_data_warning_title">Audio-only mode</string>
+    <string name="player_data_warning_message">Sound keeps playing with the screen off, but the video is still downloaded, so data usage stays the same.</string>
+    <string name="player_data_warning_confirm">Got it</string>
+    <string name="player_error_network">Could not reach the channel. Check your connection.</string>
+    <string name="player_error_forbidden">The server denied access to the channel (403).</string>
+    <string name="player_error_not_found">The channel is no longer available on the server (404).</string>
+    <string name="player_error_unsupported">This device cannot play this channel\'s format.</string>
+    <string name="player_error_unknown">The channel could not be played.</string>
 </resources>

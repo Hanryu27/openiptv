@@ -1,0 +1,226 @@
+package io.github.hanryu27.openiptv.core.domain
+
+import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.media3.common.Player
+import androidx.room.Room
+import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
+import io.github.hanryu27.openiptv.core.data.db.GroupEntity
+import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
+import io.github.hanryu27.openiptv.core.data.db.SourceEntity
+import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
+import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
+import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
+import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
+import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
+import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
+import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
+import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.DeleteSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.GetChannelUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.GetSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoritesUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupChannelsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.RefreshSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ReorderFavoritesUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.SaveSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.SearchChannelsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.SelectSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.SetGroupHiddenUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ToggleFavoriteUseCase
+import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseViewModel
+import io.github.hanryu27.openiptv.core.domain.viewmodel.FavoritesViewModel
+import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
+import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
+import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.ImportError
+import io.github.hanryu27.openiptv.core.model.ImportException
+import io.github.hanryu27.openiptv.core.model.PlaybackState
+import io.github.hanryu27.openiptv.core.model.RefreshInterval
+import io.github.hanryu27.openiptv.core.model.Source
+import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.model.normalizeForSearch
+import io.github.hanryu27.openiptv.core.model.stableKeyOf
+import io.github.hanryu27.openiptv.core.playback.PlaybackController
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.robolectric.RuntimeEnvironment
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.InputStream
+
+/** `PlaybackController` que anota las órdenes recibidas. */
+class FakePlaybackController : PlaybackController {
+    override val state = MutableStateFlow(PlaybackState(connected = true))
+    override val player: StateFlow<Player?> = MutableStateFlow(null)
+    val calls = mutableListOf<String>()
+
+    override fun connect() {
+        calls += "connect"
+    }
+
+    override fun disconnect() {
+        calls += "disconnect"
+    }
+
+    override fun play(
+        channels: List<Channel>,
+        startIndex: Int,
+    ) {
+        calls +=
+            "play:${channels.map { it.name }}:$startIndex"
+    }
+
+    override fun togglePlayPause() {
+        calls += "toggle"
+    }
+
+    override fun next() {
+        calls += "next"
+    }
+
+    override fun previous() {
+        calls += "previous"
+    }
+
+    override fun retry() {
+        calls += "retry"
+    }
+
+    override fun stop() {
+        calls += "stop"
+    }
+
+    override fun setAudioOnly(audioOnly: Boolean) {
+        calls += "audioOnly:$audioOnly"
+        state.value = state.value.copy(audioOnly = audioOnly)
+    }
+
+    override fun selectAudioTrack(id: String) {
+        calls += "audio:$id"
+    }
+
+    override fun selectTextTrack(id: String?) {
+        calls += "text:$id"
+    }
+}
+
+class FakeOpener : PlaylistOpener {
+    var content: String = ""
+    var error: ImportError? = null
+
+    override suspend fun open(source: Source): InputStream {
+        error?.let { throw ImportException(it) }
+        return ByteArrayInputStream(content.toByteArray())
+    }
+}
+
+class DomainTestEnv {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    val database: OpenIptvDatabase =
+        Room.inMemoryDatabaseBuilder(context, OpenIptvDatabase::class.java).allowMainThreadQueries().build()
+    val opener = FakeOpener()
+    val playback = FakePlaybackController()
+    private val scheduler =
+        object : RefreshScheduler {
+            override fun schedule(
+                sourceId: Long,
+                interval: RefreshInterval,
+            ) = Unit
+
+            override fun cancel(sourceId: Long) = Unit
+        }
+
+    private val importer = PlaylistImporter(context, database, opener)
+    val sourceRepository = SourceRepository(database, importer, scheduler, context.contentResolver)
+    val channelRepository = ChannelRepository(database)
+    val favoritesRepository = FavoritesRepository(database)
+    val recentsRepository = RecentsRepository(database)
+    val settings =
+        SettingsRepository(
+            PreferenceDataStoreFactory.create {
+                File.createTempFile("settings", ".preferences_pb", context.cacheDir).also { it.delete() }
+            },
+        )
+
+    private val playChannels = PlayChannelsUseCase(playback, settings)
+    private val toggleFavorite = ToggleFavoriteUseCase(favoritesRepository)
+    private val audioOnly = AudioOnlySettingsUseCase(settings)
+
+    fun browseViewModel() =
+        BrowseViewModel(
+            ObserveSourcesUseCase(sourceRepository),
+            ObserveSelectedSourceUseCase(settings),
+            ObserveGroupsUseCase(channelRepository),
+            ObserveGroupChannelsUseCase(channelRepository),
+            SearchChannelsUseCase(channelRepository),
+            ObserveFavoriteRefsUseCase(favoritesRepository),
+            SelectSourceUseCase(settings),
+            SetGroupHiddenUseCase(channelRepository),
+            toggleFavorite,
+            playChannels,
+        )
+
+    fun favoritesViewModel() =
+        FavoritesViewModel(
+            ObserveFavoritesUseCase(favoritesRepository),
+            toggleFavorite,
+            ReorderFavoritesUseCase(favoritesRepository),
+            playChannels,
+        )
+
+    fun playerViewModel() =
+        PlayerViewModel(
+            playback,
+            GetChannelUseCase(channelRepository),
+            ObserveFavoriteRefsUseCase(favoritesRepository),
+            toggleFavorite,
+            audioOnly,
+        )
+
+    fun sourceEditorViewModel() =
+        SourceEditorViewModel(
+            GetSourceUseCase(sourceRepository),
+            SaveSourceUseCase(sourceRepository),
+        )
+
+    fun refreshUseCase() = RefreshSourceUseCase(sourceRepository)
+
+    fun deleteUseCase() = DeleteSourceUseCase(sourceRepository)
+
+    /** Inserta una fuente con canales `(nombre, grupo)` directamente en la base de datos. */
+    suspend fun seed(
+        name: String,
+        vararg channels: Pair<String, String>,
+    ): Long {
+        val sourceId =
+            database.sourceDao().insert(
+                SourceEntity(type = SourceType.M3U_URL.name, name = name, location = "https://example.com/$name.m3u"),
+            )
+        database.channelDao().insertAll(
+            channels.mapIndexed { index, (channel, group) ->
+                ChannelEntity(
+                    sourceId = sourceId,
+                    streamUrl = "http://h/$name/$index",
+                    name = channel,
+                    searchName = channel.normalizeForSearch(),
+                    groupTitle = group,
+                    sortIndex = index,
+                    stableKey = stableKeyOf(null, channel, "http://h/$name/$index"),
+                )
+            },
+        )
+        database.groupDao().insertAll(
+            channels.map { it.second }.distinct().mapIndexed { index, group -> GroupEntity(sourceId, group, index) },
+        )
+        return sourceId
+    }
+
+    fun close() = database.close()
+}

@@ -1,0 +1,161 @@
+package io.github.hanryu27.openiptv.core.domain.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupChannelsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.SearchChannelsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.SelectSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.SetGroupHiddenUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ToggleFavoriteUseCase
+import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.ChannelGroup
+import io.github.hanryu27.openiptv.core.model.ChannelRef
+import io.github.hanryu27.openiptv.core.model.Source
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class BrowseUiState(
+    val sources: List<Source> = emptyList(),
+    /** Fuente usada como filtro; `null` = todas. */
+    val selectedSourceId: Long? = null,
+    /** `null` mientras carga. */
+    val groups: List<ChannelGroup>? = null,
+    val openGroup: String? = null,
+    val groupChannels: List<Channel> = emptyList(),
+    val query: String = "",
+    /** Resultados de la búsqueda, o `null` si no se está buscando. */
+    val results: List<Channel>? = null,
+    val favorites: Set<ChannelRef> = emptySet(),
+)
+
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@HiltViewModel
+class BrowseViewModel
+    @Inject
+    constructor(
+        observeSources: ObserveSourcesUseCase,
+        observeSelectedSource: ObserveSelectedSourceUseCase,
+        observeGroups: ObserveGroupsUseCase,
+        observeGroupChannels: ObserveGroupChannelsUseCase,
+        searchChannels: SearchChannelsUseCase,
+        observeFavoriteRefs: ObserveFavoriteRefsUseCase,
+        private val selectSource: SelectSourceUseCase,
+        private val setGroupHidden: SetGroupHiddenUseCase,
+        private val toggleFavorite: ToggleFavoriteUseCase,
+        private val playChannels: PlayChannelsUseCase,
+    ) : ViewModel() {
+        private val query = MutableStateFlow("")
+        private val openGroup = MutableStateFlow<String?>(null)
+
+        /** La fuente elegida, o `null` si ya no existe. */
+        private val selected: Flow<Long?> =
+            combine(observeSources(), observeSelectedSource()) { sources, id ->
+                id?.takeIf { wanted ->
+                    sources.any {
+                        it.id ==
+                            wanted
+                    }
+                }
+            }.distinctUntilChanged()
+
+        private val catalogue: Flow<BrowseUiState> =
+            combine(observeSources(), selected) { sources, id -> sources to id }
+                .flatMapLatest { (sources, id) ->
+                    observeGroups(id).map { groups ->
+                        BrowseUiState(sources = sources, selectedSourceId = id, groups = groups)
+                    }
+                }
+
+        private val channels: Flow<Pair<String?, List<Channel>>> =
+            combine(selected, openGroup) { id, group -> id to group }
+                .flatMapLatest { (id, group) ->
+                    if (group ==
+                        null
+                    ) {
+                        flowOf(null to emptyList())
+                    } else {
+                        observeGroupChannels(id, group).map { group to it }
+                    }
+                }
+
+        private val results: Flow<List<Channel>?> =
+            combine(selected, query.debounce(SEARCH_DEBOUNCE_MS)) { id, text -> id to text }
+                .flatMapLatest { (id, text) -> if (text.isBlank()) flowOf(null) else searchChannels(text, id) }
+
+        val state: StateFlow<BrowseUiState> =
+            combine(
+                catalogue,
+                channels,
+                results,
+                query,
+                observeFavoriteRefs(),
+            ) { base, (group, inGroup), found, text, favorites ->
+                base.copy(
+                    openGroup = group,
+                    groupChannels = inGroup,
+                    results = found,
+                    query = text,
+                    favorites = favorites,
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BrowseUiState())
+
+        fun onQuery(text: String) {
+            query.value = text
+        }
+
+        fun openGroup(title: String) {
+            openGroup.value = title
+        }
+
+        fun closeGroup() {
+            openGroup.value = null
+        }
+
+        fun selectSource(id: Long?) {
+            openGroup.value = null
+            viewModelScope.launch { selectSource.invoke(id) }
+        }
+
+        fun setGroupHidden(
+            group: ChannelGroup,
+            hidden: Boolean,
+        ) {
+            val sourceId = state.value.selectedSourceId
+            viewModelScope.launch { setGroupHidden.invoke(sourceId, group.title, hidden) }
+        }
+
+        fun toggleFavorite(channel: Channel) {
+            viewModelScope.launch { toggleFavorite.invoke(channel) }
+        }
+
+        /** Reproduce `channels[index]`; la lista pasa a ser la cola de zapping. */
+        fun play(
+            channels: List<Channel>,
+            index: Int,
+        ) {
+            viewModelScope.launch { playChannels(channels, index) }
+        }
+
+        private companion object {
+            const val SEARCH_DEBOUNCE_MS = 150L
+        }
+    }
