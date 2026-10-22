@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="a.example" tvg-name="Noticias, 24 horas" group-title="Info, Actualidad",Noticias, 24 horas
+https://example.com/a.m3u8
+#EXTINF:-1 tvg-id='b.example' tvg-name='Radio "Sur"' group-title=Musica,Radio "Sur"
+https://example.com/b.m3u8
+#EXTINF:-1 tvg-id=c.example group-title="Cine",L'Equipe TV
+https://example.com/c.m3u8

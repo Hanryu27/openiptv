@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banner provisional de 320×180 dp para el lanzador de Android TV. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="VectorRaster"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="@color/brand_dark"
+        android:pathData="M0,0 H320 V180 H0 Z" />
+    <path
+        android:fillColor="@color/brand"
+        android:pathData="M0,120 H320 V180 H0 Z" />
+    <path
+        android:fillColor="@color/on_brand"
+        android:pathData="M132,36 L132,96 L188,66 Z" />
+</vector>

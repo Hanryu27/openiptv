@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Los fixtures de parser conservan sus finales de línea y BOM tal cual (tests CRLF/BOM).
+core/parser/src/test/resources/** -text
+*.bat text eol=crlf
+*.jar binary
