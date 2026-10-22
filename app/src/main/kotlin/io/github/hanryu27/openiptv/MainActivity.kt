@@ -33,6 +33,9 @@ class MainActivity :
     private var inPip by mutableStateOf(false)
     private var videoBounds: Rect? = null
 
+    /** `true` desde que entramos en PiP hasta que la actividad vuelve a primer plano. */
+    private var leftForPip = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -51,9 +54,16 @@ class MainActivity :
         playback.connect()
     }
 
+    override fun onResume() {
+        super.onResume()
+        leftForPip = false
+    }
+
     override fun onStop() {
-        // Si la ventana flotante se cierra, la actividad se detiene estando aún en PiP: se acaba la reproducción.
-        if (isInPictureInPictureMode) playback.stop()
+        // Si se cierra la ventana flotante, la actividad se detiene sin haber vuelto a primer plano: se acaba la
+        // reproducción. (`isInPictureInPictureMode` ya es falso en ese momento, por lo que no sirve de criterio.)
+        if (leftForPip) playback.stop()
+        leftForPip = false
         playback.disconnect()
         super.onStop()
     }
@@ -86,6 +96,7 @@ class MainActivity :
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         inPip = isInPictureInPictureMode
+        if (isInPictureInPictureMode) leftForPip = true
     }
 
     private fun pipParams(autoEnter: Boolean): PictureInPictureParams =
