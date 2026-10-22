@@ -23,6 +23,7 @@ La app no incluye contenido: cada usuario aporta sus listas. Las URLs de las lis
 
 ```bash
 ./gradlew assembleDebug                  # APK en app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease                # APK sin firmar con R8 (el CI también la compila)
 ./gradlew test                           # tests JVM (parser M3U)
 ./gradlew lint ktlintCheck detekt        # análisis estático
 ./gradlew ktlintFormat                   # corrige el formato automáticamente

@@ -15,6 +15,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.network.DefaultPlaylistOpener
+import io.github.hanryu27.openiptv.core.data.network.HttpsDowngradeGuard
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.data.work.WorkRefreshScheduler
@@ -52,6 +53,7 @@ object DataModule {
             .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
+            .addNetworkInterceptor(HttpsDowngradeGuard())
             .build()
 
     private const val CONNECT_TIMEOUT_SECONDS = 15L
