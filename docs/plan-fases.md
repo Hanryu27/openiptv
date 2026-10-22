@@ -31,9 +31,9 @@ Orden sugerido:
 - [x] 4. Segundo plano, PiP, modo solo audio, reconexión.
 - [x] 5. Refresco periódico.
 
-Pendiente de F1 (aplazado a F2, ver D15 en `decisiones.md`):
+Pendiente de F1 (aplazado a F4, ver D15 en `decisiones.md`):
 
-- [ ] Extensión FFmpeg de Media3 como respaldo de audio AC3/E-AC3/MP2 (parte de REQ-PLAY-05). Mientras tanto se usan los decodificadores del dispositivo.
+- [ ] Extensión FFmpeg de Media3 como respaldo de audio AC3/E-AC3/MP2 (parte de REQ-PLAY-05). Mientras tanto se usan los decodificadores del dispositivo; el Chromecast con Google TV decodifica AC3 y E-AC3 por hardware.
 
 Hecho cuando: Alejandro puede añadir su lista M3U por URL y por fichero, y ver y escuchar canales en el móvil.
 
@@ -42,6 +42,15 @@ Hecho cuando: Alejandro puede añadir su lista M3U por URL y por fichero, y ver 
 Requisitos: REQ-TV-01 a 06.
 
 Reutiliza la capa común de F1; solo cambia la UI. Probar todo con el mando del Chromecast.
+
+- [x] 0. Favoritos por canal exacto (`tvg-id` + nombre), con migración de Room v1→v2 (D19).
+- [x] 1. Cola de zapping con ventana deslizante para listas de miles de canales.
+- [x] 2. Base de TV: tema, panel lateral, Fuentes y editor con teclado en pantalla (REQ-TV-02, REQ-TV-05).
+- [x] 3. Canales, favoritos y recientes con el mando (REQ-TV-02, REQ-TV-06).
+- [x] 4. Reproductor de TV: zapping, lista superpuesta y banner de información (REQ-TV-03, REQ-TV-04).
+- [x] 5. Banner del lanzador y comprobación de REQ-TV-01.
+
+Probado en un emulador de Google TV (Android 14) con una lista de 20.000 canales y solo teclas del mando; el cambio de canal HLS tarda 1,1 a 1,5 s allí. Queda por comprobar en el Chromecast real: la fluidez con 20.000 canales, el cambio de canal en menos de 2 s, el arranque en frío (REQ-NF-03) y la comodidad del uso diario.
 
 Hecho cuando: el uso diario es cómodo en el Chromecast solo con el mando.
 
@@ -53,7 +62,7 @@ Hecho cuando: una cuenta Xtream muestra canales con "ahora / a continuación" y 
 
 ## F4: ampliaciones
 
-Requisitos: REQ-XT-02, REQ-XT-03, REQ-PLAY-09, REQ-NF-06, formatos de F4 en `formatos.md`. Se priorizan según uso real.
+Requisitos: REQ-XT-02, REQ-XT-03, REQ-PLAY-09, REQ-NF-06, extensión FFmpeg (resto de REQ-PLAY-05), formatos de F4 en `formatos.md`. Se priorizan según uso real.
 
 ## F5: Android Auto (modo radio)
 
