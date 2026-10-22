@@ -1,0 +1,61 @@
+# Plan por fases
+
+Cada fase termina con una APK instalable, probada en un móvil y en el Chromecast con Google TV 4K, y con un PR revisado por Alejandro. No empieces una fase sin que la anterior esté fusionada.
+
+Prioridad acordada: la TV antes que el coche. Android Auto va al final.
+
+## F0: base del proyecto
+
+Objetivo: un proyecto que compila, con CI y el parser M3U probado. Sin UI real.
+
+- [ ] Proyecto Gradle (Kotlin DSL, version catalog) con los módulos de `arquitectura.md`, aunque estén casi vacíos.
+- [ ] `applicationId` `io.github.hanryu27.openiptv`, minSdk 26.
+- [ ] Hilt configurado; `MainActivity` y `TvActivity` con una pantalla "Hola" cada una; manifiesto con `LAUNCHER`, `LEANBACK_LAUNCHER`, banner provisional y `uses-feature` de TV con `required="false"`.
+- [ ] ktlint y detekt.
+- [ ] GitHub Actions: `assembleDebug`, `test`, `lint` en cada PR.
+- [ ] Parser M3U en `:core:parser` con los 8 tests de `formatos.md` (REQ-NF-02).
+- [ ] README con cómo compilar e instalar en el Chromecast por `adb`.
+- [ ] Licencia: pendiente (ver `decisiones.md`); no añadir fichero de licencia hasta decidirla.
+
+Hecho cuando: CI en verde, la APK se instala en móvil y Chromecast y aparece en ambos lanzadores.
+
+## F1: MVP móvil y reproducción
+
+Requisitos: REQ-SRC-01 a 06 y 08, REQ-CH-01 a 06, REQ-PLAY-01 a 08.
+
+Orden sugerido:
+1. Room + repositorios + importación de lista por URL y por fichero.
+2. `PlaybackService` con ExoPlayer y `MediaController`.
+3. Pantallas móviles: fuentes, grupos/canales, búsqueda, favoritos, recientes, reproductor.
+4. Segundo plano, PiP, modo solo audio, reconexión.
+5. Refresco periódico.
+
+Hecho cuando: Alejandro puede añadir su lista M3U por URL y por fichero, y ver y escuchar canales en el móvil.
+
+## F2: Android TV
+
+Requisitos: REQ-TV-01 a 06.
+
+Reutiliza la capa común de F1; solo cambia la UI. Probar todo con el mando del Chromecast.
+
+Hecho cuando: el uso diario es cómodo en el Chromecast solo con el mando.
+
+## F3: Xtream Codes y EPG
+
+Requisitos: REQ-SRC-07, REQ-XT-01, REQ-XT-04, REQ-EPG-01 a 07.
+
+Hecho cuando: una cuenta Xtream muestra canales con "ahora / a continuación" y la rejilla de guía funciona en TV.
+
+## F4: ampliaciones
+
+Requisitos: REQ-XT-02, REQ-XT-03, REQ-PLAY-09, REQ-NF-06, formatos de F4 en `formatos.md`. Se priorizan según uso real.
+
+## F5: Android Auto (modo radio)
+
+Requisitos: REQ-AUTO-01 a 06.
+
+Probar primero con el Desktop Head Unit (DHU) y luego en el coche, activando "fuentes desconocidas" en los ajustes de desarrollador de Android Auto (la app no se distribuye por Google Play).
+
+## Publicación en F-Droid (opcional)
+
+Cuando el repositorio pase a público: build reproducible, metadatos de F-Droid (`fastlane/metadata/android/`), revisar que no haya dependencias no libres.

@@ -1,0 +1,25 @@
+# Decisiones
+
+Tomadas con Alejandro el 22 de octubre de 2026. Si algo de aquí parece equivocado durante el desarrollo, pregunta antes de cambiarlo.
+
+| # | Decisión | Motivo |
+| --- | --- | --- |
+| D1 | App nativa en Kotlin, una sola APK para móvil y Android TV. | Compartir lógica y reproductor; publicación más simple. |
+| D2 | Compose + Compose for TV; Media3 ExoPlayer con `MediaLibraryService`. | Librerías oficiales; el mismo servicio sirve a Android Auto. |
+| D3 | Sin Google Play; distribución por sideload y quizá F-Droid. Sin GMS ni Firebase. | Uso personal; F-Droid exige software libre. |
+| D4 | Formatos de inicio: M3U por URL y por fichero local, HLS, MPEG-TS. Después Xtream Codes y XMLTV. | Es lo que usa Alejandro hoy. |
+| D5 | Portales Stalker/MAC fuera de alcance. | API no documentada y asociada a piratería. |
+| D6 | Modo radio = sonido de los canales de vídeo, con aviso de que se descarga también el vídeo. | Petición explícita; en MPEG-TS no se puede bajar solo el audio. |
+| D7 | Dispositivo de TV de referencia: Chromecast con Google TV 4K. | Es el que tiene Alejandro. |
+| D8 | Prioridad: TV antes que Android Auto; Auto en la última fase. | Petición explícita. |
+| D9 | Nombre provisional: OpenIPTV. | Se puede cambiar el nombre visible más adelante. |
+| D10 | Repositorio privado en la cuenta de GitHub `hanryu27`; se hará público si el proyecto convence. | Petición explícita. |
+| D11 | LibVLC no se incluye de entrada; solo si ExoPlayer no abre streams relevantes. | Peso (~20-30 MB por arquitectura) y licencia LGPL. |
+| D12 | API mínima 26 (Android 8). | Cubre más dispositivos con poco coste; Auto exige Android 9 en el móvil y se comprueba en tiempo de ejecución. |
+| D13 | Paquete `io.github.hanryu27.openiptv` (definitivo). | Sin dominio propio; convención de proyectos libres en GitHub. |
+
+## Pendientes de confirmar
+
+| # | Tema | Propuesta actual |
+| --- | --- | --- |
+| P3 | Licencia del código | Se decidirá más adelante, antes de hacer público el repo. Opciones: GPL-3.0 (habitual en F-Droid, compatible con FFmpeg/libVLC) o Apache-2.0. |
