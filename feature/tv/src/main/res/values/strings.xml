@@ -64,4 +64,15 @@
         <item quantity="one">%1$d canal</item>
         <item quantity="other">%1$d canales</item>
     </plurals>
+
+    <!-- Reproductor -->
+    <string name="tv_player_channels">Canales</string>
+    <string name="tv_player_tracks">Audio y subtítulos</string>
+    <string name="tv_player_audio_tracks">Audio</string>
+    <string name="tv_player_text_tracks">Subtítulos</string>
+    <string name="tv_player_text_off">Desactivados</string>
+    <string name="tv_player_reconnecting">Reconectando… (%1$d de 3)</string>
+    <string name="tv_player_retry">Reintentar</string>
+    <string name="tv_player_close">Cerrar</string>
+    <string name="tv_player_position">%1$d de %2$d</string>
 </resources>
