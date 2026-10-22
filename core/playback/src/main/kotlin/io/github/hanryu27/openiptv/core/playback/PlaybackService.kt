@@ -46,8 +46,22 @@ class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
-    private val reconnect = ReconnectPolicy()
-    private val retry = Runnable { session?.player?.prepare() }
+    private var pendingRetry: Runnable? = null
+    private val recovery =
+        ConnectionRecovery(
+            policy = ReconnectPolicy(),
+            schedule = { delayMs, action ->
+                val runnable = Runnable(action)
+                pendingRetry = runnable
+                handler.postDelayed(runnable, delayMs)
+            },
+            cancelScheduled = {
+                pendingRetry?.let(handler::removeCallbacks)
+                pendingRetry = null
+            },
+            retry = { session?.player?.prepare() },
+            publish = ::publish,
+        )
 
     override fun onCreate() {
         super.onCreate()
@@ -76,7 +90,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
-        handler.removeCallbacks(retry)
+        pendingRetry?.let(handler::removeCallbacks)
         scope.cancel()
         session?.run {
             player.release()
@@ -132,30 +146,18 @@ class PlaybackService : MediaLibraryService() {
                 player.prepare()
                 return
             }
-            val failure = FailureClassifier.classify(error)
-            val delay = if (FailureClassifier.isRetryable(failure)) reconnect.nextDelayMs() else null
-            if (delay != null) {
-                publish(reconnect.attempts, null)
-                handler.postDelayed(retry, delay)
-            } else {
-                publish(0, failure)
-            }
+            recovery.onError(FailureClassifier.classify(error))
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
-            if (playbackState == Player.STATE_READY) {
-                reconnect.reset()
-                publish(0, null)
-            }
+            if (playbackState == Player.STATE_READY) recovery.onReady()
         }
 
         override fun onMediaItemTransition(
             mediaItem: MediaItem?,
             reason: Int,
         ) {
-            handler.removeCallbacks(retry)
-            reconnect.reset()
-            publish(0, null)
+            recovery.onItemChanged()
             val id = mediaItem?.mediaId?.toLongOrNull() ?: return
             scope.launch { channels.getChannel(id)?.let { recents.record(it) } }
         }
