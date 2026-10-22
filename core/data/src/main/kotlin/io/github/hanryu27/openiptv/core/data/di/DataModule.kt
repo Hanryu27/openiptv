@@ -13,6 +13,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.hanryu27.openiptv.core.data.db.MIGRATION_1_2
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.network.DefaultPlaylistOpener
 import io.github.hanryu27.openiptv.core.data.network.HttpsDowngradeGuard
@@ -30,7 +31,11 @@ object DataModule {
     @Singleton
     fun database(
         @ApplicationContext context: Context,
-    ): OpenIptvDatabase = Room.databaseBuilder(context, OpenIptvDatabase::class.java, OpenIptvDatabase.NAME).build()
+    ): OpenIptvDatabase =
+        Room
+            .databaseBuilder(context, OpenIptvDatabase::class.java, OpenIptvDatabase.NAME)
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
     @Provides
     @Singleton

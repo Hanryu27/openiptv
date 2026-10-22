@@ -36,7 +36,7 @@ Selección de interfaz: el manifiesto declara `MainActivity` con `LAUNCHER` y `T
 | Entidad | Campos principales | Notas |
 | --- | --- | --- |
 | `SourceEntity` | `id`, `type` (M3U_URL, M3U_FILE, XTREAM), `name`, `url` o `fileUri`, `xtreamServer`, `xtreamUser`, `credentialRef`, `userAgent`, `referer`, `epgUrl`, `refreshInterval`, `lastRefreshAt`, `lastError` | La contraseña no va en Room: `credentialRef` apunta a un secreto cifrado con Android Keystore. |
-| `ChannelEntity` | `id`, `sourceId`, `streamUrl`, `name`, `number`, `tvgId`, `tvgName`, `logoUrl`, `groupTitle`, `sortIndex`, `catchupType`, `catchupDays`, `catchupSource`, `headersJson`, `stableKey` | `stableKey` = `tvgId` o hash de nombre + URL; sirve para conservar favoritos al refrescar. Índices en `sourceId`, `groupTitle`, `name`. |
+| `ChannelEntity` | `id`, `sourceId`, `streamUrl`, `name`, `number`, `tvgId`, `tvgName`, `logoUrl`, `groupTitle`, `sortIndex`, `catchupType`, `catchupDays`, `catchupSource`, `headersJson`, `stableKey` | `stableKey` = `tvgId` + hash del nombre, o hash de nombre + URL si no hay `tvgId`; sirve para conservar favoritos al refrescar y distingue las variantes de calidad de un canal. Índices en `sourceId`, `groupTitle`, `name`. |
 | `GroupEntity` | `sourceId`, `title`, `sortIndex`, `hidden` | |
 | `FavoriteEntity` | `stableKey`, `sourceId`, `position` | |
 | `RecentEntity` | `stableKey`, `sourceId`, `lastPlayedAt` | |

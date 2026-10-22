@@ -12,7 +12,7 @@ import androidx.room.RoomDatabase
         FavoriteEntity::class,
         RecentEntity::class,
     ],
-    version = 1,
+    version = 2,
 )
 abstract class OpenIptvDatabase : RoomDatabase() {
     abstract fun sourceDao(): SourceDao

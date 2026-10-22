@@ -335,6 +335,66 @@ class ImportAndRepositoryTest {
         }
 
     @Test
+    fun `quality variants sharing a tvg-id have their own favorite and keep it across refreshes`() =
+        runTest {
+            val list =
+                "#EXTM3U\n" +
+                    "#EXTINF:-1 tvg-id=\"eurosport1.es\" group-title=\"D\",Eurosport 1 FHD\nhttp://h/fhd\n" +
+                    "#EXTINF:-1 tvg-id=\"eurosport1.es\" group-title=\"D\",Eurosport 1 HD\nhttp://h/hd\n" +
+                    "#EXTINF:-1 tvg-id=\"eurosport1.es\" group-title=\"D\",Eurosport 1 SD\nhttp://h/sd\n"
+            val (id, _) = importList(list)
+            val hd =
+                env.channels.observeChannels(id, "D").first().first {
+                    it.name.endsWith("HD") &&
+                        !it.name.endsWith("FHD")
+                }
+
+            env.favorites.toggle(hd)
+            assertEquals(
+                listOf("Eurosport 1 HD"),
+                env.favorites
+                    .observe()
+                    .first()
+                    .map { it.name },
+            )
+
+            // The URL changes on refresh (tokens), the tvg-id and the name do not.
+            env.opener.reply = Reply.Content(list.replace("http://h/", "http://other/"))
+            env.sources.refresh(id).getOrThrow()
+            val after = env.favorites.observe().first()
+            assertEquals(listOf("Eurosport 1 HD"), after.map { it.name })
+            assertEquals("http://other/hd", after.single().streamUrl)
+        }
+
+    @Test
+    fun `refreshPending imports only the sources that never succeeded`() =
+        runTest {
+            val fresh = env.addUrlSource("Fresh")
+            val done = env.addUrlSource("Done")
+            env.opener.reply = Reply.Content(playlist(Triple("Canal", "http://h/1", "G")))
+            env.sources.refresh(done).getOrThrow()
+            env.opener.reply =
+                Reply.Content(playlist(Triple("Nuevo", "http://h/2", "G"), Triple("Otro", "http://h/3", "G")))
+
+            env.sources.refreshPending()
+
+            assertEquals(
+                2,
+                env.channels
+                    .observeAllChannels(fresh)
+                    .first()
+                    .size,
+            )
+            assertEquals(
+                listOf("Canal"),
+                env.channels
+                    .observeAllChannels(done)
+                    .first()
+                    .map { it.name },
+            )
+        }
+
+    @Test
     fun `recents keep the 20 latest in reverse order`() =
         runTest {
             val content =

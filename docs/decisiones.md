@@ -22,6 +22,7 @@ Tomadas con Alejandro el 22 de octubre de 2026. Si algo de aquí parece equivoca
 | D16 | Navegación móvil con Navigation 3 (`androidx.navigation3`). | Librería de navegación actual de AndroidX para Compose; estado de pila propio y sencillo. |
 | D17 | Tests de la capa de datos con Robolectric (Room real en memoria, WorkManager de pruebas). | Software libre y corre en CI sin emulador; los parsers siguen siendo JVM puros. |
 | D18 | Se bloquean las redirecciones de https a http (las de http a https se siguen). | El tráfico http sin cifrar (D14) es necesario, pero una URL https con credenciales no debe degradarse por una redirección. |
+| D19 | La clave estable de un canal (favoritos, recientes) es `tvg-id` + nombre, no solo `tvg-id`. | Las variantes FHD/HD/SD de un canal comparten `tvg-id` y marcar una marcaba las tres. Cambia REQ-CH-04; la migración de Room v1→v2 descarta favoritos y recientes antiguos y reimporta las listas. |
 
 ## Pendientes de confirmar
 

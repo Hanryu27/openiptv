@@ -22,7 +22,7 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | REQ-CH-01 | F1 | Lista de canales por grupo (`group-title`). | Grupos en el orden de la lista; canales sin grupo en "Sin grupo". |
 | REQ-CH-02 | F1 | Logo, nombre y número de canal. | Logos con caché (Coil); placeholder con iniciales si no hay logo o falla. |
 | REQ-CH-03 | F1 | Búsqueda por nombre. | Insensible a mayúsculas y tildes; resultados en < 300 ms con 20.000 canales. |
-| REQ-CH-04 | F1 | Favoritos. | Marcar/desmarcar desde la lista y desde el reproductor; reordenables; sobreviven a un refresco de la lista (emparejados por `tvg-id` o, si falta, por nombre + URL). |
+| REQ-CH-04 | F1 | Favoritos. | Marcar/desmarcar desde la lista y desde el reproductor; reordenables; sobreviven a un refresco de la lista (emparejados por `tvg-id` + nombre o, si falta el `tvg-id`, por nombre + URL; así cada variante de calidad, p. ej. FHD/HD/SD, tiene su propio favorito). |
 | REQ-CH-05 | F1 | Recientes. | Últimos 20 canales reproducidos. |
 | REQ-CH-06 | F1 | Ocultar grupos. | El usuario puede ocultar grupos que no le interesan. |
 
