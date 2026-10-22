@@ -1,0 +1,66 @@
+package io.github.hanryu27.openiptv.core.playback
+
+import android.os.Bundle
+import androidx.core.net.toUri
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
+import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.HEADER_REFERER
+import io.github.hanryu27.openiptv.core.model.HEADER_USER_AGENT
+import io.github.hanryu27.openiptv.core.model.Source
+
+/** Conversión entre canales y `MediaItem`. */
+object ChannelMediaItems {
+    /**
+     * Elemento ligero que envía la UI: solo el id y el título. El servicio lo completa con la URL y las
+     * cabeceras (`MediaSession.Callback.onAddMediaItems`), de modo que la UI nunca maneja URLs de stream.
+     */
+    fun request(channel: Channel): MediaItem =
+        MediaItem
+            .Builder()
+            .setMediaId(channel.id.toString())
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(channel.name).build())
+            .build()
+
+    /** Elemento reproducible: URL, metadatos para la notificación y cabeceras HTTP. */
+    fun playable(
+        channel: Channel,
+        source: Source?,
+    ): MediaItem {
+        val extras = Bundle()
+        HeaderExtras.put(extras, headersFor(channel, source))
+        val metadata =
+            MediaMetadata
+                .Builder()
+                .setTitle(channel.name)
+                .setStation(channel.name)
+                .setArtworkUri(channel.logoUrl?.toUri())
+                .setIsPlayable(true)
+                .setIsBrowsable(false)
+                .setExtras(extras)
+                .build()
+        return MediaItem
+            .Builder()
+            .setMediaId(channel.id.toString())
+            .setUri(channel.streamUrl)
+            .setMimeType(mimeTypeFor(channel.streamUrl))
+            .setMediaMetadata(metadata)
+            .build()
+    }
+
+    /** Las cabeceras del canal tienen prioridad sobre las de la fuente (REQ-SRC-05). */
+    fun headersFor(
+        channel: Channel,
+        source: Source?,
+    ): Map<String, String> =
+        buildMap {
+            source?.userAgent?.let { put(HEADER_USER_AGENT, it) }
+            source?.referer?.let { put(HEADER_REFERER, it) }
+            putAll(channel.headers)
+        }
+
+    /** ExoPlayer deduce HLS por la extensión; esto cubre URLs con `.m3u8` seguido de más ruta o parámetros. */
+    fun mimeTypeFor(url: String): String? =
+        if (url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) MimeTypes.APPLICATION_M3U8 else null
+}

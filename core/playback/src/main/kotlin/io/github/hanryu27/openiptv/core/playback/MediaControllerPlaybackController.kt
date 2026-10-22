@@ -1,0 +1,219 @@
+package io.github.hanryu27.openiptv.core.playback
+
+import android.content.ComponentName
+import android.content.Context
+import android.os.Bundle
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.PlaybackFailure
+import io.github.hanryu27.openiptv.core.model.PlaybackState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.guava.await
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Cliente de [PlaybackService] basado en `MediaController`. Todo ocurre en el hilo principal. */
+@Singleton
+class MediaControllerPlaybackController
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : PlaybackController {
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        private val _state = MutableStateFlow(PlaybackState())
+        private val _player = MutableStateFlow<Player?>(null)
+        private var future: ListenableFuture<MediaController>? = null
+        private var controller: MediaController? = null
+
+        override val state: StateFlow<PlaybackState> = _state.asStateFlow()
+        override val player: StateFlow<Player?> = _player.asStateFlow()
+
+        private val listener =
+            object : MediaController.Listener, Player.Listener {
+                override fun onEvents(
+                    player: Player,
+                    events: Player.Events,
+                ) = refresh()
+
+                override fun onExtrasChanged(
+                    controller: MediaController,
+                    extras: Bundle,
+                ) = refresh()
+
+                override fun onDisconnected(controller: MediaController) {
+                    clear()
+                }
+            }
+
+        override fun connect() {
+            if (future != null) return
+            val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+            val pending = MediaController.Builder(context, token).setListener(listener).buildAsync()
+            future = pending
+            scope.launch {
+                val connected = runCatching { pending.await() }.getOrNull()
+                if (connected == null || future !== pending) {
+                    connected?.release()
+                    if (future === pending) clear()
+                    return@launch
+                }
+                controller = connected
+                connected.addListener(listener)
+                _player.value = connected
+                refresh()
+            }
+        }
+
+        override fun disconnect() {
+            val pending = future ?: return
+            controller?.removeListener(listener)
+            controller?.release() ?: MediaController.releaseFuture(pending)
+            clear()
+        }
+
+        override fun play(
+            channels: List<Channel>,
+            startIndex: Int,
+        ) {
+            if (channels.isEmpty()) return
+            val from = (startIndex - QUEUE_RADIUS).coerceAtLeast(0)
+            val window = channels.subList(from, minOf(channels.size, from + 2 * QUEUE_RADIUS + 1))
+            val items: List<MediaItem> = window.map(ChannelMediaItems::request)
+            withController { c ->
+                c.setMediaItems(items, startIndex - from, C.TIME_UNSET)
+                c.prepare()
+                c.play()
+            }
+        }
+
+        override fun togglePlayPause() =
+            withController { c ->
+                when {
+                    c.playerError != null -> {
+                        c.prepare()
+                        c.play()
+                    }
+                    c.playWhenReady -> c.pause()
+                    else -> c.play()
+                }
+            }
+
+        override fun next() = withController { it.seekToNextMediaItem() }
+
+        override fun previous() = withController { it.seekToPreviousMediaItem() }
+
+        override fun retry() =
+            withController { c ->
+                c.prepare()
+                c.play()
+            }
+
+        override fun stop() =
+            withController { c ->
+                c.stop()
+                c.clearMediaItems()
+            }
+
+        override fun setAudioOnly(audioOnly: Boolean) =
+            withController { c ->
+                c.trackSelectionParameters =
+                    c.trackSelectionParameters
+                        .buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, audioOnly)
+                        .build()
+            }
+
+        override fun selectAudioTrack(id: String) = withController { c -> select(c, C.TRACK_TYPE_AUDIO, id) }
+
+        override fun selectTextTrack(id: String?) =
+            withController { c ->
+                if (id == null) {
+                    c.trackSelectionParameters =
+                        c.trackSelectionParameters
+                            .buildUpon()
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                            .build()
+                } else {
+                    select(c, C.TRACK_TYPE_TEXT, id)
+                }
+            }
+
+        private fun select(
+            c: MediaController,
+            type: Int,
+            id: String,
+        ) {
+            val (groupIndex, trackIndex) =
+                id.split(':').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 }
+                    ?: return
+            val group =
+                c.currentTracks.groups
+                    .getOrNull(groupIndex)
+                    ?.takeIf { it.type == type } ?: return
+            c.trackSelectionParameters =
+                c.trackSelectionParameters
+                    .buildUpon()
+                    .setTrackTypeDisabled(type, false)
+                    .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, trackIndex))
+                    .build()
+        }
+
+        /** Ejecuta [block] en cuanto hay un controlador conectado (conecta si hace falta). */
+        private fun withController(block: (MediaController) -> Unit) {
+            controller?.let(block) ?: run {
+                connect()
+                val pending = future ?: return
+                scope.launch { runCatching { pending.await() }.getOrNull()?.let(block) }
+            }
+        }
+
+        private fun clear() {
+            future = null
+            controller = null
+            _player.value = null
+            _state.value = PlaybackState()
+        }
+
+        private fun refresh() {
+            val c = controller ?: return
+            val extras = c.sessionExtras
+            val failure = if (c.playerError != null) SessionExtras.failure(extras) ?: PlaybackFailure.UNKNOWN else null
+            val disabled = c.trackSelectionParameters.disabledTrackTypes
+            _state.update {
+                PlaybackState(
+                    connected = true,
+                    channelId = c.currentMediaItem?.mediaId?.toLongOrNull(),
+                    playWhenReady = c.playWhenReady,
+                    isPlaying = c.isPlaying,
+                    isBuffering = c.playbackState == Player.STATE_BUFFERING,
+                    hasPrevious = c.hasPreviousMediaItem(),
+                    hasNext = c.hasNextMediaItem(),
+                    audioOnly = C.TRACK_TYPE_VIDEO in disabled,
+                    reconnectAttempt = SessionExtras.reconnectAttempt(extras),
+                    failure = failure,
+                    audioTracks = c.currentTracks.options(context, C.TRACK_TYPE_AUDIO),
+                    textTracks = c.currentTracks.options(context, C.TRACK_TYPE_TEXT),
+                    textEnabled = C.TRACK_TYPE_TEXT !in disabled,
+                )
+            }
+        }
+
+        private companion object {
+            /** Máximo de canales a cada lado del actual en la cola, para no cargar miles de elementos. */
+            const val QUEUE_RADIUS = 100
+        }
+    }

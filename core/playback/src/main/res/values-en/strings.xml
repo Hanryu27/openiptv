@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_channel_name">Playback</string>
+    <string name="track_unknown">Track %1$d</string>
+    <string name="track_channels_mono">mono</string>
+    <string name="track_channels_stereo">stereo</string>
+    <string name="track_channels_surround">surround</string>
+</resources>

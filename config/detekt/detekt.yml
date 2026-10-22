@@ -23,3 +23,5 @@ complexity:
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
     excludes: ['**/test/**']
+    ignoreOverridden: true
+    thresholdInInterfaces: 15
