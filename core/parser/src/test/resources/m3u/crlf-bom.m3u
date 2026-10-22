@@ -1,0 +1,6 @@
+﻿#EXTM3U
+#EXTINF:-1 tvg-id="x.example" group-title="Grupo",Canal X
+https://example.com/x.m3u8
+
+#EXTINF:-1 group-title="Grupo",Canal Y
+https://example.com/y.m3u8

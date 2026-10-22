@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="radio1.example",Radio Ejemplo
+#EXTGRP:Radio
+http://example.com:8000/stream.mp3
+#EXTINF:-1 group-title="Tele" ,Canal con opciones
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Test)
+#EXTVLCOPT:http-referrer=https://example.com/
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+https://example.com/opts/index.m3u8
+#EXTINF:-1,Canal sin opciones
+https://example.com/plain/index.m3u8
+#EXTINF:-1 group-title="Tele" http-user-agent="AttrAgent/1.0",Canal con agente en atributo
+https://example.com/attr/index.m3u8

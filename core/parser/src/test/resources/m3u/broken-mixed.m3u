@@ -1,0 +1,16 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="ok1.example" group-title="G",Valido 1
+https://example.com/ok1.m3u8
+#EXTINF:-1 tvg-id="huerfano.example" group-title="G",Sin URL detras
+#EXTINF:-1 tvg-id="ok2.example" group-title="G",Valido 2
+https://example.com/ok2.m3u8
+#EXTINF:abc group-title="G",Duracion invalida
+https://example.com/invalida.m3u8
+#EXTINF:-1 tvg-id="junk.example" group-title="G",Seguido de basura
+esto no es una url
+#EXTINF
+https://example.com/sin-extinf.m3u8
+#EXTINF:-1 tvg-id="ok3.example" group-title="G",Valido 3
+https://example.com/ok3.m3u8
+#EXTINF:-1 tvg-id="sin-nombre.example"
+https://example.com/sin-nombre.m3u8

@@ -8,14 +8,14 @@ Prioridad acordada: la TV antes que el coche. Android Auto va al final.
 
 Objetivo: un proyecto que compila, con CI y el parser M3U probado. Sin UI real.
 
-- [ ] Proyecto Gradle (Kotlin DSL, version catalog) con los módulos de `arquitectura.md`, aunque estén casi vacíos.
-- [ ] `applicationId` `io.github.hanryu27.openiptv`, minSdk 26.
-- [ ] Hilt configurado; `MainActivity` y `TvActivity` con una pantalla "Hola" cada una; manifiesto con `LAUNCHER`, `LEANBACK_LAUNCHER`, banner provisional y `uses-feature` de TV con `required="false"`.
-- [ ] ktlint y detekt.
-- [ ] GitHub Actions: `assembleDebug`, `test`, `lint` en cada PR.
-- [ ] Parser M3U en `:core:parser` con los 8 tests de `formatos.md` (REQ-NF-02).
-- [ ] README con cómo compilar e instalar en el Chromecast por `adb`.
-- [ ] Licencia: pendiente (ver `decisiones.md`); no añadir fichero de licencia hasta decidirla.
+- [x] Proyecto Gradle (Kotlin DSL, version catalog) con los módulos de `arquitectura.md`, aunque estén casi vacíos.
+- [x] `applicationId` `io.github.hanryu27.openiptv`, minSdk 26.
+- [x] Hilt configurado; `MainActivity` y `TvActivity` con una pantalla "Hola" cada una; manifiesto con `LAUNCHER`, `LEANBACK_LAUNCHER`, banner provisional y `uses-feature` de TV con `required="false"`.
+- [x] ktlint y detekt.
+- [x] GitHub Actions: `assembleDebug`, `test`, `lint` en cada PR.
+- [x] Parser M3U en `:core:parser` con los 8 tests de `formatos.md` (REQ-NF-02).
+- [x] README con cómo compilar e instalar en el Chromecast por `adb`.
+- [x] Licencia: pendiente (ver `decisiones.md`); no añadir fichero de licencia hasta decidirla.
 
 Hecho cuando: CI en verde, la APK se instala en móvil y Chromecast y aparece en ambos lanzadores.
 
