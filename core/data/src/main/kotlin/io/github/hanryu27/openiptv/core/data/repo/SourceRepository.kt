@@ -8,6 +8,7 @@ import io.github.hanryu27.openiptv.core.data.db.toEntity
 import io.github.hanryu27.openiptv.core.data.db.toModel
 import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
+import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceDraft
 import io.github.hanryu27.openiptv.core.model.SourceType
@@ -57,6 +58,15 @@ class SourceRepository
         }
 
         suspend fun refresh(id: Long): Result<Int> = importer.import(id)
+
+        /**
+         * Vuelve a programar el refresco de todas las fuentes según su intervalo. Se llama al arrancar la app para
+         * recuperar la programación si WorkManager la perdió (restauración de datos, borrado de su base...). Es
+         * barato: un trabajo ya programado se actualiza sin reiniciar su cuenta atrás.
+         */
+        suspend fun rescheduleAll() {
+            dao.getAll().forEach { scheduler.schedule(it.id, RefreshInterval.fromHours(it.refreshIntervalHours)) }
+        }
 
         private fun keepAccess(uri: String) {
             runCatching {
