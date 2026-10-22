@@ -16,6 +16,9 @@ object FailureClassifier {
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
             PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED,
+            // Una conexión que se corta a mitad de stream (lectura, no apertura) llega como IO sin especificar.
+            PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
+            PlaybackException.ERROR_CODE_TIMEOUT,
             -> PlaybackFailure.NETWORK
 
             PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> classifyHttp(httpStatus(error))

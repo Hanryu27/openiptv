@@ -169,7 +169,12 @@ fun PlayerScreen(
             CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
         }
 
-        StatusOverlay(state, onRetry = viewModel::retry, onLeave = ::leave, modifier = Modifier.align(Alignment.Center))
+        StatusOverlay(
+            state,
+            onRetry = viewModel::retry,
+            onLeave = ::leave,
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 120.dp),
+        )
 
         if (!inPip) {
             AnimatedVisibility(
@@ -228,11 +233,12 @@ private const val NO_CHANNEL_GRACE_MS = 500L
 @Composable
 private fun AudioOnlyBackdrop(channel: Channel?) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        // Arriba del todo: el centro queda libre para los botones de reproducción.
+        modifier = Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, top = 96.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Top),
     ) {
-        if (channel != null) ChannelLogo(channel.logoUrl, channel.name, size = 96.dp)
+        if (channel != null) ChannelLogo(channel.logoUrl, channel.name, size = 80.dp)
         Icon(
             Icons.Filled.Headphones,
             contentDescription = null,

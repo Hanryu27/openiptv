@@ -70,6 +70,12 @@ class PlaybackLogicTest {
             PlaybackFailure.NETWORK,
             FailureClassifier.classify(error(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT)),
         )
+        // A connection dropped mid-stream surfaces as an unspecified IO error and must be retried.
+        assertEquals(
+            PlaybackFailure.NETWORK,
+            FailureClassifier.classify(error(PlaybackException.ERROR_CODE_IO_UNSPECIFIED)),
+        )
+        assertEquals(PlaybackFailure.NETWORK, FailureClassifier.classify(error(PlaybackException.ERROR_CODE_TIMEOUT)))
         assertEquals(
             PlaybackFailure.UNSUPPORTED_FORMAT,
             FailureClassifier.classify(error(PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED)),
