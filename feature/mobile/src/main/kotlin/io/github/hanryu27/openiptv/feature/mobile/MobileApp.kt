@@ -65,7 +65,7 @@ fun MobileApp() {
     val backStack = rememberNavBackStack(Home)
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = { backStack.popKeepingRoot() },
         entryDecorators =
             listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -92,11 +92,11 @@ fun MobileApp() {
                         type = key.type,
                         initialFileUri = key.fileUri,
                         initialFileLabel = key.fileLabel,
-                        onClose = { backStack.removeLastOrNull() },
+                        onClose = { backStack.popKeepingRoot() },
                     )
                 }
                 entry<Player> {
-                    PlayerScreen(onClose = { backStack.removeLastOrNull() })
+                    PlayerScreen(onClose = { backStack.popKeepingRoot() })
                 }
             },
     )

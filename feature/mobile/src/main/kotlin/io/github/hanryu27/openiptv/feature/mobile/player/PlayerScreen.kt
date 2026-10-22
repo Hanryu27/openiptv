@@ -103,7 +103,12 @@ fun PlayerScreen(
     var controlsVisible by remember { mutableStateOf(true) }
     var interaction by remember { mutableLongStateOf(0L) }
 
+    // Al salir se vacía la cola; sin esta marca, ese cambio de estado cerraría la pantalla una segunda vez.
+    var leaving by remember { mutableStateOf(false) }
+
     fun leave() {
+        if (leaving) return
+        leaving = true
         viewModel.stop()
         onClose()
     }
@@ -112,7 +117,10 @@ fun PlayerScreen(
 
     // Si no queda nada en cola (p. ej. al restaurar la app tras cerrarse el proceso), no hay qué mostrar.
     LaunchedEffect(playback.connected, playback.channelId) {
-        if (playback.connected && playback.channelId == null) delay(NO_CHANNEL_GRACE_MS).also { onClose() }
+        if (!leaving && playback.connected && playback.channelId == null) {
+            delay(NO_CHANNEL_GRACE_MS)
+            if (!leaving) onClose()
+        }
     }
 
     val wantsPip = playback.isPlaying && !playback.audioOnly
