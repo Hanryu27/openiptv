@@ -1,0 +1,137 @@
+package io.github.hanryu27.openiptv.feature.mobile
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.feature.mobile.channels.ChannelsTab
+import io.github.hanryu27.openiptv.feature.mobile.favorites.FavoritesTab
+import io.github.hanryu27.openiptv.feature.mobile.player.PlayerScreen
+import io.github.hanryu27.openiptv.feature.mobile.recents.RecentsTab
+import io.github.hanryu27.openiptv.feature.mobile.sources.SourceEditorScreen
+import io.github.hanryu27.openiptv.feature.mobile.sources.SourcesTab
+import kotlinx.serialization.Serializable
+
+@Serializable
+private data object Home : NavKey
+
+@Serializable
+private data object Player : NavKey
+
+/** [sourceId] `null` = fuente nueva. Si el fichero ya se eligió en la lista, vienen [fileUri] y [fileLabel]. */
+@Serializable
+private data class SourceEditor(
+    val sourceId: Long?,
+    val type: SourceType,
+    val fileUri: String? = null,
+    val fileLabel: String? = null,
+) : NavKey
+
+private enum class HomeTab(
+    val icon: ImageVector,
+    val label: Int,
+) {
+    CHANNELS(Icons.Filled.Tv, R.string.tab_channels),
+    FAVORITES(Icons.Filled.Star, R.string.tab_favorites),
+    RECENTS(Icons.Filled.History, R.string.tab_recents),
+    SOURCES(Icons.Filled.Storage, R.string.tab_sources),
+}
+
+/** Raíz de la UI móvil: pestañas, editor de fuentes y reproductor a pantalla completa. */
+@Composable
+fun MobileApp() {
+    val backStack = rememberNavBackStack(Home)
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.popKeepingRoot() },
+        entryDecorators =
+            listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+        entryProvider =
+            entryProvider {
+                entry<Home> {
+                    HomeScreen(
+                        onOpenPlayer = { backStack.add(Player) },
+                        onAddUrl = { backStack.add(SourceEditor(null, SourceType.M3U_URL)) },
+                        onAddFile = {
+                            uri,
+                            label,
+                            ->
+                            backStack.add(SourceEditor(null, SourceType.M3U_FILE, uri, label))
+                        },
+                        onEditSource = { id -> backStack.add(SourceEditor(id, SourceType.M3U_URL)) },
+                    )
+                }
+                entry<SourceEditor> { key ->
+                    SourceEditorScreen(
+                        sourceId = key.sourceId,
+                        type = key.type,
+                        initialFileUri = key.fileUri,
+                        initialFileLabel = key.fileLabel,
+                        onClose = { backStack.popKeepingRoot() },
+                    )
+                }
+                entry<Player> {
+                    PlayerScreen(onClose = { backStack.popKeepingRoot() })
+                }
+            },
+    )
+}
+
+@Composable
+private fun HomeScreen(
+    onOpenPlayer: () -> Unit,
+    onAddUrl: () -> Unit,
+    onAddFile: (String, String) -> Unit,
+    onEditSource: (Long) -> Unit,
+) {
+    var tab by rememberSaveable { mutableStateOf(HomeTab.CHANNELS) }
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                HomeTab.entries.forEach { entry ->
+                    NavigationBarItem(
+                        selected = tab == entry,
+                        onClick = { tab = entry },
+                        icon = { Icon(entry.icon, contentDescription = null) },
+                        label = { Text(stringResource(entry.label)) },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        val modifier = Modifier.padding(padding)
+        androidx.compose.foundation.layout.Box(modifier) {
+            when (tab) {
+                HomeTab.CHANNELS -> ChannelsTab(onOpenPlayer = onOpenPlayer, onAddSource = { tab = HomeTab.SOURCES })
+                HomeTab.FAVORITES -> FavoritesTab(onOpenPlayer = onOpenPlayer)
+                HomeTab.RECENTS -> RecentsTab(onOpenPlayer = onOpenPlayer)
+                HomeTab.SOURCES -> SourcesTab(onAddUrl = onAddUrl, onAddFile = onAddFile, onEdit = onEditSource)
+            }
+        }
+    }
+}

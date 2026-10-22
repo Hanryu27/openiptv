@@ -27,15 +27,16 @@ class M3uParser {
     ): M3uPlaylist {
         val lines = LineSource(if (reader is BufferedReader) reader else BufferedReader(reader))
         val header = readHeader(lines)
+        val hasHeader = lines.sawHeader
         val iterator = EntryIterator(lines)
         // Mirar el primer canal basta para decidir si es una lista o una playlist HLS: las etiquetas
         // `#EXT-X-` siempre aparecen antes de la primera URL.
         iterator.peek()
         if (iterator.hlsDetected) {
             val single = streamUrl?.let { M3uEntry(url = it, name = it.substringAfterLast('/').ifBlank { it }) }
-            return M3uPlaylist(header, listOfNotNull(single).asSequence(), isHlsStream = true)
+            return M3uPlaylist(header, listOfNotNull(single).asSequence(), isHlsStream = true, hasHeader = hasHeader)
         }
-        return M3uPlaylist(header, iterator.asSequence().constrainOnce())
+        return M3uPlaylist(header, iterator.asSequence().constrainOnce(), hasHeader = hasHeader)
     }
 
     private fun readHeader(lines: LineSource): M3uHeader {
@@ -43,6 +44,7 @@ class M3uParser {
             val line = lines.next() ?: return M3uHeader()
             if (line.isEmpty()) continue
             if (line.startsWith(EXTM3U, ignoreCase = true)) {
+                lines.sawHeader = true
                 val attributes = parseAttributes(line.substring(EXTM3U.length))
                 val urls =
                     (attributes["url-tvg"] ?: attributes["x-tvg-url"])
@@ -63,6 +65,7 @@ class M3uParser {
     ) {
         private var pending: String? = null
         private var first = true
+        var sawHeader = false
 
         fun next(): String? {
             pending?.let {

@@ -2,18 +2,28 @@
 
 Reproductor IPTV nativo para Android (móvil y Android TV). La app **no incluye contenido**: cada usuario aporta sus propias listas.
 
-Estado: **F0** (base del proyecto). Compila, tiene el parser M3U probado y dos pantallas "Hola" (móvil y TV); todavía no reproduce nada. Consulta `docs/` para requisitos, arquitectura y plan por fases.
+Estado: **F1** (MVP móvil). Se puede añadir una lista M3U por URL o desde un fichero, navegar por grupos, buscar, usar favoritos y recientes, y ver y escuchar canales (HLS y MPEG-TS) en el móvil, con segundo plano, imagen en imagen, modo solo audio y reconexión automática. La interfaz de Android TV sigue siendo una pantalla "Hola" hasta F2. Consulta `docs/` para requisitos, arquitectura y plan por fases.
+
+## Uso rápido (móvil)
+
+1. **Fuentes → Añadir fuente**: desde una URL (opcionalmente con User-Agent, Referer e intervalo de actualización automática) o desde un fichero local.
+2. En **Canales** aparecen los grupos de la lista; toca un canal para reproducirlo. Con anterior/siguiente haces zapping dentro del grupo.
+3. En el reproductor: pistas de audio y subtítulos, favorito, **solo audio** (el vídeo se sigue descargando) e imagen en imagen. Al pulsar Inicio, el vídeo pasa a imagen en imagen y el audio sigue sonando en segundo plano con notificación.
+
+La app no incluye contenido: cada usuario aporta sus listas. Las URLs de las listas pueden contener credenciales; la app no las muestra enteras ni las escribe en logs.
 
 ## Requisitos de desarrollo
 
 - JDK 17 (el build usa toolchain 17; con otro JDK, Gradle solo lo necesita para arrancar).
 - Android SDK con la plataforma `android-37.0` (compileSdk 37). Indica su ruta con `ANDROID_HOME` o con `sdk.dir` en `local.properties` (no se sube al repositorio).
 - No hace falta instalar Gradle: usa el wrapper (`./gradlew`).
+- Los tests de datos usan Robolectric, que descarga la imagen de Android que necesita la primera vez (hace falta red).
 
 ## Compilar y probar
 
 ```bash
 ./gradlew assembleDebug                  # APK en app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease                # APK sin firmar con R8 (el CI también la compila)
 ./gradlew test                           # tests JVM (parser M3U)
 ./gradlew lint ktlintCheck detekt        # análisis estático
 ./gradlew ktlintFormat                   # corrige el formato automáticamente

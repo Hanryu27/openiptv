@@ -29,8 +29,9 @@ jobs:
       - name: Install Android platform
         run: echo y | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" > /dev/null
 
+      # `assembleRelease` ejecuta R8: los fallos de minimización solo aparecen en esa variante.
       - name: Build, test and lint
-        run: ./gradlew assembleDebug test lint ktlintCheck detekt --console=plain
+        run: ./gradlew assembleDebug assembleRelease test lint ktlintCheck detekt --console=plain
 
       - uses: actions/upload-artifact@v7
         if: always()

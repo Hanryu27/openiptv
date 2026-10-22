@@ -23,8 +23,8 @@ Una sola APK con dos interfaces (móvil y TV) sobre la misma lógica, y un servi
 | `:feature:mobile` | Android lib | Pantallas Compose de móvil | `:core:ui`, `:core:domain` |
 | `:feature:tv` | Android lib | Pantallas Compose for TV | `:core:ui`, `:core:domain` |
 | `:core:ui` | Android lib | Tema, componentes comunes, carga de logos | `:core:model` |
-| `:core:domain` | Android lib | Casos de uso, ViewModels compartidos | `:core:data`, `:core:model` |
-| `:core:playback` | Android lib | `PlaybackService`, configuración de ExoPlayer, árbol de navegación para Auto | `:core:data`, `:core:model` |
+| `:core:domain` | Android lib | Casos de uso, ViewModels compartidos | `:core:data`, `:core:playback`, `:core:model` |
+| `:core:playback` | Android lib | `PlaybackService`, configuración de ExoPlayer, `PlaybackController` (cliente `MediaController` que usan los ViewModels), árbol de navegación para Auto | `:core:data`, `:core:model` |
 | `:core:data` | Android lib | Repositorios, Room, DataStore, red, workers | `:core:parser`, `:core:model` |
 | `:core:parser` | Kotlin/JVM | Parsers M3U, XMLTV, modelos de la API Xtream | `:core:model` |
 | `:core:model` | Kotlin/JVM | Modelos de dominio puros | nada |
@@ -55,7 +55,17 @@ Ajustes en DataStore: tema, fuente activa, preferencia `ts`/`m3u8` para Xtream, 
 - Modo solo audio: `trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)`.
 - La cola (`MediaItem` list) es el grupo actual, para que anterior/siguiente haga zapping.
 - Reconexión: en `onPlayerError` con error de red, reintentar `prepare()` hasta 3 veces (1 s, 3 s, 8 s).
-- Las UIs se conectan con `MediaController`; la vista de vídeo usa `PlayerSurface`/`PlayerView` enlazado al controlador.
+- Las UIs se conectan con `MediaController`; la vista de vídeo usa `PlayerSurface`/`ContentFrame` enlazado al controlador.
+
+Detalles de la implementación de F1:
+
+- Los ViewModels solo conocen la interfaz `PlaybackController` (`:core:playback`): órdenes de reproducción y un `StateFlow<PlaybackState>`. Su implementación `MediaControllerPlaybackController` es la única que toca el `MediaController`; el `Player` conectado se expone solo para pintar el vídeo.
+- La UI envía únicamente ids de canal. El servicio los resuelve a URL y cabeceras (`MediaSession.Callback.onAddMediaItems`), así que las URLs de stream, que pueden llevar credenciales, no viajan por la UI.
+- Las cabeceras (User-Agent, Referer, `#EXTVLCOPT`) se aplican por canal con una `MediaSource.Factory` propia (`HeaderAwareMediaSourceFactory`), de modo que llegan también a los segmentos HLS. Las del canal tienen prioridad sobre las de la fuente.
+- La cola es el grupo de donde se eligió el canal, limitada a 100 canales a cada lado del actual para no cargar miles de elementos en el reproductor.
+- La reconexión (`ConnectionRecovery`) reintenta solo los fallos de red; el estado (intento en curso, fallo definitivo) viaja a las UIs en los extras de la sesión. Los canales reproducidos se anotan en Recientes desde el servicio.
+- El servicio no está exportado en F1 (solo lo usa la propia app) y solo acepta controladores de la app o de confianza del sistema; en F5 se exportará para Android Auto.
+- El refresco periódico usa un trabajo único de WorkManager por fuente (`refresh-source-<id>`); la app lo reprograma al arrancar.
 
 ## Android Auto (fase 5)
 

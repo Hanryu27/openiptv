@@ -26,6 +26,7 @@ class M3uParserTest {
         val entries = playlist.entries.toList()
 
         assertFalse(playlist.isHlsStream)
+        assertTrue(playlist.hasHeader)
         assertEquals(listOf("https://example.com/epg.xml.gz", "https://example.com/epg2.xml"), playlist.header.epgUrls)
         assertEquals(1.0, playlist.header.tvgShift)
         assertEquals(3, entries.size)
@@ -133,6 +134,7 @@ class M3uParserTest {
         val entries = playlist.entries.toList()
 
         assertEquals(M3uHeader(), playlist.header)
+        assertFalse(playlist.hasHeader)
         assertEquals(2, entries.size)
         assertEquals("Canal A", entries[0].name)
         assertEquals("Sin cabecera", entries[0].groupTitle)

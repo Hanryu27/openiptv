@@ -1,4 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hello_mobile">Hola desde el móvil</string>
+    <!-- Navegación -->
+    <string name="tab_channels">Canales</string>
+    <string name="tab_favorites">Favoritos</string>
+    <string name="tab_recents">Recientes</string>
+    <string name="tab_sources">Fuentes</string>
+    <string name="back">Atrás</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Eliminar</string>
+    <string name="save">Guardar</string>
+    <string name="retry">Reintentar</string>
+
+    <!-- Canales -->
+    <string name="channels_title">Canales</string>
+    <string name="channels_search">Buscar canales</string>
+    <string name="channels_search_hint">Buscar por nombre</string>
+    <string name="channels_search_close">Cerrar búsqueda</string>
+    <string name="channels_no_results">Sin resultados</string>
+    <string name="channels_no_results_message">Ningún canal coincide con «%1$s».</string>
+    <string name="channels_no_sources">Aún no tienes listas</string>
+    <string name="channels_no_sources_message">Añade una lista M3U por URL o desde un fichero para ver tus canales.</string>
+    <string name="channels_add_source">Añadir lista</string>
+    <string name="channels_empty">Esta lista no tiene canales</string>
+    <string name="channels_all_sources">Todas</string>
+    <plurals name="channels_group_count">
+        <item quantity="one">%1$d canal</item>
+        <item quantity="other">%1$d canales</item>
+    </plurals>
+    <string name="channels_manage_groups">Gestionar grupos</string>
+    <string name="channels_manage_groups_done">Terminar de gestionar grupos</string>
+    <string name="channels_hide_group">Ocultar grupo</string>
+    <string name="channels_show_group">Mostrar grupo</string>
+    <string name="channels_all_hidden">Todos los grupos están ocultos</string>
+    <string name="channels_all_hidden_message">Usa «Gestionar grupos» para volver a mostrarlos.</string>
+
+    <!-- Favoritos y recientes -->
+    <string name="favorites_title">Favoritos</string>
+    <string name="favorites_empty">Sin favoritos</string>
+    <string name="favorites_empty_message">Pulsa la estrella de un canal para añadirlo aquí.</string>
+    <string name="favorites_move_up">Subir</string>
+    <string name="favorites_move_down">Bajar</string>
+    <string name="recents_title">Recientes</string>
+    <string name="recents_empty">Sin canales recientes</string>
+    <string name="recents_empty_message">Aquí aparecerán los últimos canales que veas.</string>
+
+    <!-- Fuentes -->
+    <string name="sources_title">Fuentes</string>
+    <string name="sources_empty">Sin fuentes</string>
+    <string name="sources_empty_message">Añade tu primera lista M3U.</string>
+    <string name="sources_add">Añadir fuente</string>
+    <string name="sources_add_url">Desde una URL</string>
+    <string name="sources_add_file">Desde un fichero</string>
+    <string name="sources_refresh">Actualizar</string>
+    <string name="sources_refresh_all">Actualizar todas</string>
+    <string name="sources_edit">Editar</string>
+    <string name="sources_more">Más opciones</string>
+    <string name="sources_refreshing">Actualizando…</string>
+    <string name="sources_never_refreshed">Sin descargar todavía</string>
+    <string name="sources_updated">Actualizada %1$s</string>
+    <string name="sources_type_url">Lista por URL</string>
+    <string name="sources_type_file">Fichero local</string>
+    <string name="sources_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="sources_delete_message">Se borrarán también sus canales, favoritos y recientes.</string>
+    <string name="sources_failed_prefix">No se pudo actualizar: %1$s</string>
+
+    <!-- Editor de fuentes -->
+    <string name="editor_title_new">Nueva fuente</string>
+    <string name="editor_title_edit">Editar fuente</string>
+    <string name="editor_name">Nombre</string>
+    <string name="editor_url">URL de la lista</string>
+    <string name="editor_file">Fichero</string>
+    <string name="editor_choose_file">Elegir fichero</string>
+    <string name="editor_change_file">Cambiar fichero</string>
+    <string name="editor_no_file">Ningún fichero elegido</string>
+    <string name="editor_user_agent">User-Agent (opcional)</string>
+    <string name="editor_referer">Referer (opcional)</string>
+    <string name="editor_interval">Actualización automática</string>
+    <string name="editor_interval_off">Desactivada</string>
+    <string name="editor_interval_6">Cada 6 horas</string>
+    <string name="editor_interval_12">Cada 12 horas</string>
+    <string name="editor_interval_24">Cada 24 horas</string>
+    <string name="editor_saving">Descargando la lista…</string>
+    <string name="editor_error_name">Escribe un nombre</string>
+    <string name="editor_error_url_required">Escribe la dirección de la lista</string>
+    <string name="editor_error_url_invalid">Debe ser una URL http:// o https:// válida</string>
+    <string name="editor_error_file_required">Elige un fichero</string>
+    <string name="editor_import_failed">La fuente se ha guardado, pero no se pudo descargar la lista.</string>
+
+    <!-- Errores de importación -->
+    <string name="import_error_invalid_url">La dirección no es una URL http o https válida.</string>
+    <string name="import_error_unreachable">No se pudo conectar con el servidor. Revisa la dirección y tu conexión.</string>
+    <string name="import_error_http_auth">El servidor rechazó el acceso (error %1$d). Revisa la dirección, el User-Agent y el Referer.</string>
+    <string name="import_error_http_not_found">La lista no existe en esa dirección (error %1$d).</string>
+    <string name="import_error_http_other">El servidor respondió con el error %1$d.</string>
+    <string name="import_error_file_unavailable">No se puede leer el fichero. Vuelve a elegirlo.</string>
+    <string name="import_error_empty">La lista está vacía o no contiene canales.</string>
+    <string name="import_error_not_playlist">El contenido no es una lista M3U.</string>
+    <string name="import_error_unknown">Error inesperado al importar la lista.</string>
+
+    <!-- Reproductor -->
+    <string name="player_back">Salir del reproductor</string>
+    <string name="player_play">Reproducir</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_previous">Canal anterior</string>
+    <string name="player_next">Canal siguiente</string>
+    <string name="player_audio_only">Solo audio</string>
+    <string name="player_audio_only_on">Solo audio activado</string>
+    <string name="player_audio_only_note">Solo audio: el vídeo se sigue descargando.</string>
+    <string name="player_tracks">Audio y subtítulos</string>
+    <string name="player_audio_tracks">Audio</string>
+    <string name="player_text_tracks">Subtítulos</string>
+    <string name="player_text_off">Desactivados</string>
+    <string name="player_pip">Imagen en imagen</string>
+    <string name="player_reconnecting">Reconectando… (%1$d de 3)</string>
+    <string name="player_data_warning_title">Modo solo audio</string>
+    <string name="player_data_warning_message">El sonido se mantiene con la pantalla apagada, pero el vídeo se sigue descargando, así que el consumo de datos es el mismo.</string>
+    <string name="player_data_warning_confirm">Entendido</string>
+    <string name="player_error_network">No se puede conectar con el canal. Revisa tu conexión.</string>
+    <string name="player_error_forbidden">El servidor rechazó el acceso al canal (403).</string>
+    <string name="player_error_not_found">El canal ya no está disponible en el servidor (404).</string>
+    <string name="player_error_unsupported">Este dispositivo no puede reproducir el formato de este canal.</string>
+    <string name="player_error_unknown">No se pudo reproducir el canal.</string>
 </resources>

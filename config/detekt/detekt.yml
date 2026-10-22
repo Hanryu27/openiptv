@@ -10,7 +10,10 @@ style:
     ignorePropertyDeclaration: true
     ignoreAnnotation: true
     ignoreNamedArgument: true
+    ignoreEnums: true
     excludes: ['**/test/**', '**/*.kts']
+  ThrowsCount:
+    max: 4
   ReturnCount:
     max: 4
     excludeGuardClauses: true
@@ -18,5 +21,13 @@ style:
 complexity:
   LongParameterList:
     ignoreAnnotated: ['Composable']
+    constructorThreshold: 12
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
   TooManyFunctions:
     excludes: ['**/test/**']
+    ignoreOverridden: true
+    thresholdInInterfaces: 15
+    thresholdInClasses: 15

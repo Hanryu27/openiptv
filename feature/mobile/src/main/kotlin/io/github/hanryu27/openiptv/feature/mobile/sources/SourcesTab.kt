@@ -1,0 +1,293 @@
+package io.github.hanryu27.openiptv.feature.mobile.sources
+
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.text.format.DateUtils
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
+import io.github.hanryu27.openiptv.core.model.Source
+import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.ui.components.EmptyState
+import io.github.hanryu27.openiptv.feature.mobile.R
+import io.github.hanryu27.openiptv.feature.mobile.message
+
+/** Pestaña "Fuentes": listas del usuario con su estado, y alta, edición, refresco y borrado. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SourcesTab(
+    onAddUrl: () -> Unit,
+    onAddFile: (uri: String, label: String) -> Unit,
+    onEdit: (sourceId: Long) -> Unit,
+    viewModel: SourcesViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var choosingKind by rememberSaveable { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<Source?>(null) }
+
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) onAddFile(uri.toString(), displayName(context, uri))
+        }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.sources_title)) },
+                actions = {
+                    if (state.sources.isNotEmpty()) {
+                        IconButton(onClick = viewModel::refreshAll) {
+                            Icon(Icons.Filled.Refresh, stringResource(R.string.sources_refresh_all))
+                        }
+                    }
+                },
+            )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { choosingKind = true },
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.sources_add)) },
+            )
+        },
+    ) { padding ->
+        if (state.loaded && state.sources.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.Storage,
+                title = stringResource(R.string.sources_empty),
+                message = stringResource(R.string.sources_empty_message),
+                modifier = Modifier.padding(padding),
+            )
+        } else {
+            LazyColumn(Modifier.padding(padding).fillMaxSize()) {
+                items(state.sources, key = { it.id }) { source ->
+                    SourceRow(
+                        source = source,
+                        refreshing = source.id in state.refreshing,
+                        onRefresh = { viewModel.refresh(source.id) },
+                        onEdit = { onEdit(source.id) },
+                        onDelete = { deleting = source },
+                    )
+                }
+            }
+        }
+    }
+
+    if (choosingKind) {
+        AlertDialog(
+            onDismissRequest = { choosingKind = false },
+            title = { Text(stringResource(R.string.sources_add)) },
+            text = {
+                Column {
+                    ListItem(
+                        modifier =
+                            Modifier.clickableItem {
+                                choosingKind = false
+                                onAddUrl()
+                            },
+                        leadingContent = { Icon(Icons.Filled.Link, contentDescription = null) },
+                        headlineContent = { Text(stringResource(R.string.sources_add_url)) },
+                    )
+                    ListItem(
+                        modifier =
+                            Modifier.clickableItem {
+                                choosingKind = false
+                                picker.launch(arrayOf("*/*"))
+                            },
+                        leadingContent = { Icon(Icons.Filled.Description, contentDescription = null) },
+                        headlineContent = { Text(stringResource(R.string.sources_add_file)) },
+                    )
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(
+                    onClick = { choosingKind = false },
+                ) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+
+    deleting?.let { source ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.sources_delete_title, source.name)) },
+            text = { Text(stringResource(R.string.sources_delete_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.delete(source.id)
+                    deleting = null
+                }) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun SourceRow(
+    source: Source,
+    refreshing: Boolean,
+    onRefresh: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var menu by remember { mutableStateOf(false) }
+    ListItem(
+        leadingContent = {
+            Icon(
+                imageVector = if (source.type == SourceType.M3U_URL) Icons.Filled.Link else Icons.Filled.Description,
+                contentDescription =
+                    stringResource(
+                        if (source.type ==
+                            SourceType.M3U_URL
+                        ) {
+                            R.string.sources_type_url
+                        } else {
+                            R.string.sources_type_file
+                        },
+                    ),
+            )
+        },
+        headlineContent = { Text(source.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = locationSummary(source),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                val error = source.lastError
+                when {
+                    refreshing ->
+                        Text(
+                            stringResource(R.string.sources_refreshing),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    error != null ->
+                        Text(
+                            text = stringResource(R.string.sources_failed_prefix, error.message()),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    source.lastRefreshAt == null ->
+                        Text(
+                            stringResource(R.string.sources_never_refreshed),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    else ->
+                        Text(
+                            stringResource(R.string.sources_updated, relativeTime(source.lastRefreshAt!!)),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                }
+            }
+        },
+        trailingContent = {
+            Box {
+                if (refreshing) {
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                } else {
+                    IconButton(onClick = { menu = true }) {
+                        Icon(Icons.Filled.MoreVert, stringResource(R.string.sources_more))
+                    }
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.sources_refresh)) },
+                        onClick = {
+                            menu = false
+                            onRefresh()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.sources_edit)) },
+                        onClick = {
+                            menu = false
+                            onEdit()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.delete)) },
+                        onClick = {
+                            menu = false
+                            onDelete()
+                        },
+                    )
+                }
+            }
+        },
+    )
+}
+
+/** Solo el servidor: la URL completa puede llevar usuario y contraseña. */
+private fun locationSummary(source: Source): String =
+    when (source.type) {
+        SourceType.M3U_URL -> source.location.toUri().host ?: ""
+        SourceType.M3U_FILE -> source.name
+    }
+
+@Composable
+private fun relativeTime(millis: Long): String =
+    DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+
+private fun displayName(
+    context: Context,
+    uri: Uri,
+): String =
+    runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment.orEmpty()
+
+private fun Modifier.clickableItem(onClick: () -> Unit): Modifier =
+    this.fillMaxWidth().then(Modifier.clickable(onClick = onClick))

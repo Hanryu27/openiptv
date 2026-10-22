@@ -38,4 +38,6 @@ data class M3uPlaylist(
     val header: M3uHeader,
     val entries: Sequence<M3uEntry>,
     val isHlsStream: Boolean = false,
+    /** `true` si el contenido empezaba por `#EXTM3U`. */
+    val hasHeader: Boolean = false,
 )

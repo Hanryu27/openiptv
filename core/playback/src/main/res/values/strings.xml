@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_channel_name">Reproducción</string>
+    <string name="track_unknown">Pista %1$d</string>
+    <string name="track_channels_mono">mono</string>
+    <string name="track_channels_stereo">estéreo</string>
+    <string name="track_channels_surround">envolvente</string>
+</resources>
