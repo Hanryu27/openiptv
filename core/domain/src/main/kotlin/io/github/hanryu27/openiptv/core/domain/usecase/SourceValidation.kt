@@ -1,10 +1,9 @@
 package io.github.hanryu27.openiptv.core.domain.usecase
 
+import io.github.hanryu27.openiptv.core.model.SourceFieldError
 import io.github.hanryu27.openiptv.core.model.SourceType
 import java.net.URI
 import java.net.URISyntaxException
-
-enum class SourceFieldError { NAME_REQUIRED, URL_REQUIRED, URL_INVALID, FILE_REQUIRED }
 
 /** Comprobaciones previas al guardado de una fuente, sin tocar la red. */
 object SourceValidation {

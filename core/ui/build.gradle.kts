@@ -17,4 +17,7 @@ dependencies {
     api(libs.androidx.compose.material.icons.extended)
     api(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+
+    testImplementation(libs.junit4)
+    testImplementation(libs.kotlin.test)
 }

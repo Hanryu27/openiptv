@@ -46,9 +46,9 @@ import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.ui.text.label
+import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R
-import io.github.hanryu27.openiptv.feature.mobile.label
-import io.github.hanryu27.openiptv.feature.mobile.message
 
 /**
  * Alta y edición de una fuente (REQ-SRC-01, 02, 04, 05, 06). Al guardar se descarga la lista; si falla, la

@@ -1,4 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hello_tv">Hola desde la TV</string>
+    <!-- Navegación -->
+    <string name="tv_nav_channels">Canales</string>
+    <string name="tv_nav_favorites">Favoritos</string>
+    <string name="tv_nav_recents">Recientes</string>
+    <string name="tv_nav_sources">Fuentes</string>
+    <string name="tv_cancel">Cancelar</string>
+    <string name="tv_delete">Eliminar</string>
+    <string name="tv_accept">Aceptar</string>
+    <string name="tv_save">Guardar</string>
+    <string name="tv_back">Atrás</string>
+
+    <!-- Fuentes -->
+    <string name="tv_sources_title">Fuentes</string>
+    <string name="tv_sources_add">Añadir fuente</string>
+    <string name="tv_sources_add_url">Desde una URL</string>
+    <string name="tv_sources_add_file">Desde un fichero</string>
+    <string name="tv_sources_refresh_all">Actualizar todas</string>
+    <string name="tv_sources_refresh">Actualizar</string>
+    <string name="tv_sources_edit">Editar</string>
+    <string name="tv_sources_empty">Aún no tienes fuentes. Añade una lista M3U para ver tus canales.</string>
+    <string name="tv_sources_refreshing">Actualizando…</string>
+    <string name="tv_sources_never_refreshed">Sin descargar todavía</string>
+    <string name="tv_sources_updated">Actualizada %1$s</string>
+    <string name="tv_sources_failed_prefix">No se pudo actualizar: %1$s</string>
+    <string name="tv_sources_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="tv_sources_delete_message">Se borrarán también sus canales, favoritos y recientes.</string>
+
+    <!-- Editor de fuentes -->
+    <string name="tv_editor_title_new">Nueva fuente</string>
+    <string name="tv_editor_title_edit">Editar fuente</string>
+    <string name="tv_editor_name">Nombre</string>
+    <string name="tv_editor_url">URL de la lista</string>
+    <string name="tv_editor_file">Fichero</string>
+    <string name="tv_editor_choose_file">Elegir fichero</string>
+    <string name="tv_editor_change_file">Cambiar fichero</string>
+    <string name="tv_editor_no_file">Ningún fichero elegido</string>
+    <string name="tv_editor_user_agent">User-Agent (opcional)</string>
+    <string name="tv_editor_referer">Referer (opcional)</string>
+    <string name="tv_editor_interval">Actualización automática: %1$s</string>
+    <string name="tv_editor_saving">Descargando la lista…</string>
+    <string name="tv_editor_import_failed">La fuente se ha guardado, pero no se pudo descargar la lista.</string>
+    <string name="tv_editor_keyboard_hint">Pulsa OK sobre un campo para escribirlo con el teclado en pantalla.</string>
 </resources>

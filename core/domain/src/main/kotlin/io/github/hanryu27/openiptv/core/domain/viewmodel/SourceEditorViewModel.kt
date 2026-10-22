@@ -5,11 +5,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.hanryu27.openiptv.core.domain.usecase.GetSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.SaveSourceUseCase
-import io.github.hanryu27.openiptv.core.domain.usecase.SourceFieldError
 import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.SourceDraft
+import io.github.hanryu27.openiptv.core.model.SourceFieldError
 import io.github.hanryu27.openiptv.core.model.SourceType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -1,11 +1,11 @@
 package io.github.hanryu27.openiptv.core.domain
 
-import io.github.hanryu27.openiptv.core.domain.usecase.SourceFieldError
 import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
 import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseUiState
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.PlaybackState
+import io.github.hanryu27.openiptv.core.model.SourceFieldError
 import io.github.hanryu27.openiptv.core.model.SourceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

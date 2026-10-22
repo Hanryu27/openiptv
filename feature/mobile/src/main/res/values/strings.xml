@@ -76,27 +76,10 @@
     <string name="editor_user_agent">User-Agent (opcional)</string>
     <string name="editor_referer">Referer (opcional)</string>
     <string name="editor_interval">Actualización automática</string>
-    <string name="editor_interval_off">Desactivada</string>
-    <string name="editor_interval_6">Cada 6 horas</string>
-    <string name="editor_interval_12">Cada 12 horas</string>
-    <string name="editor_interval_24">Cada 24 horas</string>
     <string name="editor_saving">Descargando la lista…</string>
-    <string name="editor_error_name">Escribe un nombre</string>
-    <string name="editor_error_url_required">Escribe la dirección de la lista</string>
-    <string name="editor_error_url_invalid">Debe ser una URL http:// o https:// válida</string>
-    <string name="editor_error_file_required">Elige un fichero</string>
     <string name="editor_import_failed">La fuente se ha guardado, pero no se pudo descargar la lista.</string>
 
     <!-- Errores de importación -->
-    <string name="import_error_invalid_url">La dirección no es una URL http o https válida.</string>
-    <string name="import_error_unreachable">No se pudo conectar con el servidor. Revisa la dirección y tu conexión.</string>
-    <string name="import_error_http_auth">El servidor rechazó el acceso (error %1$d). Revisa la dirección, el User-Agent y el Referer.</string>
-    <string name="import_error_http_not_found">La lista no existe en esa dirección (error %1$d).</string>
-    <string name="import_error_http_other">El servidor respondió con el error %1$d.</string>
-    <string name="import_error_file_unavailable">No se puede leer el fichero. Vuelve a elegirlo.</string>
-    <string name="import_error_empty">La lista está vacía o no contiene canales.</string>
-    <string name="import_error_not_playlist">El contenido no es una lista M3U.</string>
-    <string name="import_error_unknown">Error inesperado al importar la lista.</string>
 
     <!-- Reproductor -->
     <string name="player_back">Salir del reproductor</string>
@@ -116,9 +99,4 @@
     <string name="player_data_warning_title">Modo solo audio</string>
     <string name="player_data_warning_message">El sonido se mantiene con la pantalla apagada, pero el vídeo se sigue descargando, así que el consumo de datos es el mismo.</string>
     <string name="player_data_warning_confirm">Entendido</string>
-    <string name="player_error_network">No se puede conectar con el canal. Revisa tu conexión.</string>
-    <string name="player_error_forbidden">El servidor rechazó el acceso al canal (403).</string>
-    <string name="player_error_not_found">El canal ya no está disponible en el servidor (404).</string>
-    <string name="player_error_unsupported">Este dispositivo no puede reproducir el formato de este canal.</string>
-    <string name="player_error_unknown">No se pudo reproducir el canal.</string>
 </resources>

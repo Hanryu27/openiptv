@@ -55,8 +55,8 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
+import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R
-import io.github.hanryu27.openiptv.feature.mobile.message
 
 /** Pestaña "Fuentes": listas del usuario con su estado, y alta, edición, refresco y borrado. */
 @OptIn(ExperimentalMaterial3Api::class)

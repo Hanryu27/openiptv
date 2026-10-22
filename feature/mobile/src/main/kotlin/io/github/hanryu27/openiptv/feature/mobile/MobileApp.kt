@@ -26,6 +26,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.ui.navigation.popKeepingRoot
 import io.github.hanryu27.openiptv.feature.mobile.channels.ChannelsTab
 import io.github.hanryu27.openiptv.feature.mobile.favorites.FavoritesTab
 import io.github.hanryu27.openiptv.feature.mobile.player.PlayerScreen

@@ -77,8 +77,8 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.TrackOption
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
+import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R
-import io.github.hanryu27.openiptv.feature.mobile.message
 import kotlinx.coroutines.delay
 import io.github.hanryu27.openiptv.core.ui.R as UiR
 
