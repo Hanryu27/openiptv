@@ -273,6 +273,30 @@ class ViewModelTest {
         }
 
     @Test
+    fun `player jumps to any channel of the queue and ignores out of range indexes`() =
+        runTest(timeout = 30.seconds) {
+            env.seed("A", "Uno" to "G", "Dos" to "G", "Tres" to "G")
+            val browse = env.browseViewModel()
+            browse.state.onEach {}.launchIn(backgroundScope)
+            browse.openGroup("G")
+            val channels = run { browse.state.first { it.groupChannels.size == 3 } }.groupChannels
+            browse.play(channels, 0)
+            val vm = env.playerViewModel()
+
+            assertEquals(listOf("Uno", "Dos", "Tres"), vm.queue.value.map { it.name })
+            vm.playQueueIndex(2)
+            vm.playQueueIndex(7)
+            vm.playQueueIndex(-1)
+
+            assertEquals(
+                listOf("play:[Uno, Dos, Tres]:0", "play:[Uno, Dos, Tres]:2"),
+                env.playback.calls.filter {
+                    it.startsWith("play")
+                },
+            )
+        }
+
+    @Test
     fun `play applies the audio only default before starting`() =
         runTest(timeout = 30.seconds) {
             env.seed("A", "Canal" to "G")

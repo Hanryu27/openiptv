@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
 import androidx.media3.common.C
-import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.session.MediaController
@@ -36,11 +35,14 @@ class MediaControllerPlaybackController
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         private val _state = MutableStateFlow(PlaybackState())
         private val _player = MutableStateFlow<Player?>(null)
+        private val _queue = MutableStateFlow<List<Channel>>(emptyList())
+        private var window: QueueWindow<Channel>? = null
         private var future: ListenableFuture<MediaController>? = null
         private var controller: MediaController? = null
 
         override val state: StateFlow<PlaybackState> = _state.asStateFlow()
         override val player: StateFlow<Player?> = _player.asStateFlow()
+        override val queue: StateFlow<List<Channel>> = _queue.asStateFlow()
 
         private val listener =
             object : MediaController.Listener, Player.Listener {
@@ -90,11 +92,13 @@ class MediaControllerPlaybackController
             startIndex: Int,
         ) {
             if (channels.isEmpty()) return
-            val from = (startIndex - QUEUE_RADIUS).coerceAtLeast(0)
-            val window = channels.subList(from, minOf(channels.size, from + 2 * QUEUE_RADIUS + 1))
-            val items: List<MediaItem> = window.map(ChannelMediaItems::request)
+            val index = startIndex.coerceIn(channels.indices)
+            val newWindow = QueueWindow(channels)
+            val items = newWindow.open(index).map(ChannelMediaItems::request)
+            window = newWindow
+            _queue.value = channels
             withController { c ->
-                c.setMediaItems(items, startIndex - from, C.TIME_UNSET)
+                c.setMediaItems(items, newWindow.windowIndexOf(index), C.TIME_UNSET)
                 c.prepare()
                 c.play()
             }
@@ -188,8 +192,18 @@ class MediaControllerPlaybackController
             _state.value = PlaybackState()
         }
 
+        /** Desplaza la ventana de la cola si el canal actual se ha acercado a uno de sus extremos. */
+        private fun slideWindow(c: MediaController) {
+            val slide = window?.slide(c.currentMediaItemIndex) ?: return
+            if (slide.prepend.isNotEmpty()) c.addMediaItems(0, slide.prepend.map(ChannelMediaItems::request))
+            if (slide.append.isNotEmpty()) c.addMediaItems(slide.append.map(ChannelMediaItems::request))
+            if (slide.removeFirst > 0) c.removeMediaItems(0, slide.removeFirst)
+            if (slide.removeLast > 0) c.removeMediaItems(c.mediaItemCount - slide.removeLast, c.mediaItemCount)
+        }
+
         private fun refresh() {
             val c = controller ?: return
+            slideWindow(c)
             val extras = c.sessionExtras
             val failure = if (c.playerError != null) SessionExtras.failure(extras) ?: PlaybackFailure.UNKNOWN else null
             val disabled = c.trackSelectionParameters.disabledTrackTypes
@@ -210,10 +224,5 @@ class MediaControllerPlaybackController
                     textEnabled = C.TRACK_TYPE_TEXT !in disabled,
                 )
             }
-        }
-
-        private companion object {
-            /** Máximo de canales a cada lado del actual en la cola, para no cargar miles de elementos. */
-            const val QUEUE_RADIUS = 100
         }
     }

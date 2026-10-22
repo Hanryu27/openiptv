@@ -12,6 +12,12 @@ import kotlinx.coroutines.flow.StateFlow
 interface PlaybackController {
     val state: StateFlow<PlaybackState>
 
+    /**
+     * La lista completa de canales de la última orden [play]: la cola de zapping. El reproductor solo carga una
+     * ventana de ella, pero las pantallas pueden mostrar y elegir cualquier canal de la lista.
+     */
+    val queue: StateFlow<List<Channel>>
+
     /** El `MediaController` conectado, para pintar el vídeo; `null` mientras no hay conexión. */
     val player: StateFlow<Player?>
 
@@ -21,7 +27,8 @@ interface PlaybackController {
     /** Suelta la conexión (el servicio sigue reproduciendo si estaba sonando). */
     fun disconnect()
 
-    /** Pone en cola [channels] (el grupo actual, para hacer zapping) y reproduce el de [startIndex]. */
+    /** Pone en cola [channels] (el grupo actual, para hacer zapping) y reproduce el de [startIndex]. La lista puede
+     * tener miles de canales: el reproductor carga solo una ventana alrededor del actual y la desplaza al avanzar. */
     fun play(
         channels: List<Channel>,
         startIndex: Int,

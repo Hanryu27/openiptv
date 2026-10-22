@@ -50,6 +50,9 @@ class PlayerViewModel
         /** El `MediaController` conectado, para pintar el vídeo. */
         val player: StateFlow<Player?> = playback.player
 
+        /** La lista completa de la que se eligió el canal, para mostrarla y elegir otro (zapping por lista). */
+        val queue: StateFlow<List<Channel>> = playback.queue
+
         private val channel =
             playback.state
                 .map { it.channelId }
@@ -65,6 +68,12 @@ class PlayerViewModel
                     showDataWarning = showWarning,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PlayerUiState())
+
+        /** Salta al canal [index] de [queue]. */
+        fun playQueueIndex(index: Int) {
+            val list = playback.queue.value
+            if (index in list.indices) playback.play(list, index)
+        }
 
         fun togglePlayPause() = playback.togglePlayPause()
 

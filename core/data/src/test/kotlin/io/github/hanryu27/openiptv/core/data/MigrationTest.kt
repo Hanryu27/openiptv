@@ -74,11 +74,14 @@ class MigrationTest {
             )
         helper.writableDatabase.use { db ->
             db.execSQL(
-                "INSERT INTO sources (id, type, name, location, refreshIntervalHours, lastRefreshAt, lastError) VALUES (1, 'M3U_URL', 'S', 'https://example.com/a.m3u', 6, 1000, NULL)",
+                "INSERT INTO sources (id, type, name, location, refreshIntervalHours, lastRefreshAt, lastError) " +
+                    "VALUES (1, 'M3U_URL', 'S', 'https://example.com/a.m3u', 6, 1000, NULL)",
             )
             db.execSQL("INSERT INTO groups (sourceId, title, sortIndex, hidden) VALUES (1, 'Deportes', 0, 1)")
             db.execSQL(
-                "INSERT INTO channels (id, sourceId, streamUrl, name, searchName, groupTitle, sortIndex, stableKey) VALUES (1, 1, 'http://h/1', 'Eurosport 1 HD', 'eurosport 1 hd', 'Deportes', 0, 'tvg:eurosport1.es')",
+                "INSERT INTO channels (id, sourceId, streamUrl, name, searchName, groupTitle, sortIndex, stableKey) " +
+                    "VALUES (1, 1, 'http://h/1', 'Eurosport 1 HD', 'eurosport 1 hd', " +
+                    "'Deportes', 0, 'tvg:eurosport1.es')",
             )
             db.execSQL("INSERT INTO favorites (sourceId, stableKey, position) VALUES (1, 'tvg:eurosport1.es', 0)")
             db.execSQL("INSERT INTO recents (sourceId, stableKey, lastPlayedAt) VALUES (1, 'tvg:eurosport1.es', 5)")
