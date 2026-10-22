@@ -1,6 +1,7 @@
 package io.github.hanryu27.openiptv.core.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -10,6 +11,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,22 +52,25 @@ fun ChannelRow(
             } else {
                 null
             },
+        // El contenido final de ListItem se apila, no se alinea: hace falta una fila propia.
         trailingContent = {
-            trailing()
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    contentDescription =
-                        stringResource(
-                            if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
-                        ),
-                    tint =
-                        if (isFavorite) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                trailing()
+                IconButton(onClick = onToggleFavorite) {
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                        contentDescription =
+                            stringResource(
+                                if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
+                            ),
+                        tint =
+                            if (isFavorite) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                    )
+                }
             }
         },
     )
