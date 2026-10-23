@@ -2,7 +2,7 @@
 
 Reproductor IPTV nativo para Android (móvil y Android TV). La app **no incluye contenido**: cada usuario aporta sus propias listas.
 
-Estado: **F4a** (streams DASH, RTSP y RTMP además de HLS y MPEG-TS, y copia de seguridad), sobre **F3** (Xtream Codes y guía de programación). El móvil permite añadir listas M3U y cuentas Xtream, navegar, buscar, favoritos y recientes, ver y escuchar canales y consultar la guía (programa actual y siguiente en las listas y rejilla de programación); la TV hace lo mismo solo con el mando (panel lateral, lista de canales, zapping con arriba/abajo, lista superpuesta con OK, banner con el programa actual y rejilla de guía). Consulta `docs/` para requisitos, arquitectura y plan por fases.
+Estado: **F4b** (películas y series de Xtream) sobre **F4a** (streams DASH, RTSP y RTMP además de HLS y MPEG-TS, y copia de seguridad), sobre **F3** (Xtream Codes y guía de programación). El móvil permite añadir listas M3U y cuentas Xtream, navegar, buscar, favoritos y recientes, ver y escuchar canales y consultar la guía (programa actual y siguiente en las listas y rejilla de programación); la TV hace lo mismo solo con el mando (panel lateral, lista de canales, zapping con arriba/abajo, lista superpuesta con OK, banner con el programa actual y rejilla de guía). Consulta `docs/` para requisitos, arquitectura y plan por fases.
 
 ## Uso rápido (móvil)
 
@@ -11,7 +11,8 @@ Estado: **F4a** (streams DASH, RTSP y RTMP además de HLS y MPEG-TS, y copia de 
 3. **Cuenta Xtream Codes**: en Fuentes → Añadir fuente → Cuenta Xtream Codes, con servidor (`http://host:puerto`), usuario y contraseña. La contraseña se guarda cifrada; se muestran el estado y la caducidad. El formato (HLS o MPEG-TS) se elige en el editor.
 4. **Guía**: las listas con `url-tvg` y las cuentas Xtream importan su guía XMLTV en segundo plano; también puedes escribir su URL a mano en el editor, y «Actualizar guía» (menú de la fuente) la vuelve a importar. La pestaña **Guía** muestra la rejilla de favoritos o de un grupo.
 5. **Copia de seguridad**: en Fuentes, «Exportar copia de seguridad» y «Importar copia de seguridad» guardan y restauran tus fuentes, favoritos y ajustes en un JSON (sin las contraseñas de Xtream; el fichero lleva las URLs de tus listas, guárdalo en un sitio de confianza).
-6. En el reproductor: pistas de audio y subtítulos, favorito, **solo audio** (el vídeo se sigue descargando) e imagen en imagen. Al pulsar Inicio, el vídeo pasa a imagen en imagen y el audio sigue sonando en segundo plano con notificación.
+6. **Películas y series**: con una cuenta Xtream, la pestaña **Cine** (en la TV, «Películas» y «Series» del panel lateral) muestra su catálogo por categorías, con ficha, sinopsis y reproducción; los episodios de una serie quedan en cola. El catálogo se pide al servidor al abrir cada categoría.
+7. En el reproductor: pistas de audio y subtítulos, favorito, **solo audio** (el vídeo se sigue descargando) e imagen en imagen. Al pulsar Inicio, el vídeo pasa a imagen en imagen y el audio sigue sonando en segundo plano con notificación.
 
 La app no incluye contenido: cada usuario aporta sus listas. Las URLs de las listas pueden contener credenciales; la app no las muestra enteras ni las escribe en logs.
 

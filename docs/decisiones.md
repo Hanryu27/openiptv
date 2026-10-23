@@ -35,6 +35,9 @@ Tomadas con Alejandro el 22 de octubre de 2026. Si algo de aquí parece equivoca
 | D29 | La rejilla de guía también existe en el móvil. | Petición de Alejandro al empezar F3 (el plan solo la pedía en TV). |
 | D30 | La copia de seguridad no incluye las contraseñas de las cuentas Xtream, pero sí las direcciones de las listas tal como están. Al exportar se avisa de ello y al importar hay que escribir de nuevo cada contraseña. | Un fichero que se comparte o se sube a la nube no debe llevar secretos de Xtream (REQ-NF-04). Las URLs M3U pueden llevar credenciales dentro, así que se avisa en lugar de ocultarlas. Opciones descartadas: cifrar con una clave (más código y más cosas que recordar) y exportar en claro. |
 | D31 | La fase F4 se divide en F4a (streams y copia), F4b (películas y series), F4c (catch-up) y F4d (FFmpeg), cada una en su rama y PR, encadenadas. | La fase era demasiado grande para revisarla de una vez. |
+| D32 | El catálogo de películas y series de Xtream no se guarda en Room: se pide al servidor al abrir cada categoría o ficha y se recuerda 10 minutos en memoria. | Los catálogos tienen decenas de miles de títulos y cambian a menudo; una importación completa sería pesada y quedaría desfasada. Contrapartida: sin conexión no se pueden explorar, y la búsqueda solo filtra la categoría abierta. |
+| D33 | Las películas y los episodios se piden al servicio de reproducción con un `mediaId` `vod:<tipo>:<fuente>:<id>:<extensión>`, no con una URL. | Como con los canales (D23), la contraseña solo existe en el servicio. La extensión se valida (`[A-Za-z0-9]{1,5}`) antes de ir a la URL. |
+| D34 | Al reproducir un episodio, la cola son todos los episodios de la serie. | Pasar al siguiente episodio, también de otra temporada, sin volver a la ficha. |
 
 ## Pendientes de confirmar
 

@@ -91,7 +91,18 @@ Hecho cuando: los canales DASH, RTSP y RTMP se reproducen y una copia se restaur
 
 ### F4b: películas y series de Xtream
 
-Requisitos: REQ-XT-02, REQ-XT-03. Pendiente.
+Requisitos: REQ-XT-02, REQ-XT-03.
+
+- [x] 1. Parsers de `get_vod_streams`, `get_vod_info`, `get_series` y `get_series_info`, tolerantes (episodios como objeto o como lista de listas), con fixtures.
+- [x] 2. Catálogo bajo demanda (`XtreamCatalogRepository`): no se guarda en Room, se pide al abrir cada categoría o ficha y se recuerda 10 minutos en memoria.
+- [x] 3. Reproducción de películas y episodios por el servicio: la UI envía un `mediaId` `vod:<tipo>:<fuente>:<id>:<extensión>` y el servicio construye la URL con la contraseña; barra de posición y saltos de ±10 s.
+- [x] 4. Capa común: `CatalogViewModel` (cuenta, categoría, búsqueda), fichas de película y de serie y cola de episodios.
+- [x] 5. UI móvil: pestaña «Cine» con rejilla de pósters, fichas y controles de película en el reproductor.
+- [x] 6. UI TV: «Películas» y «Series» en el panel lateral, rejilla con foco, fichas, y en el reproductor izquierda/derecha saltan, OK pausa y arriba/abajo cambian de episodio.
+
+Probado en el emulador (UI móvil y de TV) con `tools/fake_xtream_server.py`, que ahora sirve un catálogo de prueba: categorías, fichas, temporadas y episodios, y reproducción de vídeos MP4 públicos por `/movie/` y `/series/`.
+
+Hecho cuando: puedes explorar y ver películas y series de tu cuenta Xtream en móvil y en TV.
 
 ### F4c: catch-up
 

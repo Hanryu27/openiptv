@@ -102,3 +102,10 @@ Detalles de la implementación de F1:
 ## Copia de seguridad (F4a)
 
 `BackupRepository` (`:core:data`) exporta a un `OutputStream` e importa de un `InputStream` el formato de `formatos.md` (sección 5). Importar añade: las fuentes que ya existen (mismo tipo, dirección y usuario) se conservan, las nuevas se crean con `SourceRepository.add` sin contraseña y sus grupos ocultos se anotan antes de descargar la lista (el `ChannelWriter` los respeta), y los favoritos nuevos van al final. `ImportBackupUseCase` descarga después las listas nuevas. La UI elige el fichero con el selector del sistema (`CreateDocument` y `OpenDocument`) y solo lo ofrece si el dispositivo lo tiene.
+
+## Películas y series de Xtream (F4b)
+
+- `XtreamCatalogParser` (`:core:parser`) lee `get_vod_streams` y `get_series` en streaming y las fichas (`get_vod_info`, `get_series_info`), tolerando los formatos distintos de cada servidor.
+- `XtreamCatalogRepository` (`:core:data`) pide el catálogo bajo demanda con `XtreamOpener` (que ahora admite parámetros como `category_id`, `vod_id` y `series_id`) y lo recuerda 10 minutos. Los modelos de UI (`Movie`, `SeriesSummary`, `Episode`...) están en `:core:model` y no llevan nunca una URL de reproducción.
+- Reproducción: `PlaybackController.playVod` pone en cola `VodRequest`s; el servicio los resuelve en `onAddMediaItems` con `StreamUrlResolver.resolveVod` (`/movie/U/P/id.ext`, `/series/U/P/id.ext`). `PlaybackState` añade `isVod`, `title`, `positionMs` y `durationMs` (el controlador refresca la posición cada medio segundo mientras suena un título) y el controlador admite `seekTo` y `seekBy`.
+- `CatalogViewModel` (cuenta, categoría, búsqueda en memoria), `MovieDetailViewModel` y `SeriesDetailViewModel` son comunes; móvil y TV pintan su propia UI.
