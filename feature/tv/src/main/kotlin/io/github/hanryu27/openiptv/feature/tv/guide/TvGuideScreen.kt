@@ -59,9 +59,9 @@ import java.util.concurrent.TimeUnit
 
 private val DP_PER_MINUTE = 4.dp
 private val CHANNEL_COLUMN = 200.dp
-private val ROW_HEIGHT = 60.dp
+private val ROW_HEIGHT = 52.dp
 private val RULER_HEIGHT = 32.dp
-private val DETAIL_HEIGHT = 120.dp
+private val DETAIL_HEIGHT = 84.dp
 private const val SLOT_MINUTES = 30L
 private const val WINDOW_HOURS = 48L
 private const val LEAD_MINUTES = 60L
@@ -98,8 +98,8 @@ fun TvGuideScreen(
     }
 
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(stringResource(R.string.tv_guide_title), style = MaterialTheme.typography.headlineMedium)
         if (state.hasFavorites || !state.groups.isNullOrEmpty()) {
