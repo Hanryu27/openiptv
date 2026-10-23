@@ -61,14 +61,8 @@ class StreamUrlResolver
                 val streamId = XtreamUrls.streamIdOf(channel.streamUrl) ?: return null
                 val password = source.credentialRef?.let(secrets::get) ?: return null
                 val zone = source.account?.timezone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneOffset.UTC
-                return XtreamUrls.timeshift(
-                    source.location,
-                    source.username.orEmpty(),
-                    password,
-                    streamId,
-                    window,
-                    zone,
-                )
+                val login = source.username.orEmpty() to password
+                return XtreamUrls.timeshift(source.location, login, streamId, window, zone)
             }
             val live = resolve(channel, source) ?: return null
             return CatchupUrls.build(channel.catchupType, live, channel.catchupSource, window)

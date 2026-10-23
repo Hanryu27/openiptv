@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
  * Lo único que las pantallas conocen de la reproducción. Por debajo habla con `PlaybackService` mediante un
  * `MediaController`; nunca con ExoPlayer directamente.
  */
+@Suppress("TooManyFunctions") // Una orden por función: es la API de la reproducción hacia las pantallas.
 interface PlaybackController {
     val state: StateFlow<PlaybackState>
 

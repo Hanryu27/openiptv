@@ -155,4 +155,5 @@
     <string name="detail_director">Director:</string>
     <string name="detail_season">Season %1$d</string>
     <string name="detail_episode">Episode %1$d</string>
+    <string name="guide_catchup">Watch from the start</string>
 </resources>

@@ -62,7 +62,8 @@ class CatchupTest {
                     "#EXTM3U catchup=\"append\" catchup-days=\"3\" catchup-source=\"?utc={utc}\"\n" +
                         "#EXTINF:-1 catchup=\"shift\" catchup-days=\"7\" group-title=\"G\",Propio\nhttp://h/1\n" +
                         "#EXTINF:-1 group-title=\"G\",Heredado\nhttp://h/2\n" +
-                        "#EXTINF:-1 catchup-source=\"http://h/arc?s={utc}\" group-title=\"G\",Solo plantilla\nhttp://h/3\n",
+                        "#EXTINF:-1 catchup-source=\"http://h/arc?s={utc}\" group-title=\"G\",Solo plantilla\n" +
+                        "http://h/3\n",
                 )
 
             assertEquals("shift", channels.getValue("Propio").catchupType)
@@ -90,7 +91,9 @@ class CatchupTest {
             val (id, channels) =
                 importM3u(
                     "#EXTM3U\n" +
-                        "#EXTINF:-1 catchup=\"append\" catchup-source=\"?utc={utc}&lutc={lutc}\" group-title=\"G\",Anexo\nhttp://h/1.m3u8\n" +
+                        "#EXTINF:-1 catchup=\"append\" catchup-source=\"?utc={utc}&lutc={lutc}\" " +
+                        "group-title=\"G\",Anexo\n" +
+                        "http://h/1.m3u8\n" +
                         "#EXTINF:-1 catchup=\"shift\" group-title=\"G\",Shift\nhttp://h/2.m3u8\n" +
                         "#EXTINF:-1 group-title=\"G\",Sin catch-up\nhttp://h/3.m3u8\n",
                 )

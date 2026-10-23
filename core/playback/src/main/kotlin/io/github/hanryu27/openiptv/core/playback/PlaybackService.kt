@@ -207,7 +207,7 @@ class PlaybackService : MediaLibraryService() {
                         val vod = VodRequest.parse(item.mediaId)
                         val catchup = CatchupRequest.parse(item.mediaId)
                         when {
-                            // Si la cuenta no tiene contraseña o el canal no tiene catch-up, no hay URL: no se reproduce.
+                            // Sin contraseña o sin catch-up no hay URL: no se reproduce.
                             vod != null -> {
                                 val src = source(vod.sourceId)
                                 streamUrls.resolveVod(vod, src)?.let { ChannelMediaItems.playable(item, it, src) }

@@ -43,7 +43,7 @@ data class CatchupRequest(
     }
 }
 
-/** `true` si en el canal [Channel.catchupType] se puede ver desde el principio un programa que empezó en [startMillis]. */
+/** `true` si este canal permite ver desde el principio un programa que empezó en [startMillis] (REQ-PLAY-09). */
 fun Channel.canCatchUp(
     startMillis: Long,
     nowMillis: Long,

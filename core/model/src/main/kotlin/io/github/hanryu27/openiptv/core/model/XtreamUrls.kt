@@ -43,12 +43,12 @@ object XtreamUrls {
     /** URL de catch-up de una cuenta Xtream (`/timeshift/`), con la hora de inicio en la zona del servidor. */
     fun timeshift(
         server: String,
-        username: String,
-        password: String,
+        login: Pair<String, String>,
         streamId: Long,
         window: CatchupWindow,
         zone: ZoneId,
-    ): String = CatchupUrls.xtreamTimeshift(server, segment(username) to segment(password), streamId, window, zone)
+    ): String =
+        CatchupUrls.xtreamTimeshift(server, segment(login.first) to segment(login.second), streamId, window, zone)
 
     private val EXTENSION = Regex("[A-Za-z0-9]{1,5}")
     private const val DEFAULT_EXTENSION = "mp4"
