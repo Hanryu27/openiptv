@@ -49,6 +49,9 @@ class ChannelRepository
 
         suspend fun getChannel(id: Long): Channel? = database.channelDao().get(id)?.toModel()
 
+        /** El canal [id] y sus cambios (p. ej. cuando una guía nueva se empareja con él). */
+        fun observeChannel(id: Long): Flow<Channel?> = database.channelDao().observe(id).map { it?.toModel() }
+
         /** Canales por id, en el orden pedido; los ids que no existen se omiten. */
         suspend fun getChannels(ids: List<Long>): List<Channel> {
             val byId = ids.chunked(ID_CHUNK).flatMap { database.channelDao().getByIds(it) }.associateBy { it.id }

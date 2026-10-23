@@ -5,9 +5,12 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.media3.common.Player
 import androidx.room.Room
 import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
+import io.github.hanryu27.openiptv.core.data.db.EpgChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.GroupEntity
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
+import io.github.hanryu27.openiptv.core.data.db.ProgrammeEntity
 import io.github.hanryu27.openiptv.core.data.db.SourceEntity
+import io.github.hanryu27.openiptv.core.data.epg.EpgClock
 import io.github.hanryu27.openiptv.core.data.epg.EpgLinker
 import io.github.hanryu27.openiptv.core.data.importer.ChannelWriter
 import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
@@ -15,6 +18,7 @@ import io.github.hanryu27.openiptv.core.data.importer.XtreamImporter
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
 import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
+import io.github.hanryu27.openiptv.core.data.repo.EpgRepository
 import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
@@ -24,16 +28,20 @@ import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.DeleteSourceUseCase
-import io.github.hanryu27.openiptv.core.domain.usecase.GetChannelUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.GetProgrammesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.GetSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.HasSourcePasswordUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveChannelUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoritesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGuideBusyUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveNowNextUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.RefreshGuideUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.RefreshSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ReorderFavoritesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.SaveSourceUseCase
@@ -43,8 +51,10 @@ import io.github.hanryu27.openiptv.core.domain.usecase.SetGroupHiddenUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ToggleFavoriteUseCase
 import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.FavoritesViewModel
+import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
+import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
@@ -146,14 +156,21 @@ class FakeXtreamOpener : XtreamOpener {
     ): InputStream = throw ImportException(ImportError.Unreachable)
 }
 
+class TestClock(
+    var millis: Long = 1_792_670_400_000L,
+) : EpgClock {
+    override fun now(): Long = millis
+}
+
 class FakeEpgScheduler : EpgScheduler {
     val enqueued = mutableListOf<Long>()
+    val busy = MutableStateFlow<Set<Long>>(emptySet())
 
     override fun enqueue(sourceId: Long) {
         enqueued += sourceId
     }
 
-    override fun observeBusy(): Flow<Set<Long>> = MutableStateFlow(emptySet())
+    override fun observeBusy(): Flow<Set<Long>> = busy
 }
 
 class DomainTestEnv {
@@ -180,6 +197,8 @@ class DomainTestEnv {
     private val importer = PlaylistImporter(context, database, opener, writer, xtreamImporter, linker)
     val guides = FakeEpgScheduler()
     val sourceRepository = SourceRepository(database, importer, scheduler, context.contentResolver, secrets, guides)
+    val clock = TestClock()
+    val epgRepository = EpgRepository(database, clock)
     val channelRepository = ChannelRepository(database)
     val favoritesRepository = FavoritesRepository(database)
     val recentsRepository = RecentsRepository(database)
@@ -202,6 +221,7 @@ class DomainTestEnv {
             ObserveGroupChannelsUseCase(channelRepository),
             SearchChannelsUseCase(channelRepository),
             ObserveFavoriteRefsUseCase(favoritesRepository),
+            ObserveNowNextUseCase(epgRepository),
             SelectSourceUseCase(settings),
             SetGroupHiddenUseCase(channelRepository),
             toggleFavorite,
@@ -211,6 +231,7 @@ class DomainTestEnv {
     fun favoritesViewModel() =
         FavoritesViewModel(
             ObserveFavoritesUseCase(favoritesRepository),
+            ObserveNowNextUseCase(epgRepository),
             toggleFavorite,
             ReorderFavoritesUseCase(favoritesRepository),
             playChannels,
@@ -219,10 +240,31 @@ class DomainTestEnv {
     fun playerViewModel() =
         PlayerViewModel(
             playback,
-            GetChannelUseCase(channelRepository),
+            ObserveChannelUseCase(channelRepository),
+            ObserveNowNextUseCase(epgRepository),
             ObserveFavoriteRefsUseCase(favoritesRepository),
             toggleFavorite,
             audioOnly,
+        )
+
+    fun guideViewModel() =
+        GuideViewModel(
+            ObserveSourcesUseCase(sourceRepository),
+            ObserveSelectedSourceUseCase(settings),
+            ObserveGroupsUseCase(channelRepository),
+            ObserveGroupChannelsUseCase(channelRepository),
+            ObserveFavoritesUseCase(favoritesRepository),
+            GetProgrammesUseCase(epgRepository),
+            playChannels,
+        )
+
+    fun sourcesViewModel() =
+        SourcesViewModel(
+            ObserveSourcesUseCase(sourceRepository),
+            ObserveGuideBusyUseCase(sourceRepository),
+            RefreshSourceUseCase(sourceRepository),
+            RefreshGuideUseCase(sourceRepository),
+            DeleteSourceUseCase(sourceRepository),
         )
 
     fun sourceEditorViewModel() =
@@ -262,6 +304,38 @@ class DomainTestEnv {
             channels.map { it.second }.distinct().mapIndexed { index, group -> GroupEntity(sourceId, group, index) },
         )
         return sourceId
+    }
+
+    /**
+     * Da guía al canal [channelName] de [sourceId]: crea un canal de guía con los programas `(título, inicio, fin)` y
+     * lo enlaza. Devuelve el `id` del canal de guía.
+     */
+    suspend fun seedGuide(
+        sourceId: Long,
+        channelName: String,
+        vararg programmes: Triple<String, Long, Long>,
+    ): Long {
+        val epgId =
+            database
+                .epgDao()
+                .insertChannels(
+                    listOf(
+                        EpgChannelEntity(
+                            sourceId = sourceId,
+                            xmltvId = channelName,
+                            displayName = channelName,
+                            batch = 1,
+                        ),
+                    ),
+                ).single()
+        database.epgDao().insertProgrammes(
+            programmes.map { (title, start, stop) ->
+                ProgrammeEntity(epgChannelId = epgId, start = start, stop = stop, title = title)
+            },
+        )
+        val channel = database.channelDao().epgCandidates(sourceId).first { it.name == channelName }
+        database.channelDao().setEpgChannel(channel.id, epgId)
+        return epgId
     }
 
     fun close() = database.close()

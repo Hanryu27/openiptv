@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
-import io.github.hanryu27.openiptv.core.domain.usecase.GetChannelUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveChannelUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveNowNextUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ToggleFavoriteUseCase
 import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.model.PlaybackState
 import io.github.hanryu27.openiptv.core.model.ref
 import io.github.hanryu27.openiptv.core.playback.PlaybackController
@@ -20,8 +22,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,6 +33,8 @@ data class PlayerUiState(
     val playback: PlaybackState = PlaybackState(),
     val channel: Channel? = null,
     val isFavorite: Boolean = false,
+    /** Programa actual y siguiente del canal, si tiene guía. */
+    val nowNext: NowNext? = null,
     /** Hay que avisar de que el modo solo audio sigue descargando el vídeo (REQ-PLAY-08). */
     val showDataWarning: Boolean = false,
 )
@@ -40,7 +45,8 @@ class PlayerViewModel
     @Inject
     constructor(
         private val playback: PlaybackController,
-        getChannel: GetChannelUseCase,
+        observeChannel: ObserveChannelUseCase,
+        observeNowNext: ObserveNowNextUseCase,
         observeFavoriteRefs: ObserveFavoriteRefsUseCase,
         private val toggleFavorite: ToggleFavoriteUseCase,
         private val audioOnly: AudioOnlySettingsUseCase,
@@ -57,14 +63,30 @@ class PlayerViewModel
             playback.state
                 .map { it.channelId }
                 .distinctUntilChanged()
-                .flatMapLatest { id -> flow { emit(id?.let { getChannel(it) }) } }
+                .flatMapLatest { id -> if (id == null) flowOf(null) else observeChannel(id) }
+
+        /** El canal con su programa; así, al cambiar de canal, el programa del anterior no se queda en pantalla. */
+        private val channelWithProgramme =
+            channel.flatMapLatest { current ->
+                if (current == null) {
+                    flowOf(null to null)
+                } else {
+                    observeNowNext(current).map { current to it }.onStart { emit(current to null) }
+                }
+            }
 
         val state: StateFlow<PlayerUiState> =
-            combine(playback.state, channel, observeFavoriteRefs(), warning) { state, current, favorites, showWarning ->
+            combine(
+                playback.state,
+                channelWithProgramme,
+                observeFavoriteRefs(),
+                warning,
+            ) { state, (current, programme), favorites, showWarning ->
                 PlayerUiState(
                     playback = state,
                     channel = current,
                     isFavorite = current?.ref in favorites,
+                    nowNext = programme,
                     showDataWarning = showWarning,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PlayerUiState())

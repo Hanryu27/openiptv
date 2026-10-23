@@ -76,6 +76,9 @@ interface ChannelDao {
     @Query("SELECT * FROM channels WHERE id = :id")
     suspend fun get(id: Long): ChannelEntity?
 
+    @Query("SELECT * FROM channels WHERE id = :id")
+    fun observe(id: Long): Flow<ChannelEntity?>
+
     @Query("SELECT * FROM channels WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<Long>): List<ChannelEntity>
 

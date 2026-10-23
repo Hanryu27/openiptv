@@ -55,3 +55,11 @@ class GetChannelUseCase
     ) {
         suspend operator fun invoke(id: Long): Channel? = channels.getChannel(id)
     }
+
+class ObserveChannelUseCase
+    @Inject
+    constructor(
+        private val channels: ChannelRepository,
+    ) {
+        operator fun invoke(id: Long): Flow<Channel?> = channels.observeChannel(id)
+    }
