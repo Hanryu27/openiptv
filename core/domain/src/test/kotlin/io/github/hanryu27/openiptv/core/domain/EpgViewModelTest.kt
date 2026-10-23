@@ -281,4 +281,22 @@ class EpgViewModelTest {
             vm.importBackup { null }
             assertEquals(BackupMessage.Failed(null), vm.state.first { it.backupMessage != null }.backupMessage)
         }
+
+    @Test
+    fun `the guide plays a past programme from the start through the catch-up request`() =
+        runTest(timeout = 30.seconds) {
+            seedWithGuide()
+            val vm = env.guideViewModel()
+            val channels =
+                vm.state
+                    .first { it.channels != null }
+                    .channels
+                    .orEmpty()
+            val laUno = channels.first { it.name == "La 1" }
+            val past = vm.programmes(laUno, now - hour, now + hour).first()
+
+            vm.playCatchup(laUno, past)
+
+            assertEquals("catchup:${laUno.id}:La 1 · ${past.title}", env.playback.calls.last())
+        }
 }

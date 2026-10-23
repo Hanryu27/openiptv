@@ -49,6 +49,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGuideVersionUseCas
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveNowNextUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.PlayCatchupUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayVodUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.RefreshGuideUseCase
@@ -303,6 +304,7 @@ class DomainTestEnv {
             ObserveGuideVersionUseCase(epgRepository),
             GetProgrammesUseCase(epgRepository),
             playChannels,
+            PlayCatchupUseCase(playback),
         )
 
     fun catalogViewModel() =
