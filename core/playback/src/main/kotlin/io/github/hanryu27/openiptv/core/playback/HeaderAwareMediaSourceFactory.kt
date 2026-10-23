@@ -2,6 +2,7 @@ package io.github.hanryu27.openiptv.core.playback
 
 import android.content.Context
 import androidx.media3.common.MediaItem
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -15,7 +16,8 @@ import okhttp3.OkHttpClient
 
 /**
  * Crea cada `MediaSource` con las cabeceras HTTP (User-Agent, Referer...) de su propio canal, de modo que
- * alcanzan a la lista de reproducción HLS y a todos sus segmentos (REQ-SRC-05).
+ * alcanzan a la lista de reproducción HLS o DASH y a todos sus segmentos (REQ-SRC-05). Además de HLS y MPEG-TS,
+ * reproduce DASH (`.mpd`), RTSP y RTMP (`docs/formatos.md`, sección 4).
  */
 internal class HeaderAwareMediaSourceFactory(
     private val context: Context,
@@ -52,7 +54,8 @@ internal class HeaderAwareMediaSourceFactory(
                 .Factory(client)
                 .setUserAgent(headers[HEADER_USER_AGENT] ?: DEFAULT_USER_AGENT)
                 .setDefaultRequestProperties(headers - HEADER_USER_AGENT)
-        val delegate = DefaultMediaSourceFactory(dataSourceFactory, extractors)
+        // `DefaultDataSource` usa OkHttp para http(s) y el módulo RTMP para `rtmp://`; RTSP lleva su propio transporte.
+        val delegate = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, dataSourceFactory), extractors)
         drmSessionManagerProvider?.let { delegate.setDrmSessionManagerProvider(it) }
         loadErrorHandlingPolicy?.let { delegate.setLoadErrorHandlingPolicy(it) }
         return delegate.createMediaSource(mediaItem)
