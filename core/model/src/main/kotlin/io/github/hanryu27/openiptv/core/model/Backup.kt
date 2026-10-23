@@ -21,3 +21,17 @@ data class BackupSummary(
     val favoritesAdded: Int,
     val newSourceIds: List<Long>,
 )
+
+/** Resultado de exportar o importar una copia de seguridad (REQ-NF-06). */
+sealed interface BackupMessage {
+    data object Exported : BackupMessage
+
+    data class Imported(
+        val summary: BackupSummary,
+    ) : BackupMessage
+
+    /** [error] es el motivo si el fichero no era una copia válida; `null` para cualquier otro fallo de lectura. */
+    data class Failed(
+        val error: BackupError?,
+    ) : BackupMessage
+}

@@ -47,9 +47,11 @@ import io.github.hanryu27.openiptv.core.ui.text.guideStatus
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.core.ui.text.relativeTime
 import io.github.hanryu27.openiptv.core.ui.text.summary
+import io.github.hanryu27.openiptv.core.ui.text.text
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.components.DialogAction
 import io.github.hanryu27.openiptv.feature.tv.components.TvDialog
+import io.github.hanryu27.openiptv.core.ui.R as UiR
 
 /** Fuentes en TV: lista de listas del usuario, con alta, edición, refresco y borrado, todo con el mando. */
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -74,6 +76,16 @@ fun TvSourcesScreen(
             if (uri != null) onAddFile(uri.toString(), displayName(context, uri))
         }
     val canPickFiles = remember { canPickFiles(context) }
+    val canCreateFiles = remember { canCreateFiles(context) }
+    var warnExport by remember { mutableStateOf(false) }
+    val exporter =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            if (uri != null) viewModel.exportBackup { context.contentResolver.openOutputStream(uri) }
+        }
+    val importer =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) viewModel.importBackup { context.contentResolver.openInputStream(uri) }
+        }
 
     Column(
         Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 32.dp),
@@ -86,6 +98,15 @@ fun TvSourcesScreen(
             }
             if (state.sources.isNotEmpty()) {
                 Button(onClick = viewModel::refreshAll) { Text(stringResource(R.string.tv_sources_refresh_all)) }
+            }
+            // Muchas TV no traen selector de ficheros: sin él no se puede elegir dónde guardar ni de dónde leer.
+            if (canCreateFiles && state.sources.isNotEmpty()) {
+                Button(onClick = { warnExport = true }) { Text(stringResource(UiR.string.backup_export)) }
+            }
+            if (canPickFiles) {
+                Button(onClick = { importer.launch(arrayOf("application/json", "*/*")) }) {
+                    Text(stringResource(UiR.string.backup_import))
+                }
             }
         }
         if (state.loaded && state.sources.isEmpty()) {
@@ -101,6 +122,37 @@ fun TvSourcesScreen(
                 )
             }
         }
+    }
+
+    if (warnExport) {
+        TvDialog(
+            title = stringResource(UiR.string.backup_export_warning_title),
+            message = stringResource(UiR.string.backup_export_warning),
+            onDismiss = { warnExport = false },
+            actions =
+                listOf(
+                    DialogAction(stringResource(UiR.string.backup_export_continue)) {
+                        warnExport = false
+                        exporter.launch("openiptv-backup.json")
+                    },
+                    DialogAction(stringResource(R.string.tv_cancel)) { warnExport = false },
+                ),
+        )
+    }
+    if (state.backupBusy) {
+        TvDialog(
+            title = stringResource(UiR.string.backup_working),
+            onDismiss = {},
+            actions = emptyList(),
+        )
+    }
+    state.backupMessage?.let { message ->
+        TvDialog(
+            title = stringResource(R.string.tv_sources_title),
+            message = message.text(),
+            onDismiss = viewModel::dismissBackupMessage,
+            actions = listOf(DialogAction(stringResource(UiR.string.backup_ok)) { viewModel.dismissBackupMessage() }),
+        )
     }
 
     if (choosingKind) {
@@ -253,6 +305,11 @@ private fun locationSummary(source: Source): String =
                 .orEmpty()
         SourceType.M3U_FILE -> source.name
     }
+
+internal fun canCreateFiles(context: Context): Boolean {
+    val intent = ActivityResultContracts.CreateDocument("application/json").createIntent(context, "x.json")
+    return intent.resolveActivity(context.packageManager) != null
+}
 
 /** Muchos dispositivos de TV no traen selector de ficheros; sin él, la opción de fichero no se ofrece. */
 internal fun canPickFiles(context: Context): Boolean {

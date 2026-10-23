@@ -59,7 +59,9 @@ import io.github.hanryu27.openiptv.core.ui.text.guideStatus
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.core.ui.text.relativeTime
 import io.github.hanryu27.openiptv.core.ui.text.summary
+import io.github.hanryu27.openiptv.core.ui.text.text
 import io.github.hanryu27.openiptv.feature.mobile.R
+import io.github.hanryu27.openiptv.core.ui.R as UiR
 
 /** Pestaña "Fuentes": listas del usuario con su estado, y alta, edición, refresco y borrado. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,10 +77,21 @@ fun SourcesTab(
     val context = LocalContext.current
     var choosingKind by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Source?>(null) }
+    var menu by remember { mutableStateOf(false) }
+    var warnExport by remember { mutableStateOf(false) }
 
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) onAddFile(uri.toString(), displayName(context, uri))
+        }
+
+    val exporter =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            if (uri != null) viewModel.exportBackup { context.contentResolver.openOutputStream(uri) }
+        }
+    val importer =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) viewModel.importBackup { context.contentResolver.openInputStream(uri) }
         }
 
     Scaffold(
@@ -89,6 +102,27 @@ fun SourcesTab(
                     if (state.sources.isNotEmpty()) {
                         IconButton(onClick = viewModel::refreshAll) {
                             Icon(Icons.Filled.Refresh, stringResource(R.string.sources_refresh_all))
+                        }
+                    }
+                    Box {
+                        IconButton(onClick = { menu = true }) {
+                            Icon(Icons.Filled.MoreVert, stringResource(R.string.sources_more))
+                        }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(UiR.string.backup_export)) },
+                                onClick = {
+                                    menu = false
+                                    warnExport = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(UiR.string.backup_import)) },
+                                onClick = {
+                                    menu = false
+                                    importer.launch(arrayOf("application/json", "*/*"))
+                                },
+                            )
                         }
                     }
                 },
@@ -124,6 +158,38 @@ fun SourcesTab(
                 }
             }
         }
+    }
+
+    if (warnExport) {
+        AlertDialog(
+            onDismissRequest = { warnExport = false },
+            title = { Text(stringResource(UiR.string.backup_export_warning_title)) },
+            text = { Text(stringResource(UiR.string.backup_export_warning)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    warnExport = false
+                    exporter.launch("openiptv-backup.json")
+                }) { Text(stringResource(UiR.string.backup_export_continue)) }
+            },
+            dismissButton = { TextButton(onClick = { warnExport = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    if (state.backupBusy) {
+        AlertDialog(
+            onDismissRequest = {},
+            confirmButton = {},
+            title = { Text(stringResource(UiR.string.backup_working)) },
+            text = { CircularProgressIndicator() },
+        )
+    }
+    state.backupMessage?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissBackupMessage,
+            text = { Text(message.text()) },
+            confirmButton = {
+                TextButton(onClick = viewModel::dismissBackupMessage) { Text(stringResource(UiR.string.backup_ok)) }
+            },
+        )
     }
 
     if (choosingKind) {

@@ -1,6 +1,8 @@
 package io.github.hanryu27.openiptv.core.domain
 
 import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideScope
+import io.github.hanryu27.openiptv.core.model.BackupError
+import io.github.hanryu27.openiptv.core.model.BackupMessage
 import io.github.hanryu27.openiptv.core.model.PlaybackState
 import io.github.hanryu27.openiptv.core.model.SourceDraft
 import io.github.hanryu27.openiptv.core.model.SourceType
@@ -248,5 +250,35 @@ class EpgViewModelTest {
             withContext(Dispatchers.Default) { delay(300) }
 
             assertTrue(env.guides.enqueued.isEmpty())
+        }
+
+    @Test
+    fun `sources export a backup and import it back reporting what happened`() =
+        runTest(timeout = 30.seconds) {
+            env.opener.content = "#EXTM3U\n#EXTINF:-1,A\nhttp://h/1\n"
+            env.sourceRepository.add(SourceDraft(SourceType.M3U_URL, "S", "https://example.com/a.m3u"))
+            val vm = env.sourcesViewModel()
+            val out = java.io.ByteArrayOutputStream()
+
+            vm.exportBackup { out }
+            assertEquals(BackupMessage.Exported, vm.state.first { it.backupMessage != null }.backupMessage)
+            assertTrue(out.toString().contains("\"openiptv\""))
+            vm.dismissBackupMessage()
+            assertNull(vm.state.first { it.backupMessage == null && !it.backupBusy }.backupMessage)
+
+            // Importar lo mismo no añade nada, y un fichero que no es una copia se explica.
+            vm.importBackup { java.io.ByteArrayInputStream(out.toByteArray()) }
+            val imported = vm.state.first { it.backupMessage != null }.backupMessage as BackupMessage.Imported
+            assertEquals(0, imported.summary.sourcesAdded)
+            assertEquals(1, imported.summary.sourcesAlreadyThere)
+            vm.dismissBackupMessage()
+            vm.importBackup { java.io.ByteArrayInputStream("nope".toByteArray()) }
+            assertEquals(
+                BackupMessage.Failed(BackupError.NOT_A_BACKUP),
+                vm.state.first { it.backupMessage != null }.backupMessage,
+            )
+            vm.dismissBackupMessage()
+            vm.importBackup { null }
+            assertEquals(BackupMessage.Failed(null), vm.state.first { it.backupMessage != null }.backupMessage)
         }
 }
