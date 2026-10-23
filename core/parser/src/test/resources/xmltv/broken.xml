@@ -1,0 +1,9 @@
+<tv>
+  <channel id="a"><display-name>A</display-name></channel>
+  <programme start="nonsense" stop="20261022160000 +0200" channel="a"><title>Fecha rota</title></programme>
+  <programme start="20261022150000 +0200" stop="20261022160000 +0200"><title>Sin canal</title></programme>
+  <programme start="20261022150000 +0200" channel="a"><title>Sin fin</title></programme>
+  <programme start="20261022160000 +0200" stop="20261022150000 +0200" channel="a"><title>Fin antes del inicio</title></programme>
+  <programme start="20261022150000 +0200" stop="20261022160000 +0200" channel="a"><desc>Sin título</desc></programme>
+  <programme start="20261022150000 +0200" stop="20261022160000 +0200" channel="a"><title>Válido</title></programme>
+</tv>

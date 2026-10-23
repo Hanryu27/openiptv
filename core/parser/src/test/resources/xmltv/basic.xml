@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd">
+<tv generator-info-name="test">
+  <channel id="la1.es">
+    <display-name lang="es">La 1</display-name>
+    <display-name>La 1 HD</display-name>
+    <icon src="https://example.com/la1.png"/>
+  </channel>
+  <channel id="canal2.es">
+    <display-name>Canal 2</display-name>
+  </channel>
+  <channel>
+    <display-name>Sin id</display-name>
+  </channel>
+  <programme start="20261022150000 +0200" stop="20261022160000 +0200" channel="la1.es">
+    <title lang="es">Telediario</title>
+    <title lang="en">News</title>
+    <desc lang="es">Informativo &amp; actualidad.</desc>
+    <category lang="es">Noticias</category>
+    <credits><presenter>Alguien</presenter></credits>
+    <episode-num system="onscreen">T1E2</episode-num>
+  </programme>
+  <programme start="20261022160000 +0200" stop="20261022170000 +0200" channel="la1.es">
+    <title>Cine <![CDATA[<b>de</b>]]> tarde</title>
+  </programme>
+  <programme start="20261022130000 +0000" stop="20261022140000 +0000" channel="canal2.es">
+    <title>Magacín</title>
+    <desc></desc>
+  </programme>
+</tv>
