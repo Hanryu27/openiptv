@@ -51,7 +51,7 @@ Ajustes en DataStore: tema, fuente activa, modo solo audio por defecto, aviso de
 
 - `PlaybackService` extiende `MediaLibraryService` y crea un `ExoPlayer` y una `MediaLibrarySession`.
 - `DataSource` basado en OkHttp con las cabeceras de la fuente/canal (User-Agent, Referer, `#EXTVLCOPT`).
-- `DefaultRenderersFactory` con `EXTENSION_RENDERER_MODE_ON`: se usan los decodificadores del dispositivo y el de FFmpeg solo como respaldo para audio (AC3, E-AC3, MP2). La extensión FFmpeg de Media3 no se publica en Maven: hay que compilarla desde el código de Media3 (documentar el proceso en el repo); si complica la F1, dejarla para F2 y anotarlo.
+- `DefaultRenderersFactory` con `EXTENSION_RENDERER_MODE_ON`: se usan los decodificadores del dispositivo y el de FFmpeg solo como respaldo para audio (AC3, E-AC3, MP2). La extensión FFmpeg de Media3 no se publica en Maven: se compila con `tools/build-ffmpeg.sh` y vive en el módulo opcional `:decoder-ffmpeg` (F4d, ver `docs/ffmpeg.md`).
 - Modo solo audio: `trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)`.
 - La cola (`MediaItem` list) es el grupo actual, para que anterior/siguiente haga zapping.
 - Reconexión: en `onPlayerError` con error de red, reintentar `prepare()` hasta 3 veces (1 s, 3 s, 8 s).

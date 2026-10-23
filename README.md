@@ -2,7 +2,7 @@
 
 Reproductor IPTV nativo para Android (móvil y Android TV). La app **no incluye contenido**: cada usuario aporta sus propias listas.
 
-Estado: **F4c** (catch-up) sobre **F4b** (películas y series de Xtream) sobre **F4a** (streams DASH, RTSP y RTMP además de HLS y MPEG-TS, y copia de seguridad), sobre **F3** (Xtream Codes y guía de programación). El móvil permite añadir listas M3U y cuentas Xtream, navegar, buscar, favoritos y recientes, ver y escuchar canales y consultar la guía (programa actual y siguiente en las listas y rejilla de programación); la TV hace lo mismo solo con el mando (panel lateral, lista de canales, zapping con arriba/abajo, lista superpuesta con OK, banner con el programa actual y rejilla de guía). Consulta `docs/` para requisitos, arquitectura y plan por fases.
+Estado: **F4d** (extensión FFmpeg opcional para AC3, E-AC3 y MP2) sobre **F4c** (catch-up) sobre **F4b** (películas y series de Xtream) sobre **F4a** (streams DASH, RTSP y RTMP además de HLS y MPEG-TS, y copia de seguridad), sobre **F3** (Xtream Codes y guía de programación). El móvil permite añadir listas M3U y cuentas Xtream, navegar, buscar, favoritos y recientes, ver y escuchar canales y consultar la guía (programa actual y siguiente en las listas y rejilla de programación); la TV hace lo mismo solo con el mando (panel lateral, lista de canales, zapping con arriba/abajo, lista superpuesta con OK, banner con el programa actual y rejilla de guía). Consulta `docs/` para requisitos, arquitectura y plan por fases.
 
 ## Uso rápido (móvil)
 
@@ -56,6 +56,10 @@ adb shell input keyevent KEYCODE_DPAD_CENTER   # el mando se simula con keyevent
 Desde el emulador, el PC es `10.0.2.2` (p. ej. `python3 -m http.server` en el PC y la URL `http://10.0.2.2:8000/lista.m3u`).
 
 Para probar Xtream y la guía sin una cuenta real: `python3 tools/fake_xtream_server.py 8780 400` levanta un servidor con la cuenta ficticia `demo` / `demo-pass`, 400 canales (las pruebas de rendimiento usan 10000) y una guía XMLTV generada al arrancar; en la app, servidor `http://10.0.2.2:8780`. Los canales reproducen streams HLS públicos de prueba (los tres primeros devuelven 404 a propósito).
+
+## Audio AC3, E-AC3 y MP2 (opcional)
+
+Si tu dispositivo no decodifica esos formatos, compila la extensión FFmpeg antes de generar el APK (`tools/build-ffmpeg.sh`, ver `docs/ffmpeg.md`). Sin ella la app funciona igual con los decodificadores del dispositivo.
 
 ## Instalar en el móvil
 

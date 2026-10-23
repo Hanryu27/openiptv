@@ -31,9 +31,9 @@ Orden sugerido:
 - [x] 4. Segundo plano, PiP, modo solo audio, reconexión.
 - [x] 5. Refresco periódico.
 
-Pendiente de F1 (aplazado a F4d, ver D15 en `decisiones.md`):
+Pendiente de F1 (hecho en F4d, ver D15 en `decisiones.md`):
 
-- [ ] Extensión FFmpeg de Media3 como respaldo de audio AC3/E-AC3/MP2 (parte de REQ-PLAY-05; F4d). Mientras tanto se usan los decodificadores del dispositivo; el Chromecast con Google TV decodifica AC3 y E-AC3 por hardware.
+- [x] Extensión FFmpeg de Media3 como respaldo de audio AC3/E-AC3/MP2 (parte de REQ-PLAY-05; F4d). Mientras tanto se usan los decodificadores del dispositivo; el Chromecast con Google TV decodifica AC3 y E-AC3 por hardware.
 
 Hecho cuando: Alejandro puede añadir su lista M3U por URL y por fichero, y ver y escuchar canales en el móvil.
 
@@ -121,7 +121,15 @@ Hecho cuando: un programa pasado de un canal con archivo se reproduce desde la g
 
 ### F4d: extensión FFmpeg
 
-Requisitos: resto de REQ-PLAY-05 (D15). Pendiente.
+Requisitos: resto de REQ-PLAY-05 (D15). Ver `docs/ffmpeg.md`.
+
+- [x] 1. Módulo `:decoder-ffmpeg` con el renderizador de Media3 y `tools/build-ffmpeg.sh`, que compila FFmpeg (LGPL, solo AC3, E-AC3 y MP2) para las cuatro arquitecturas. La compilación de la parte nativa es opcional: sin FFmpeg, la app se compila igual.
+- [x] 2. Enganche al reproductor (`DefaultRenderersFactory` con extensiones como respaldo) y prueba de que se usa.
+- [x] 3. Documentación del proceso y de las licencias.
+
+Probado en el emulador de Google TV, que solo trae el decodificador de MP3: los streams con AC3, E-AC3 y MP2 suenan con la extensión (decodificadores `ffmpegLavc…-ac3`, `-eac3` y `-mp2`). Queda por comprobar en el Chromecast real si de verdad hace falta (normalmente decodifica AC3 y E-AC3 por hardware).
+
+Hecho cuando: un canal con audio AC3, E-AC3 o MP2 suena en un dispositivo que no lo decodifica.
 
 ## F5: Android Auto (modo radio)
 
