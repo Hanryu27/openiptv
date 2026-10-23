@@ -21,6 +21,8 @@ import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
 import io.github.hanryu27.openiptv.core.data.repo.StreamUrlResolver
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
+import io.github.hanryu27.openiptv.core.model.Source
+import io.github.hanryu27.openiptv.core.model.VodRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -187,15 +189,36 @@ class PlaybackService : MediaLibraryService() {
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> =
             scope.future {
-                val ids = mediaItems.mapNotNull { it.mediaId.toLongOrNull() }
-                val resolved = channels.getChannels(ids)
-                val sourceById = resolved.map { it.sourceId }.distinct().associateWith { sources.getSource(it) }
-                resolved
-                    .mapNotNull { channel ->
-                        val source = sourceById[channel.sourceId]
-                        // Una cuenta Xtream sin contraseña no tiene URL: el canal no se puede reproducir.
-                        streamUrls.resolve(channel, source)?.let { url ->
-                            ChannelMediaItems.playable(channel.copy(streamUrl = url), source)
+                val channelIds =
+                    mediaItems.mapNotNull {
+                        if (VodRequest.isVod(
+                                it.mediaId,
+                            )
+                        ) {
+                            null
+                        } else {
+                            it.mediaId.toLongOrNull()
+                        }
+                    }
+                val channelsById = channels.getChannels(channelIds).associateBy { it.id }
+                val sourceById = HashMap<Long, Source?>()
+
+                suspend fun source(id: Long) = sourceById.getOrPut(id) { sources.getSource(id) }
+
+                mediaItems
+                    .mapNotNull { item ->
+                        val vod = VodRequest.parse(item.mediaId)
+                        if (vod != null) {
+                            // Una cuenta Xtream sin contraseña no tiene URL: el título no se puede reproducir.
+                            val src = source(vod.sourceId)
+                            streamUrls.resolveVod(vod, src)?.let { ChannelMediaItems.playable(item, it, src) }
+                        } else {
+                            val channel = channelsById[item.mediaId.toLongOrNull()] ?: return@mapNotNull null
+                            val src = source(channel.sourceId)
+                            // Una cuenta Xtream sin contraseña no tiene URL: el canal no se puede reproducir.
+                            streamUrls.resolve(channel, src)?.let { url ->
+                                ChannelMediaItems.playable(channel.copy(streamUrl = url), src)
+                            }
                         }
                     }.toMutableList()
             }

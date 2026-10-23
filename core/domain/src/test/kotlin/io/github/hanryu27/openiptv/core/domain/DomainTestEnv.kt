@@ -66,6 +66,7 @@ import io.github.hanryu27.openiptv.core.model.PlaybackState
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.model.VodRequest
 import io.github.hanryu27.openiptv.core.model.normalizeForSearch
 import io.github.hanryu27.openiptv.core.model.stableKeyOf
 import io.github.hanryu27.openiptv.core.playback.PlaybackController
@@ -99,6 +100,21 @@ class FakePlaybackController : PlaybackController {
         queue.value = channels
         calls +=
             "play:${channels.map { it.name }}:$startIndex"
+    }
+
+    override fun playVod(
+        requests: List<VodRequest>,
+        startIndex: Int,
+    ) {
+        calls += "vod:${requests.map { it.title }}:$startIndex"
+    }
+
+    override fun seekTo(positionMs: Long) {
+        calls += "seekTo:$positionMs"
+    }
+
+    override fun seekBy(deltaMs: Long) {
+        calls += "seekBy:$deltaMs"
     }
 
     override fun togglePlayPause() {

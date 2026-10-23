@@ -99,6 +99,11 @@ class PlayerViewModel
 
         fun togglePlayPause() = playback.togglePlayPause()
 
+        /** Avanza o retrocede [deltaMs] en películas y episodios. */
+        fun seekBy(deltaMs: Long) = playback.seekBy(deltaMs)
+
+        fun seekTo(positionMs: Long) = playback.seekTo(positionMs)
+
         fun next() = playback.next()
 
         fun previous() = playback.previous()

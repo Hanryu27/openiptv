@@ -9,6 +9,7 @@ import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.HEADER_REFERER
 import io.github.hanryu27.openiptv.core.model.HEADER_USER_AGENT
 import io.github.hanryu27.openiptv.core.model.Source
+import io.github.hanryu27.openiptv.core.model.VodRequest
 
 /** Conversión entre canales y `MediaItem`. */
 object ChannelMediaItems {
@@ -22,6 +23,48 @@ object ChannelMediaItems {
             .setMediaId(channel.id.toString())
             .setMediaMetadata(MediaMetadata.Builder().setTitle(channel.name).build())
             .build()
+
+    /** Lo mismo para una película o un episodio: solo su `mediaId` y los datos que se muestran. */
+    fun request(vod: VodRequest): MediaItem =
+        MediaItem
+            .Builder()
+            .setMediaId(vod.mediaId)
+            .setMediaMetadata(
+                MediaMetadata
+                    .Builder()
+                    .setTitle(vod.title)
+                    .setArtworkUri(vod.artworkUrl?.toUri())
+                    .build(),
+            ).build()
+
+    /** Elemento reproducible de una película o un episodio, con la [url] ya resuelta y las cabeceras de [source]. */
+    fun playable(
+        request: MediaItem,
+        url: String,
+        source: Source?,
+    ): MediaItem {
+        val extras = Bundle()
+        HeaderExtras.put(extras, headersFor(source))
+        val metadata =
+            request.mediaMetadata
+                .buildUpon()
+                .setIsPlayable(true)
+                .setIsBrowsable(false)
+                .setExtras(extras)
+                .build()
+        return request
+            .buildUpon()
+            .setUri(url)
+            .setMimeType(mimeTypeFor(url))
+            .setMediaMetadata(metadata)
+            .build()
+    }
+
+    private fun headersFor(source: Source?): Map<String, String> =
+        buildMap {
+            source?.userAgent?.let { put(HEADER_USER_AGENT, it) }
+            source?.referer?.let { put(HEADER_REFERER, it) }
+        }
 
     /** Elemento reproducible: URL, metadatos para la notificación y cabeceras HTTP. */
     fun playable(
