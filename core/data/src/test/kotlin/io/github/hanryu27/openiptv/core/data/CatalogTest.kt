@@ -188,8 +188,11 @@ class CatalogTest {
     fun `the extension is checked before it goes into a URL`() {
         assertEquals(
             "http://h/movie/u/p/1.mp4",
-            XtreamUrls.vod("http://h", "u", "p", VodKind.MOVIE, 1, "../../etc"),
+            XtreamUrls.vod("http://h", "u", "p", VodRequest(0, VodKind.MOVIE, 1, "../../etc", "")),
         )
-        assertEquals("http://h/movie/u/p/1.avi", XtreamUrls.vod("http://h/", "u", "p", VodKind.MOVIE, 1, "avi"))
+        assertEquals(
+            "http://h/movie/u/p/1.avi",
+            XtreamUrls.vod("http://h/", "u", "p", VodRequest(0, VodKind.MOVIE, 1, "avi", "")),
+        )
     }
 }

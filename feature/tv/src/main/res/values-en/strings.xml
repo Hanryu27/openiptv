@@ -93,4 +93,25 @@
     <string name="tv_guide_no_programmes">No guide data</string>
     <string name="tv_guide_time_range">%1$s – %2$s</string>
     <string name="tv_player_next">Next, %1$s · %2$s</string>
+    <string name="tv_player_vod_hint">Left and right: ±10 s · OK: pause · Up and down: next or previous episode</string>
+
+    <!-- Xtream movies and series (F4b) -->
+    <string name="tv_nav_movies">Movies</string>
+    <string name="tv_nav_series">Series</string>
+    <string name="tv_catalog_movies">Movies</string>
+    <string name="tv_catalog_series">Series</string>
+    <string name="tv_catalog_all">All</string>
+    <string name="tv_catalog_uncategorized">Uncategorized</string>
+    <string name="tv_catalog_search">Search</string>
+    <string name="tv_catalog_search_active">Search: %1$s</string>
+    <string name="tv_catalog_no_account">Add an Xtream Codes account in Sources to see its movies and series.</string>
+    <string name="tv_catalog_error">The catalog could not be loaded: %1$s</string>
+    <string name="tv_catalog_empty">There are no titles in this category.</string>
+    <string name="tv_catalog_loading">Loading…</string>
+    <string name="tv_retry">Retry</string>
+    <string name="tv_detail_play">Watch</string>
+    <string name="tv_detail_cast">Cast: %1$s</string>
+    <string name="tv_detail_director">Director: %1$s</string>
+    <string name="tv_detail_season">Season %1$d</string>
+    <string name="tv_detail_episode">Episode %1$d</string>
 </resources>

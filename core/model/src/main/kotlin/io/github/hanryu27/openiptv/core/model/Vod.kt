@@ -90,15 +90,22 @@ data class VodRequest(
             title: String = "",
             artworkUrl: String? = null,
         ): VodRequest? {
-            if (!isVod(mediaId)) return null
             val parts = mediaId.removePrefix(PREFIX).split(':')
-            if (parts.size < PARTS) return null
-            val kind = runCatching { VodKind.valueOf(parts[0]) }.getOrNull() ?: return null
-            val sourceId = parts[1].toLongOrNull() ?: return null
-            val id = parts[2].toLongOrNull() ?: return null
-            return VodRequest(sourceId, kind, id, parts[3].ifEmpty { null }, title, artworkUrl)
+            if (!isVod(mediaId) || parts.size < PARTS) return null
+            val kind = runCatching { VodKind.valueOf(parts[INDEX_KIND]) }.getOrNull()
+            val sourceId = parts[INDEX_SOURCE].toLongOrNull()
+            val streamId = parts[INDEX_ID].toLongOrNull()
+            return if (kind == null || sourceId == null || streamId == null) {
+                null
+            } else {
+                VodRequest(sourceId, kind, streamId, parts[INDEX_EXTENSION].ifEmpty { null }, title, artworkUrl)
+            }
         }
 
         private const val PARTS = 4
+        private const val INDEX_KIND = 0
+        private const val INDEX_SOURCE = 1
+        private const val INDEX_ID = 2
+        private const val INDEX_EXTENSION = 3
     }
 }

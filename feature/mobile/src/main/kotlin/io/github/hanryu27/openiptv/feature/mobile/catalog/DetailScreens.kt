@@ -111,7 +111,7 @@ fun MovieDetailScreen(
     }
 }
 
-/** Ficha de una serie (REQ-XT-03): temporadas y episodios; al elegir uno, se reproduce y los siguientes quedan en cola. */
+/** Ficha de una serie (REQ-XT-03): temporadas y episodios; al elegir uno, los siguientes quedan en cola. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SeriesDetailScreen(

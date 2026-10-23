@@ -40,13 +40,6 @@ class StreamUrlResolver
         ): String? {
             if (source == null || source.type != SourceType.XTREAM) return null
             val password = source.credentialRef?.let(secrets::get) ?: return null
-            return XtreamUrls.vod(
-                source.location,
-                source.username.orEmpty(),
-                password,
-                request.kind,
-                request.id,
-                request.extension,
-            )
+            return XtreamUrls.vod(source.location, source.username.orEmpty(), password, request)
         }
     }

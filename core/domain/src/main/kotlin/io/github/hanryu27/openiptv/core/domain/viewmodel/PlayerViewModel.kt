@@ -40,6 +40,7 @@ data class PlayerUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("TooManyFunctions") // Un método por orden del reproductor: es su API hacia las pantallas.
 @HiltViewModel
 class PlayerViewModel
     @Inject

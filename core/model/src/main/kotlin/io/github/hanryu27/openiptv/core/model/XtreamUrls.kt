@@ -27,18 +27,16 @@ object XtreamUrls {
     ): String =
         "${server.trim().trimEnd('/')}/live/${segment(username)}/${segment(password)}/$streamId.${format.extension}"
 
-    /** `{server}/movie/U/P/{id}.{ext}` o `{server}/series/U/P/{id}.{ext}` según [kind]. */
+    /** `{server}/movie/U/P/{id}.{ext}` o `{server}/series/U/P/{id}.{ext}` según el tipo de [request]. */
     fun vod(
         server: String,
         username: String,
         password: String,
-        kind: VodKind,
-        id: Long,
-        extension: String?,
+        request: VodRequest,
     ): String {
-        val path = if (kind == VodKind.MOVIE) "movie" else "series"
-        val ext = extension?.takeIf { EXTENSION.matches(it) } ?: DEFAULT_EXTENSION
-        return "${server.trim().trimEnd('/')}/$path/${segment(username)}/${segment(password)}/$id.$ext"
+        val path = if (request.kind == VodKind.MOVIE) "movie" else "series"
+        val ext = request.extension?.takeIf { EXTENSION.matches(it) } ?: DEFAULT_EXTENSION
+        return "${server.trim().trimEnd('/')}/$path/${segment(username)}/${segment(password)}/${request.id}.$ext"
     }
 
     private val EXTENSION = Regex("[A-Za-z0-9]{1,5}")

@@ -45,7 +45,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -80,7 +79,6 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.TrackOption
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
-import io.github.hanryu27.openiptv.core.ui.components.formatDuration
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R
 import kotlinx.coroutines.delay
@@ -121,7 +119,8 @@ fun PlayerScreen(
 
     // Si no queda nada en cola (p. ej. al restaurar la app tras cerrarse el proceso), no hay qué mostrar.
     LaunchedEffect(playback.connected, playback.channelId, playback.isVod) {
-        if (!leaving && playback.connected && playback.channelId == null && !playback.isVod) {
+        val nothingPlaying = playback.connected && playback.channelId == null && !playback.isVod
+        if (!leaving && nothingPlaying) {
             delay(NO_CHANNEL_GRACE_MS)
             if (!leaving) onClose()
         }
@@ -479,34 +478,6 @@ private fun Controls(
                 }
             }
         }
-    }
-}
-
-/** Barra de posición de una película o un episodio: arrastrar salta al soltar. */
-@Composable
-private fun SeekBar(
-    positionMs: Long,
-    durationMs: Long,
-    onSeekTo: (Long) -> Unit,
-) {
-    var dragging by remember { mutableStateOf<Float?>(null) }
-    val fraction = dragging ?: (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            formatDuration(((dragging ?: fraction) * durationMs).toLong()),
-            color = Color.White,
-            style = MaterialTheme.typography.labelMedium,
-        )
-        Slider(
-            value = fraction,
-            onValueChange = { dragging = it },
-            onValueChangeFinished = {
-                dragging?.let { onSeekTo((it * durationMs).toLong()) }
-                dragging = null
-            },
-            modifier = Modifier.weight(1f),
-        )
-        Text(formatDuration(durationMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
     }
 }
 

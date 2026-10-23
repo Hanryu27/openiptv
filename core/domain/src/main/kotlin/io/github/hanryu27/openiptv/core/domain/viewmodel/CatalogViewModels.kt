@@ -277,7 +277,7 @@ class SeriesDetailViewModel
             _state.update { it.copy(season = season) }
         }
 
-        /** Reproduce [episode]; la cola son todos los episodios de la serie, para pasar de uno a otro y de temporada. */
+        /** Reproduce [episode]; la cola son todos los episodios de la serie, para pasar de uno a otro. */
         fun play(episode: Episode) {
             val id = sourceId ?: return
             val detail = _state.value.detail ?: return
