@@ -51,10 +51,16 @@ interface SourceDao {
         urls: String?,
     )
 
-    @Query("UPDATE sources SET epgRefreshedAt = :refreshedAt, epgError = :error WHERE id = :id")
-    suspend fun setEpgResult(
+    @Query("UPDATE sources SET epgRefreshedAt = :refreshedAt, epgError = NULL WHERE id = :id")
+    suspend fun setEpgRefreshed(
         id: Long,
-        refreshedAt: Long?,
+        refreshedAt: Long,
+    )
+
+    /** Anota un fallo de la guía sin tocar la fecha de la última importación correcta. */
+    @Query("UPDATE sources SET epgError = :error WHERE id = :id")
+    suspend fun setEpgError(
+        id: Long,
         error: String?,
     )
 }
@@ -122,6 +128,9 @@ interface ChannelDao {
 
     @Query("SELECT id, tvgId, tvgName, name, epgChannelId FROM channels WHERE sourceId = :sourceId")
     suspend fun epgCandidates(sourceId: Long): List<EpgCandidateRow>
+
+    @Query("UPDATE channels SET epgChannelId = NULL WHERE sourceId = :sourceId")
+    suspend fun clearEpgLinks(sourceId: Long)
 
     @Query("UPDATE channels SET epgChannelId = :epgChannelId WHERE id = :id")
     suspend fun setEpgChannel(
@@ -274,6 +283,9 @@ interface EpgDao {
         sourceId: Long,
         keepBatch: Long,
     )
+
+    @Query("SELECT COALESCE(MAX(batch), 0) FROM epg_channels WHERE sourceId = :sourceId")
+    suspend fun lastBatch(sourceId: Long): Long
 
     @Query("DELETE FROM epg_channels WHERE sourceId = :sourceId AND batch = :batch")
     suspend fun deleteBatch(

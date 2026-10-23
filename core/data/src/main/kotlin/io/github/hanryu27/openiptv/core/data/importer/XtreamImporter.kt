@@ -5,6 +5,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.hanryu27.openiptv.core.data.db.AccountUpdate
 import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
+import io.github.hanryu27.openiptv.core.data.epg.EpgLinker
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
 import io.github.hanryu27.openiptv.core.data.secret.SecretStore
 import io.github.hanryu27.openiptv.core.model.ImportError
@@ -34,6 +35,7 @@ class XtreamImporter
         private val opener: XtreamOpener,
         private val secrets: SecretStore,
         private val writer: ChannelWriter,
+        private val linker: EpgLinker,
     ) {
         /**
          * Valida la cuenta con `player_api.php`, guarda su estado y sustituye los canales de [source]. Devuelve el
@@ -58,7 +60,12 @@ class XtreamImporter
                             stream.toEntity(source, index, names[stream.categoryId].orEmpty())
                         }.iterator()
                 if (!channels.hasNext()) throw ImportException(ImportError.Empty)
-                writer.replace(source.id, channels, groupOrder = categories.map { it.name.trim() })
+                writer
+                    .replace(
+                        source.id,
+                        channels,
+                        groupOrder = categories.map { it.name.trim() },
+                    ).also { linker.relink(source.id) }
             }
         }
 

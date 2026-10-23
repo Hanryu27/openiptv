@@ -16,14 +16,19 @@ import dagger.hilt.components.SingletonComponent
 import io.github.hanryu27.openiptv.core.data.db.MIGRATION_1_2
 import io.github.hanryu27.openiptv.core.data.db.MIGRATION_2_3
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
+import io.github.hanryu27.openiptv.core.data.epg.EpgClock
+import io.github.hanryu27.openiptv.core.data.network.DefaultEpgOpener
 import io.github.hanryu27.openiptv.core.data.network.DefaultPlaylistOpener
 import io.github.hanryu27.openiptv.core.data.network.DefaultXtreamOpener
+import io.github.hanryu27.openiptv.core.data.network.EpgOpener
 import io.github.hanryu27.openiptv.core.data.network.HttpsDowngradeGuard
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
 import io.github.hanryu27.openiptv.core.data.secret.KeystoreSecretStore
 import io.github.hanryu27.openiptv.core.data.secret.SecretStore
+import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
+import io.github.hanryu27.openiptv.core.data.work.WorkEpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.WorkRefreshScheduler
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
@@ -47,6 +52,9 @@ object DataModule {
     fun settingsStore(
         @ApplicationContext context: Context,
     ): DataStore<Preferences> = PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
+
+    @Provides
+    fun epgClock(): EpgClock = EpgClock { System.currentTimeMillis() }
 
     @Provides
     fun contentResolver(
@@ -78,6 +86,12 @@ abstract class DataBindings {
 
     @Binds
     abstract fun xtreamOpener(impl: DefaultXtreamOpener): XtreamOpener
+
+    @Binds
+    abstract fun epgOpener(impl: DefaultEpgOpener): EpgOpener
+
+    @Binds
+    abstract fun epgScheduler(impl: WorkEpgScheduler): EpgScheduler
 
     @Binds
     abstract fun secretStore(impl: KeystoreSecretStore): SecretStore

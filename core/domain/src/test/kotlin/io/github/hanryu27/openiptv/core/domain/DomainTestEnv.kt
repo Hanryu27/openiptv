@@ -8,6 +8,7 @@ import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.GroupEntity
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.db.SourceEntity
+import io.github.hanryu27.openiptv.core.data.epg.EpgLinker
 import io.github.hanryu27.openiptv.core.data.importer.ChannelWriter
 import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
 import io.github.hanryu27.openiptv.core.data.importer.XtreamImporter
@@ -19,6 +20,7 @@ import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
 import io.github.hanryu27.openiptv.core.data.secret.InMemorySecretStore
 import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
+import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.DeleteSourceUseCase
@@ -53,6 +55,7 @@ import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.model.normalizeForSearch
 import io.github.hanryu27.openiptv.core.model.stableKeyOf
 import io.github.hanryu27.openiptv.core.playback.PlaybackController
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.robolectric.RuntimeEnvironment
@@ -143,6 +146,16 @@ class FakeXtreamOpener : XtreamOpener {
     ): InputStream = throw ImportException(ImportError.Unreachable)
 }
 
+class FakeEpgScheduler : EpgScheduler {
+    val enqueued = mutableListOf<Long>()
+
+    override fun enqueue(sourceId: Long) {
+        enqueued += sourceId
+    }
+
+    override fun observeBusy(): Flow<Set<Long>> = MutableStateFlow(emptySet())
+}
+
 class DomainTestEnv {
     private val context: Context = RuntimeEnvironment.getApplication()
     val database: OpenIptvDatabase =
@@ -162,9 +175,11 @@ class DomainTestEnv {
     val secrets = InMemorySecretStore()
     val xtreamOpener = FakeXtreamOpener()
     private val writer = ChannelWriter(database)
-    private val xtreamImporter = XtreamImporter(context, database, xtreamOpener, secrets, writer)
-    private val importer = PlaylistImporter(context, database, opener, writer, xtreamImporter)
-    val sourceRepository = SourceRepository(database, importer, scheduler, context.contentResolver, secrets)
+    private val linker = EpgLinker(database)
+    private val xtreamImporter = XtreamImporter(context, database, xtreamOpener, secrets, writer, linker)
+    private val importer = PlaylistImporter(context, database, opener, writer, xtreamImporter, linker)
+    val guides = FakeEpgScheduler()
+    val sourceRepository = SourceRepository(database, importer, scheduler, context.contentResolver, secrets, guides)
     val channelRepository = ChannelRepository(database)
     val favoritesRepository = FavoritesRepository(database)
     val recentsRepository = RecentsRepository(database)

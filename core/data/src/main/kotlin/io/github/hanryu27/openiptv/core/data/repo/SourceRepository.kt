@@ -8,6 +8,7 @@ import io.github.hanryu27.openiptv.core.data.db.toEntity
 import io.github.hanryu27.openiptv.core.data.db.toModel
 import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
 import io.github.hanryu27.openiptv.core.data.secret.SecretStore
+import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.Source
@@ -28,6 +29,7 @@ class SourceRepository
         private val scheduler: RefreshScheduler,
         private val contentResolver: ContentResolver,
         private val secrets: SecretStore,
+        private val guides: EpgScheduler,
     ) {
         private val dao get() = database.sourceDao()
 
@@ -94,7 +96,23 @@ class SourceRepository
         /** `true` si la fuente tiene su contraseña guardada y se puede descifrar. */
         fun hasPassword(source: Source): Boolean = source.credentialRef?.let(secrets::get) != null
 
-        suspend fun refresh(id: Long): Result<Int> = importer.import(id)
+        /**
+         * Descarga la lista de la fuente y, si lo consigue y la fuente tiene guía, programa su importación en segundo
+         * plano. Una guía que falla no hace fallar la lista.
+         */
+        suspend fun refresh(id: Long): Result<Int> {
+            val result = importer.import(id)
+            if (result.isSuccess) refreshGuide(id)
+            return result
+        }
+
+        /** Importa la guía de la fuente en segundo plano, si tiene alguna (botón «Actualizar guía»). */
+        suspend fun refreshGuide(id: Long) {
+            if (dao.get(id)?.toModel()?.hasEpg == true) guides.enqueue(id)
+        }
+
+        /** Fuentes cuya guía se está importando. */
+        fun observeGuideBusy(): Flow<Set<Long>> = guides.observeBusy()
 
         /**
          * Vuelve a programar el refresco de todas las fuentes según su intervalo. Se llama al arrancar la app para
@@ -110,7 +128,7 @@ class SourceRepository
          * fallida). Se llama al arrancar la app.
          */
         suspend fun refreshPending() {
-            dao.getAll().filter { it.lastRefreshAt == null }.forEach { importer.import(it.id) }
+            dao.getAll().filter { it.lastRefreshAt == null }.forEach { refresh(it.id) }
         }
 
         private fun newCredentialRef() = "xtream-${UUID.randomUUID()}"

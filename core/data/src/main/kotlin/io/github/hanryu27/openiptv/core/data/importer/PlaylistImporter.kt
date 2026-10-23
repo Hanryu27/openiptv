@@ -6,6 +6,7 @@ import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.db.toHeadersJson
 import io.github.hanryu27.openiptv.core.data.db.toModel
+import io.github.hanryu27.openiptv.core.data.epg.EpgLinker
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
 import io.github.hanryu27.openiptv.core.model.HEADER_REFERER
 import io.github.hanryu27.openiptv.core.model.HEADER_USER_AGENT
@@ -28,6 +29,9 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.roundToInt
+
+private const val MINUTES_PER_HOUR = 60
 
 /** Descarga una lista, la parsea y sustituye los canales de su fuente (REQ-SRC-01, 02, 04, 08). */
 @Singleton
@@ -39,6 +43,7 @@ class PlaylistImporter
         private val opener: PlaylistOpener,
         private val writer: ChannelWriter,
         private val xtream: XtreamImporter,
+        private val linker: EpgLinker,
     ) {
         private val locks = ConcurrentHashMap<Long, Mutex>()
         private val parser = M3uParser()
@@ -108,17 +113,24 @@ class PlaylistImporter
                     val empty = bytes == 0L || playlist.hasHeader
                     throw ImportException(if (empty) ImportError.Empty else ImportError.NotPlaylist)
                 }
-                store(source, entries)
+                database.sourceDao().setDetectedEpgUrls(
+                    source.id,
+                    playlist.header.epgUrls
+                        .joinToString("\n")
+                        .ifEmpty { null },
+                )
+                store(source, entries, playlist.header.tvgShift).also { linker.relink(source.id) }
             }
 
         private suspend fun store(
             source: Source,
             entries: Iterator<M3uEntry>,
+            headerShiftHours: Double?,
         ): Int {
             val channels =
                 entries
                     .asSequence()
-                    .mapIndexed { index, entry -> entry.toEntity(source, sortIndex = index) }
+                    .mapIndexed { index, entry -> entry.toEntity(source, sortIndex = index, headerShiftHours) }
                     .iterator()
             return writer.replace(source.id, channels)
         }
@@ -126,6 +138,7 @@ class PlaylistImporter
         private fun M3uEntry.toEntity(
             source: Source,
             sortIndex: Int,
+            headerShiftHours: Double?,
         ): ChannelEntity {
             val headers =
                 buildMap {
@@ -148,6 +161,7 @@ class PlaylistImporter
                 catchupSource = catchupSource,
                 headersJson = headers.toHeadersJson(),
                 stableKey = stableKeyOf(tvgId, name, url),
+                epgShiftMinutes = ((tvgShift ?: headerShiftHours ?: 0.0) * MINUTES_PER_HOUR).roundToInt(),
             )
         }
     }
