@@ -24,10 +24,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Star
@@ -43,6 +45,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -77,6 +80,7 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.TrackOption
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
+import io.github.hanryu27.openiptv.core.ui.components.formatDuration
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R
 import kotlinx.coroutines.delay
@@ -116,8 +120,8 @@ fun PlayerScreen(
     BackHandler { leave() }
 
     // Si no queda nada en cola (p. ej. al restaurar la app tras cerrarse el proceso), no hay qué mostrar.
-    LaunchedEffect(playback.connected, playback.channelId) {
-        if (!leaving && playback.connected && playback.channelId == null) {
+    LaunchedEffect(playback.connected, playback.channelId, playback.isVod) {
+        if (!leaving && playback.connected && playback.channelId == null && !playback.isVod) {
             delay(NO_CHANNEL_GRACE_MS)
             if (!leaving) onClose()
         }
@@ -204,6 +208,14 @@ fun PlayerScreen(
                     },
                     onNext = {
                         viewModel.next()
+                        interaction++
+                    },
+                    onSeekBy = {
+                        viewModel.seekBy(it)
+                        interaction++
+                    },
+                    onSeekTo = {
+                        viewModel.seekTo(it)
                         interaction++
                     },
                     onToggleFavorite = viewModel::toggleFavorite,
@@ -309,6 +321,8 @@ private fun Controls(
     onTogglePlay: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
+    onSeekBy: (Long) -> Unit,
+    onSeekTo: (Long) -> Unit,
     onToggleFavorite: () -> Unit,
     onToggleAudioOnly: () -> Unit,
     onSelectAudio: (String) -> Unit,
@@ -333,6 +347,15 @@ private fun Controls(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.player_back), tint = Color.White)
             }
             Column(Modifier.weight(1f)) {
+                if (playback.isVod) {
+                    Text(
+                        playback.title.orEmpty(),
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
                 state.channel?.let { channel ->
                     channel.number?.let {
                         Text(
@@ -396,6 +419,11 @@ private fun Controls(
             ) {
                 Icon(Icons.Filled.SkipPrevious, stringResource(R.string.player_previous))
             }
+            if (playback.isVod) {
+                IconButton(onClick = { onSeekBy(-SEEK_MS) }, colors = buttonColors, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.Filled.Replay10, stringResource(R.string.player_rewind))
+                }
+            }
             IconButton(onClick = onTogglePlay, colors = buttonColors, modifier = Modifier.size(72.dp)) {
                 val playing = playback.playWhenReady && playback.failure == null
                 Icon(
@@ -403,6 +431,11 @@ private fun Controls(
                     contentDescription = stringResource(if (playing) R.string.player_pause else R.string.player_play),
                     modifier = Modifier.size(40.dp),
                 )
+            }
+            if (playback.isVod) {
+                IconButton(onClick = { onSeekBy(SEEK_MS) }, colors = buttonColors, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.Filled.Forward10, stringResource(R.string.player_forward))
+                }
             }
             IconButton(
                 onClick = onNext,
@@ -414,33 +447,70 @@ private fun Controls(
             }
         }
 
-        Row(
+        Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .background(scrim)
                     .padding(8.dp)
                     .align(Alignment.BottomCenter),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.End,
         ) {
-            FilledIconToggleButton(checked = playback.audioOnly, onCheckedChange = { onToggleAudioOnly() }) {
-                Icon(
-                    imageVector =
-                        if (playback.audioOnly) {
-                            Icons.AutoMirrored.Filled.VolumeUp
-                        } else {
-                            Icons.Filled.Headphones
-                        },
-                    contentDescription =
-                        stringResource(
-                            if (playback.audioOnly) R.string.player_audio_only_on else R.string.player_audio_only,
-                        ),
-                )
+            if (playback.isVod && playback.durationMs > 0) {
+                SeekBar(playback.positionMs, playback.durationMs, onSeekTo)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+            ) {
+                FilledIconToggleButton(checked = playback.audioOnly, onCheckedChange = { onToggleAudioOnly() }) {
+                    Icon(
+                        imageVector =
+                            if (playback.audioOnly) {
+                                Icons.AutoMirrored.Filled.VolumeUp
+                            } else {
+                                Icons.Filled.Headphones
+                            },
+                        contentDescription =
+                            stringResource(
+                                if (playback.audioOnly) R.string.player_audio_only_on else R.string.player_audio_only,
+                            ),
+                    )
+                }
             }
         }
     }
 }
+
+/** Barra de posición de una película o un episodio: arrastrar salta al soltar. */
+@Composable
+private fun SeekBar(
+    positionMs: Long,
+    durationMs: Long,
+    onSeekTo: (Long) -> Unit,
+) {
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    val fraction = dragging ?: (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            formatDuration(((dragging ?: fraction) * durationMs).toLong()),
+            color = Color.White,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Slider(
+            value = fraction,
+            onValueChange = { dragging = it },
+            onValueChangeFinished = {
+                dragging?.let { onSeekTo((it * durationMs).toLong()) }
+                dragging = null
+            },
+            modifier = Modifier.weight(1f),
+        )
+        Text(formatDuration(durationMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+private const val SEEK_MS = 10_000L
 
 @Composable
 private fun TracksMenu(

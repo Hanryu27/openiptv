@@ -4,7 +4,8 @@ Uso: python3 tools/fake_xtream_server.py [puerto=8780] [canales=400]
 
 Cuenta ficticia demo / demo-pass. Sirve player_api.php (login, categorías y canales en directo), xmltv.php (una guía
 generada al arrancar, de -24 h a +60 h) y /live/<usuario>/<contraseña>/<id>.<ext>, que redirige a streams HLS públicos
-de prueba (los tres primeros canales devuelven 404 para probar el error de reproducción). Desde el emulador, el PC es
+de prueba (los tres primeros canales devuelven 404 para probar el error de reproducción). También sirve un catálogo de
+películas y series de prueba (get_vod_*, get_series*) con /movie/ y /series/ redirigiendo a vídeos MP4 públicos. Desde el emulador, el PC es
 10.0.2.2. No es una réplica de ningún servicio real ni incluye contenido.
 """
 import gzip, json, sys, time
@@ -20,6 +21,13 @@ STREAMS = [
     "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
 ]
 CATS = [("1", "Nacionales"), ("2", "Deportes"), ("3", "Cine"), ("4", "Infantil")]
+VOD_CATS = [("10", "Acción"), ("11", "Drama"), ("12", "Comedia")]
+SERIES_CATS = [("20", "Series de prueba"), ("21", "Documentales")]
+MOVIE_FILE = "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_5MB.mp4"
+EPISODE_FILE = "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4"
+MOVIES = 120
+SERIES = 20
+SEASONS, EPISODES = 3, 6
 
 def streams():
     out = []
@@ -50,6 +58,26 @@ def xmltv():
     parts.append("</tv>\n")
     return "".join(parts).encode()
 
+def vod_streams():
+    return [{"num": i, "name": f"Película de prueba {i:03d}", "stream_type": "movie", "stream_id": 5000 + i, "stream_icon": "",
+             "rating": f"{5 + i % 5}.{i % 10}", "added": "1700000000", "category_id": VOD_CATS[i % 3][0],
+             "container_extension": "mp4"} for i in range(1, MOVIES + 1)]
+
+def series_list():
+    return [{"num": i, "name": f"Serie de prueba {i:02d}", "series_id": 9000 + i, "cover": "", "plot": f"Trama de la serie {i}.",
+             "cast": "Actriz Uno, Actor Dos", "genre": "Comedia", "releaseDate": "2020-01-01", "rating": "8",
+             "category_id": SERIES_CATS[i % 2][0]} for i in range(1, SERIES + 1)]
+
+def series_info(sid):
+    episodes = {}
+    for season in range(1, SEASONS + 1):
+        episodes[str(season)] = [{"id": str(sid * 100 + season * 10 + e), "episode_num": e, "title": f"Episodio {e}",
+                                  "container_extension": "mp4", "season": season,
+                                  "info": {"plot": f"Resumen del episodio {e} de la temporada {season}.", "duration": "00:00:10"}}
+                                 for e in range(1, EPISODES + 1)]
+    return {"seasons": [], "info": {"name": f"Serie de prueba {sid - 9000:02d}", "cover": "", "plot": f"Trama de la serie {sid - 9000}.",
+            "cast": "Actriz Uno, Actor Dos", "genre": "Comedia", "releaseDate": "2020-01-01", "rating": "8"}, "episodes": episodes}
+
 CATS_JSON = json.dumps([{"category_id": c, "category_name": n, "parent_id": 0} for c, n in CATS]).encode()
 STREAMS_JSON = json.dumps(streams()).encode()
 XML = gzip.compress(xmltv())
@@ -74,10 +102,32 @@ class H(BaseHTTPRequestHandler):
                     "server_info": {"url": "10.0.2.2", "port": str(PORT)}}).encode())
             if a == "get_live_categories": return self.send(200, CATS_JSON)
             if a == "get_live_streams": return self.send(200, STREAMS_JSON)
+            if a == "get_vod_categories":
+                return self.send(200, json.dumps([{"category_id": c, "category_name": n, "parent_id": 0} for c, n in VOD_CATS]).encode())
+            if a == "get_series_categories":
+                return self.send(200, json.dumps([{"category_id": c, "category_name": n, "parent_id": 0} for c, n in SERIES_CATS]).encode())
+            if a == "get_vod_streams":
+                items = [m for m in vod_streams() if "category_id" not in q or m["category_id"] == q["category_id"]]
+                return self.send(200, json.dumps(items).encode())
+            if a == "get_series":
+                items = [x for x in series_list() if "category_id" not in q or x["category_id"] == q["category_id"]]
+                return self.send(200, json.dumps(items).encode())
+            if a == "get_vod_info":
+                vid = int(q.get("vod_id", "5001"))
+                return self.send(200, json.dumps({"info": {"movie_image": "", "plot": f"Sinopsis de prueba de la película {vid}.",
+                    "cast": "Actor Uno, Actriz Dos", "director": "Directora de prueba", "genre": "Drama",
+                    "releasedate": "2019-05-01", "duration": "00:00:10", "rating": "7.5"},
+                    "movie_data": {"stream_id": vid, "name": f"Película de prueba {vid - 5000:03d}", "container_extension": "mp4"}}).encode())
+            if a == "get_series_info":
+                return self.send(200, json.dumps(series_info(int(q.get("series_id", "9001")))).encode())
             return self.send(200, b"[]")
         if u.path == "/xmltv.php":
             if q.get("username") != USER or q.get("password") != PASS: return self.send(403, b"")
             return self.send(200, XML, "application/gzip")
+        if u.path.startswith("/movie/") or u.path.startswith("/series/"):
+            kind, user, pw, name = u.path.strip("/").split("/", 3)
+            if user != USER or pw != PASS: return self.send(403, b"")
+            return self.send(302, b"", extra={"Location": MOVIE_FILE if kind == "movie" else EPISODE_FILE})
         if u.path.startswith("/live/"):
             _, _, user, pw, name = u.path.split("/", 4)
             if user != USER or pw != PASS: return self.send(403, b"")

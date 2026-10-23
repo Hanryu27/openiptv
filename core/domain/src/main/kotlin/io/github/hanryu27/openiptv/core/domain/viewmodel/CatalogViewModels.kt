@@ -43,6 +43,8 @@ data class CatalogItem(
     val imageUrl: String?,
     /** Valoración o género, lo que haya, para la segunda línea. */
     val subtitle: String?,
+    /** Extensión del contenedor de una película (`mkv`...), para reproducirla sin esperar a su ficha. */
+    val extension: String? = null,
 )
 
 data class CatalogUiState(
@@ -175,7 +177,7 @@ class CatalogViewModel
             retry.update { it + 1 }
         }
 
-        private fun Movie.toItem() = CatalogItem(id, title, posterUrl, rating?.let { "★ $it" })
+        private fun Movie.toItem() = CatalogItem(id, title, posterUrl, rating?.let { "★ $it" }, extension)
 
         private fun SeriesSummary.toItem() = CatalogItem(id, title, coverUrl, genre)
     }
