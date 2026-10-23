@@ -102,7 +102,12 @@ class XtreamCatalogRepository
                     request(sourceId, "get_vod_info", mapOf("vod_id" to movie.id.toString()))
                         .use(XtreamCatalogParser::parseVodInfo)
                 MovieDetail(
-                    movie = movie.copy(extension = movie.extension ?: info?.extension),
+                    movie =
+                        movie.copy(
+                            title = movie.title.ifEmpty { info?.name.orEmpty() },
+                            posterUrl = movie.posterUrl ?: info?.posterUrl,
+                            extension = movie.extension ?: info?.extension,
+                        ),
                     plot = info?.plot,
                     cast = info?.cast,
                     director = info?.director,
@@ -125,6 +130,7 @@ class XtreamCatalogRepository
                 SeriesDetail(
                     series =
                         series.copy(
+                            title = series.title.ifEmpty { info.name.orEmpty() },
                             coverUrl = series.coverUrl ?: info.coverUrl,
                             plot = series.plot ?: info.plot,
                             genre = series.genre ?: info.genre,
