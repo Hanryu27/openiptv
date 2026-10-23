@@ -28,4 +28,11 @@
     <string name="editor_error_url_required">Enter the playlist address</string>
     <string name="editor_error_url_invalid">Must be a valid http:// or https:// URL</string>
     <string name="editor_error_file_required">Choose a file</string>
+    <string name="import_error_not_guide">The content is not an XMLTV guide.</string>
+    <string name="import_error_not_xtream">The server does not answer like an Xtream Codes account. Check the address.</string>
+    <string name="import_error_auth_failed">Wrong username or password.</string>
+    <string name="import_error_account_inactive">The account is not active.</string>
+    <string name="import_error_account_status">The account is not active (status: %1$s).</string>
+    <string name="editor_error_username">Enter the username.</string>
+    <string name="editor_error_password">Enter the password.</string>
 </resources>

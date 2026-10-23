@@ -34,6 +34,7 @@ class DefaultPlaylistOpener
                 when (source.type) {
                     SourceType.M3U_URL -> openUrl(source)
                     SourceType.M3U_FILE -> openFile(source)
+                    SourceType.XTREAM -> throw ImportException(ImportError.Unknown)
                 }
             }
 

@@ -19,6 +19,22 @@ data class SourceEntity(
     val refreshIntervalHours: Int = 0,
     val lastRefreshAt: Long? = null,
     val lastError: String? = null,
+    /** Solo Xtream: usuario; la contraseña va cifrada aparte, referenciada por [credentialRef]. */
+    val username: String? = null,
+    val credentialRef: String? = null,
+    @ColumnInfo(defaultValue = "'m3u8'") val outputFormat: String = "m3u8",
+    val accountStatus: String? = null,
+    val accountExpiresAt: Long? = null,
+    @ColumnInfo(defaultValue = "0") val accountTrial: Boolean = false,
+    val accountMaxConnections: Int? = null,
+    /** Extensiones de salida permitidas, separadas por comas. */
+    val accountFormats: String? = null,
+    /** URL(s) de la guía escritas por el usuario, separadas por comas. */
+    val epgUrl: String? = null,
+    /** URLs de la guía declaradas por la lista (`url-tvg`), una por línea. */
+    val detectedEpgUrls: String? = null,
+    val epgRefreshedAt: Long? = null,
+    val epgError: String? = null,
 )
 
 @Entity(
@@ -56,6 +72,9 @@ data class ChannelEntity(
     val catchupSource: String? = null,
     val headersJson: String? = null,
     val stableKey: String,
+    /** Canal de la guía emparejado (`EpgChannelEntity.id`); lo calcula `EpgLinker` tras cada importación. */
+    val epgChannelId: Long? = null,
+    @ColumnInfo(defaultValue = "0") val epgShiftMinutes: Int = 0,
 )
 
 @Fts4(contentEntity = ChannelEntity::class)
@@ -120,6 +139,54 @@ data class RecentEntity(
     val lastPlayedAt: Long,
 )
 
+/**
+ * Canal de una guía XMLTV importada para una fuente. Solo se guardan los que emparejan con algún canal de la lista.
+ * [batch] identifica la importación que lo creó: al terminar una nueva se borran las filas de las anteriores.
+ */
+@Entity(
+    tableName = "epg_channels",
+    foreignKeys = [
+        ForeignKey(
+            entity = SourceEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["sourceId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("sourceId", "batch")],
+)
+data class EpgChannelEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sourceId: Long,
+    val xmltvId: String,
+    val displayName: String,
+    val iconUrl: String? = null,
+    val batch: Long,
+)
+
+/** Programa de la guía. Las horas son milisegundos UTC, tal y como vienen en el fichero (sin `tvg-shift`). */
+@Entity(
+    tableName = "programmes",
+    foreignKeys = [
+        ForeignKey(
+            entity = EpgChannelEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["epgChannelId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("epgChannelId", "start")],
+)
+data class ProgrammeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val epgChannelId: Long,
+    val start: Long,
+    val stop: Long,
+    val title: String,
+    val description: String? = null,
+    val category: String? = null,
+)
+
 /** Fila de grupo con su número de canales. */
 data class GroupRow(
     val sourceId: Long,
@@ -127,4 +194,23 @@ data class GroupRow(
     val sortIndex: Int,
     val hidden: Boolean,
     val channelCount: Int,
+)
+
+/** Lo que hace falta de un canal para emparejarlo con la guía. */
+data class EpgCandidateRow(
+    val id: Long,
+    val tvgId: String?,
+    val tvgName: String?,
+    val name: String,
+    val epgChannelId: Long?,
+)
+
+/** Estado de la cuenta Xtream que se guarda tras un login correcto (actualización parcial de [SourceEntity]). */
+data class AccountUpdate(
+    val id: Long,
+    val accountStatus: String?,
+    val accountExpiresAt: Long?,
+    val accountTrial: Boolean,
+    val accountMaxConnections: Int?,
+    val accountFormats: String?,
 )

@@ -28,4 +28,11 @@
     <string name="editor_error_url_required">Escribe la dirección de la lista</string>
     <string name="editor_error_url_invalid">Debe ser una URL http:// o https:// válida</string>
     <string name="editor_error_file_required">Elige un fichero</string>
+    <string name="import_error_not_guide">El contenido no es una guía XMLTV.</string>
+    <string name="import_error_not_xtream">El servidor no responde como una cuenta Xtream Codes. Revisa la dirección.</string>
+    <string name="import_error_auth_failed">Usuario o contraseña incorrectos.</string>
+    <string name="import_error_account_inactive">La cuenta no está activa.</string>
+    <string name="import_error_account_status">La cuenta no está activa (estado: %1$s).</string>
+    <string name="editor_error_username">Escribe el usuario.</string>
+    <string name="editor_error_password">Escribe la contraseña.</string>
 </resources>

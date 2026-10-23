@@ -22,6 +22,20 @@ sealed interface ImportError {
     /** El contenido no es una lista M3U. */
     data object NotPlaylist : ImportError
 
+    /** El contenido no es una guía XMLTV. */
+    data object NotGuide : ImportError
+
+    /** El servidor no es una API Xtream (no devuelve `user_info`). */
+    data object NotXtream : ImportError
+
+    /** El servidor rechazó el usuario o la contraseña de Xtream. */
+    data object AuthFailed : ImportError
+
+    /** La cuenta de Xtream no está activa (caducada, desactivada...). [status] es el que informa el servidor. */
+    data class AccountInactive(
+        val status: String?,
+    ) : ImportError
+
     data object Unknown : ImportError
 
     /** Forma compacta para guardarlo en la base de datos. */
@@ -33,6 +47,10 @@ sealed interface ImportError {
             FileUnavailable -> "file_unavailable"
             Empty -> "empty"
             NotPlaylist -> "not_playlist"
+            NotGuide -> "not_guide"
+            NotXtream -> "not_xtream"
+            AuthFailed -> "auth_failed"
+            is AccountInactive -> "inactive:${status.orEmpty()}"
             Unknown -> "unknown"
         }
 
@@ -46,6 +64,10 @@ sealed interface ImportError {
                 value == "file_unavailable" -> FileUnavailable
                 value == "empty" -> Empty
                 value == "not_playlist" -> NotPlaylist
+                value == "not_guide" -> NotGuide
+                value == "not_xtream" -> NotXtream
+                value == "auth_failed" -> AuthFailed
+                value.startsWith("inactive:") -> AccountInactive(value.removePrefix("inactive:").ifEmpty { null })
                 else -> Unknown
             }
     }

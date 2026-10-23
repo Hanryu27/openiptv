@@ -11,8 +11,10 @@ import androidx.room.RoomDatabase
         GroupEntity::class,
         FavoriteEntity::class,
         RecentEntity::class,
+        EpgChannelEntity::class,
+        ProgrammeEntity::class,
     ],
-    version = 2,
+    version = 3,
 )
 abstract class OpenIptvDatabase : RoomDatabase() {
     abstract fun sourceDao(): SourceDao
@@ -24,6 +26,8 @@ abstract class OpenIptvDatabase : RoomDatabase() {
     abstract fun favoriteDao(): FavoriteDao
 
     abstract fun recentDao(): RecentDao
+
+    abstract fun epgDao(): EpgDao
 
     companion object {
         const val NAME = "openiptv.db"

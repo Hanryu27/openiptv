@@ -271,7 +271,7 @@ private fun SourceRow(
 /** Solo el servidor: la URL completa puede llevar usuario y contraseña. */
 private fun locationSummary(source: Source): String =
     when (source.type) {
-        SourceType.M3U_URL -> source.location.toUri().host ?: ""
+        SourceType.M3U_URL, SourceType.XTREAM -> source.location.toUri().host ?: ""
         SourceType.M3U_FILE -> source.name
     }
 

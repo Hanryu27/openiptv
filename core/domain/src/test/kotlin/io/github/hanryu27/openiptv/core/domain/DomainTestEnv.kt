@@ -14,6 +14,7 @@ import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
 import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.secret.InMemorySecretStore
 import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
@@ -140,7 +141,8 @@ class DomainTestEnv {
         }
 
     private val importer = PlaylistImporter(context, database, opener)
-    val sourceRepository = SourceRepository(database, importer, scheduler, context.contentResolver)
+    val sourceRepository =
+        SourceRepository(database, importer, scheduler, context.contentResolver, InMemorySecretStore())
     val channelRepository = ChannelRepository(database)
     val favoritesRepository = FavoritesRepository(database)
     val recentsRepository = RecentsRepository(database)

@@ -26,6 +26,15 @@ fun ImportError.message(): String =
         ImportError.FileUnavailable -> stringResource(R.string.import_error_file_unavailable)
         ImportError.Empty -> stringResource(R.string.import_error_empty)
         ImportError.NotPlaylist -> stringResource(R.string.import_error_not_playlist)
+        ImportError.NotGuide -> stringResource(R.string.import_error_not_guide)
+        ImportError.NotXtream -> stringResource(R.string.import_error_not_xtream)
+        ImportError.AuthFailed -> stringResource(R.string.import_error_auth_failed)
+        is ImportError.AccountInactive ->
+            if (status.isNullOrBlank()) {
+                stringResource(R.string.import_error_account_inactive)
+            } else {
+                stringResource(R.string.import_error_account_status, status.orEmpty())
+            }
         ImportError.Unknown -> stringResource(R.string.import_error_unknown)
     }
 
@@ -60,5 +69,7 @@ fun SourceFieldError.message(): String =
             SourceFieldError.URL_REQUIRED -> R.string.editor_error_url_required
             SourceFieldError.URL_INVALID -> R.string.editor_error_url_invalid
             SourceFieldError.FILE_REQUIRED -> R.string.editor_error_file_required
+            SourceFieldError.USERNAME_REQUIRED -> R.string.editor_error_username
+            SourceFieldError.PASSWORD_REQUIRED -> R.string.editor_error_password
         },
     )

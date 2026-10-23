@@ -9,6 +9,7 @@ import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
 import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.secret.InMemorySecretStore
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
@@ -62,8 +63,9 @@ class TestEnv {
         Room.inMemoryDatabaseBuilder(context, OpenIptvDatabase::class.java).allowMainThreadQueries().build()
     val opener = FakeOpener()
     val scheduler = FakeScheduler()
+    val secrets = InMemorySecretStore()
     val importer = PlaylistImporter(context, database, opener)
-    val sources = SourceRepository(database, importer, scheduler, context.contentResolver)
+    val sources = SourceRepository(database, importer, scheduler, context.contentResolver, secrets)
     val channels = ChannelRepository(database)
     val favorites = FavoritesRepository(database)
     val recents = RecentsRepository(database)

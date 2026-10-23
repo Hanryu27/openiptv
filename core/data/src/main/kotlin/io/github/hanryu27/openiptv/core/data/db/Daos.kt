@@ -41,6 +41,22 @@ interface SourceDao {
         id: Long,
         error: String?,
     )
+
+    @Update(entity = SourceEntity::class)
+    suspend fun setAccount(account: AccountUpdate)
+
+    @Query("UPDATE sources SET detectedEpgUrls = :urls WHERE id = :id")
+    suspend fun setDetectedEpgUrls(
+        id: Long,
+        urls: String?,
+    )
+
+    @Query("UPDATE sources SET epgRefreshedAt = :refreshedAt, epgError = :error WHERE id = :id")
+    suspend fun setEpgResult(
+        id: Long,
+        refreshedAt: Long?,
+        error: String?,
+    )
 }
 
 @Dao
@@ -103,6 +119,15 @@ interface ChannelDao {
 
     @Query("SELECT COUNT(*) FROM channels WHERE sourceId = :sourceId")
     suspend fun countBySource(sourceId: Long): Int
+
+    @Query("SELECT id, tvgId, tvgName, name, epgChannelId FROM channels WHERE sourceId = :sourceId")
+    suspend fun epgCandidates(sourceId: Long): List<EpgCandidateRow>
+
+    @Query("UPDATE channels SET epgChannelId = :epgChannelId WHERE id = :id")
+    suspend fun setEpgChannel(
+        id: Long,
+        epgChannelId: Long?,
+    )
 }
 
 @Dao
@@ -230,4 +255,65 @@ abstract class RecentDao {
         upsert(recent)
         trim(keep)
     }
+}
+
+@Dao
+interface EpgDao {
+    @Insert
+    suspend fun insertChannels(channels: List<EpgChannelEntity>): List<Long>
+
+    @Insert
+    suspend fun insertProgrammes(programmes: List<ProgrammeEntity>)
+
+    @Query("SELECT * FROM epg_channels WHERE sourceId = :sourceId")
+    suspend fun channelsOf(sourceId: Long): List<EpgChannelEntity>
+
+    /** Borra las filas de las importaciones anteriores; los programas caen en cascada. */
+    @Query("DELETE FROM epg_channels WHERE sourceId = :sourceId AND batch != :keepBatch")
+    suspend fun deleteOtherBatches(
+        sourceId: Long,
+        keepBatch: Long,
+    )
+
+    @Query("DELETE FROM epg_channels WHERE sourceId = :sourceId AND batch = :batch")
+    suspend fun deleteBatch(
+        sourceId: Long,
+        batch: Long,
+    )
+
+    /** Programas que están en el aire en [at] para esos canales de la guía. */
+    @Query("SELECT * FROM programmes WHERE epgChannelId IN (:ids) AND start <= :at AND stop > :at")
+    suspend fun airing(
+        ids: List<Long>,
+        at: Long,
+    ): List<ProgrammeEntity>
+
+    /** El primer programa que empieza después de [at] en cada uno de esos canales de la guía. */
+    @Query(
+        """
+        SELECT p.* FROM programmes p
+        WHERE p.epgChannelId IN (:ids)
+          AND p.start = (SELECT MIN(q.start) FROM programmes q WHERE q.epgChannelId = p.epgChannelId AND q.start > :at)
+        """,
+    )
+    suspend fun upcoming(
+        ids: List<Long>,
+        at: Long,
+    ): List<ProgrammeEntity>
+
+    @Query("SELECT * FROM programmes WHERE epgChannelId = :id AND stop > :from AND start < :to ORDER BY start")
+    suspend fun between(
+        id: Long,
+        from: Long,
+        to: Long,
+    ): List<ProgrammeEntity>
+
+    /** Cambia cada vez que se añaden programas; sirve para volver a consultar tras una importación. */
+    @Query("SELECT MAX(id) FROM programmes")
+    fun observeVersion(): Flow<Long?>
+
+    @Query(
+        "SELECT COUNT(*) FROM programmes p JOIN epg_channels e ON e.id = p.epgChannelId WHERE e.sourceId = :sourceId",
+    )
+    suspend fun countProgrammes(sourceId: Long): Int
 }
