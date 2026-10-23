@@ -110,3 +110,9 @@ Detalles de la implementación de F1:
 - Reproducción: `PlaybackController.playVod` pone en cola `VodRequest`s; el servicio los resuelve en `onAddMediaItems` con `StreamUrlResolver.resolveVod` (`/movie/U/P/id.ext`, `/series/U/P/id.ext`). `PlaybackState` añade `isVod`, `title`, `positionMs` y `durationMs` (el controlador refresca la posición cada medio segundo mientras suena un título) y el controlador admite `seekTo` y `seekBy`.
 - Listas M3U con vídeos (D40): `ListVideosRepository` (`:core:data`) agrupa los canales de una lista cuyas URLs son `/movie/` o `/series/` (`catalogKindOfUrl`) y los grupos que el usuario marca en «Gestionar grupos» (DataStore, `cinema_groups`); sin tablas nuevas. `CatalogViewModel` los trata como una cuenta más (`isList`) y los reproduce con `PlayChannelsUseCase`. Las series se agrupan con `parseEpisodeName` (`:core:model`) en `ListVideosRepository.series` y su ficha (`SeriesDetailViewModel`) lista temporadas y episodios (D41). `PlaybackState.isVod` también es cierto para un canal que no es directo, se puede mover y tiene duración.
 - `CatalogViewModel` (cuenta, categoría, búsqueda en memoria), `MovieDetailViewModel` y `SeriesDetailViewModel` son comunes; móvil y TV pintan su propia UI.
+
+## Catch-up (F4c)
+
+- `CatchupUrls` (`:core:model`, Kotlin puro) construye las URLs a partir de la del canal en directo y decide si un programa está al alcance (`isAvailable`; `Channel.canCatchUp`). `server_info.timezone` se guarda en la fuente (`accountTimezone`, Room v4).
+- `CatchupRequest` viaja como `mediaId` (`catchup:<canal>:<inicio>:<fin>`); `PlaybackController.playCatchup` lo pone en cola y el servicio lo resuelve en `onAddMediaItems` con `StreamUrlResolver.resolveCatchup` (la contraseña de Xtream solo existe allí). Las cabeceras propias del canal se aplican también al catch-up.
+- La rejilla de guía lo ofrece en los programas que ya han empezado (móvil: diálogo del programa; TV: OK sobre un programa terminado).

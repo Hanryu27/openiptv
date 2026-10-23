@@ -108,7 +108,16 @@ Hecho cuando: puedes explorar y ver películas y series de tu cuenta Xtream en m
 
 ### F4c: catch-up
 
-Requisitos: REQ-PLAY-09. Pendiente.
+Requisitos: REQ-PLAY-09.
+
+- [x] 1. Constructor de URLs de catch-up (`CatchupUrls`): tipos M3U `default`, `append`, `shift`, `flussonic` y `xc`, y el `timeshift` de Xtream; plantillas con `{utc}`, `${start}`, `{Y}{m}{d}{H}{M}{S}`... La cabecera `#EXTM3U` puede dar el `catchup`, los días y la plantilla por defecto.
+- [x] 2. Datos y servicio: Room v4 (zona horaria del servidor Xtream, sin borrar nada), `CatchupRequest` y resolución de la URL en el servicio de reproducción, con la contraseña descifrada.
+- [x] 3. Capa común: `GuideViewModel.playCatchup`.
+- [x] 4. UI: en la rejilla de guía, un programa pasado (o en curso) de un canal con catch-up se ve desde el principio: en el móvil, desde el diálogo del programa; en la TV, con OK sobre un programa ya terminado (el panel inferior lo indica).
+
+Probado en el emulador con `tools/fake_xtream_server.py` (los canales pares tienen archivo): la petición `/timeshift/` llega con los minutos y la hora de inicio en la zona del servidor.
+
+Hecho cuando: un programa pasado de un canal con archivo se reproduce desde la guía.
 
 ### F4d: extensión FFmpeg
 

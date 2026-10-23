@@ -38,7 +38,7 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | REQ-PLAY-06 | F1 | Reconexión automática. | Si el stream se corta, reintenta hasta 3 veces con espera creciente antes de mostrar error. |
 | REQ-PLAY-07 | F1 | Errores de reproducción claros. | Mensaje distinto para: red, 403/404, formato no soportado. |
 | REQ-PLAY-08 | F1 | Modo solo audio. | Opción en el reproductor que desactiva la pista de vídeo y mantiene el sonido con la pantalla apagada. Aviso: el vídeo se sigue descargando. |
-| REQ-PLAY-09 | F4c | Catch-up / timeshift. | Para canales con `catchup` (M3U) o `tv_archive` (Xtream), reproducir programas pasados desde la EPG. |
+| REQ-PLAY-09 | F4c | Catch-up / timeshift. | Para canales con `catchup` (M3U) o `tv_archive` (Xtream), reproducir programas pasados desde la EPG. Alcance: lo que guarda la guía (hasta 1 día atrás, REQ-EPG-03) y, como mucho, los días de archivo del canal. |
 
 ## 4. Android TV
 
