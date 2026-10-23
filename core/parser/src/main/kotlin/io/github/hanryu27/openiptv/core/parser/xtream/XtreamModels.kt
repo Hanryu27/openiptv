@@ -13,6 +13,8 @@ data class XtreamAccountInfo(
     val maxConnections: Int?,
     /** Formatos de salida permitidos (`m3u8`, `ts`...), en minúsculas. Vacío si el servidor no los indica. */
     val allowedFormats: List<String>,
+    /** Zona horaria del servidor (`server_info.timezone`, p. ej. `Europe/Madrid`), que usa el catch-up. */
+    val timezone: String? = null,
 ) {
     /** `true` si el estado es `Active` o el servidor no informa de ninguno. */
     val isActive: Boolean get() = status == null || status.equals(STATUS_ACTIVE, ignoreCase = true)

@@ -5,6 +5,10 @@ data class M3uHeader(
     /** URLs de EPG declaradas en `url-tvg` o `x-tvg-url` (pueden ser varias separadas por comas). */
     val epgUrls: List<String> = emptyList(),
     val tvgShift: Double? = null,
+    /** Catch-up por defecto de toda la lista (`catchup`, `catchup-days` y `catchup-source` en `#EXTM3U`). */
+    val catchup: String? = null,
+    val catchupDays: Int? = null,
+    val catchupSource: String? = null,
 )
 
 /** Un canal tal y como aparece en la lista, sin ningún identificador de base de datos. */

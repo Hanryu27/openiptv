@@ -52,7 +52,13 @@ class M3uParser {
                         .split(',')
                         .map { it.trim() }
                         .filter { it.isNotEmpty() }
-                return M3uHeader(urls, attributes["tvg-shift"]?.toDoubleOrNull())
+                return M3uHeader(
+                    epgUrls = urls,
+                    tvgShift = attributes["tvg-shift"]?.toDoubleOrNull(),
+                    catchup = attributes["catchup"].nonBlank(),
+                    catchupDays = attributes["catchup-days"]?.trim()?.toIntOrNull(),
+                    catchupSource = attributes["catchup-source"].nonBlank(),
+                )
             }
             lines.pushBack(line)
             return M3uHeader()

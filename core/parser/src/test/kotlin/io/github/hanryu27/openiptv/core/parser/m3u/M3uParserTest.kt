@@ -185,4 +185,22 @@ class M3uParserTest {
         assertEquals(count, parsed)
         assertTrue(elapsed < 5.seconds, "parsing took $elapsed")
     }
+
+    @Test
+    fun `reads the catch-up defaults of the header and the one of each channel`() {
+        val text =
+            "#EXTM3U catchup=\"append\" catchup-days=\"3\" catchup-source=\"?utc={utc}&lutc={lutc}\"\n" +
+                "#EXTINF:-1 catchup=\"shift\" catchup-days=\"7\",Uno\nhttp://h/1\n" +
+                "#EXTINF:-1,Dos\nhttp://h/2\n"
+
+        val playlist = parser.parse(StringReader(text))
+        val entries = playlist.entries.toList()
+
+        assertEquals("append", playlist.header.catchup)
+        assertEquals(3, playlist.header.catchupDays)
+        assertEquals("?utc={utc}&lutc={lutc}", playlist.header.catchupSource)
+        assertEquals("shift", entries[0].catchup)
+        assertEquals(7, entries[0].catchupDays)
+        assertNull(entries[1].catchup)
+    }
 }

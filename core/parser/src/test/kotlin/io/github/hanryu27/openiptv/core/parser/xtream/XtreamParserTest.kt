@@ -26,6 +26,7 @@ class XtreamParserTest {
         assertEquals(0, account.activeConnections)
         assertFalse(account.isTrial)
         assertEquals(listOf("m3u8", "ts"), account.allowedFormats)
+        assertEquals("Europe/Madrid", account.timezone)
     }
 
     @Test
