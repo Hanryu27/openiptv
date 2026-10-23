@@ -23,6 +23,8 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer.dash)
     implementation(libs.androidx.media3.exoplayer.rtsp)
     implementation(libs.androidx.media3.datasource.rtmp)
+    // El renderizador FFmpeg lo carga por reflexión `DefaultRenderersFactory`; hace falta en el APK, no al compilar.
+    runtimeOnly(project(":decoder-ffmpeg"))
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.datasource.okhttp)
     implementation(libs.okhttp)
