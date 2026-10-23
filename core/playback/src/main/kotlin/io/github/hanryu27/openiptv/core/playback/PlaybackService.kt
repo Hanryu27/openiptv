@@ -19,6 +19,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.repo.StreamUrlResolver
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +43,8 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var sources: SourceRepository
 
     @Inject lateinit var recents: RecentsRepository
+
+    @Inject lateinit var streamUrls: StreamUrlResolver
 
     private var session: MediaLibrarySession? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -187,7 +190,14 @@ class PlaybackService : MediaLibraryService() {
                 val ids = mediaItems.mapNotNull { it.mediaId.toLongOrNull() }
                 val resolved = channels.getChannels(ids)
                 val sourceById = resolved.map { it.sourceId }.distinct().associateWith { sources.getSource(it) }
-                resolved.map { ChannelMediaItems.playable(it, sourceById[it.sourceId]) }.toMutableList()
+                resolved
+                    .mapNotNull { channel ->
+                        val source = sourceById[channel.sourceId]
+                        // Una cuenta Xtream sin contraseña no tiene URL: el canal no se puede reproducir.
+                        streamUrls.resolve(channel, source)?.let { url ->
+                            ChannelMediaItems.playable(channel.copy(streamUrl = url), source)
+                        }
+                    }.toMutableList()
             }
     }
 }

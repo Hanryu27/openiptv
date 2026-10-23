@@ -3,8 +3,11 @@ package io.github.hanryu27.openiptv.core.data
 import android.content.Context
 import androidx.room.Room
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
+import io.github.hanryu27.openiptv.core.data.importer.ChannelWriter
 import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
+import io.github.hanryu27.openiptv.core.data.importer.XtreamImporter
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
+import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
 import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
 import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
@@ -57,14 +60,44 @@ class FakeScheduler : RefreshScheduler {
     }
 }
 
+/** Respuestas de la API de Xtream: por acción (`null` = login). Si falta una, la conexión falla. */
+class FakeXtreamOpener : XtreamOpener {
+    val api = mutableMapOf<String?, String>()
+    var guide: String? = null
+    val requests = mutableListOf<String?>()
+    var failure: ImportError? = null
+
+    override suspend fun api(
+        source: Source,
+        password: String,
+        action: String?,
+    ): InputStream {
+        requests += action
+        failure?.let { throw ImportException(it) }
+        val text = api[action] ?: throw ImportException(ImportError.Unreachable)
+        return ByteArrayInputStream(text.toByteArray())
+    }
+
+    override suspend fun guide(
+        source: Source,
+        password: String,
+    ): InputStream {
+        failure?.let { throw ImportException(it) }
+        return ByteArrayInputStream((guide ?: throw ImportException(ImportError.Unreachable)).toByteArray())
+    }
+}
+
 class TestEnv {
     private val context: Context = RuntimeEnvironment.getApplication()
     val database: OpenIptvDatabase =
         Room.inMemoryDatabaseBuilder(context, OpenIptvDatabase::class.java).allowMainThreadQueries().build()
     val opener = FakeOpener()
-    val scheduler = FakeScheduler()
     val secrets = InMemorySecretStore()
-    val importer = PlaylistImporter(context, database, opener)
+    val scheduler = FakeScheduler()
+    val xtreamOpener = FakeXtreamOpener()
+    private val writer = ChannelWriter(database)
+    private val xtreamImporter = XtreamImporter(context, database, xtreamOpener, secrets, writer)
+    val importer = PlaylistImporter(context, database, opener, writer, xtreamImporter)
     val sources = SourceRepository(database, importer, scheduler, context.contentResolver, secrets)
     val channels = ChannelRepository(database)
     val favorites = FavoritesRepository(database)

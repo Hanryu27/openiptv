@@ -58,6 +58,39 @@ class SourceValidationTest {
         )
         assertTrue(SourceValidation.validate(SourceType.M3U_FILE, "x", "content://doc/1").isEmpty())
     }
+
+    @Test
+    fun `an Xtream account needs server, user and password`() {
+        val errors = SourceValidation.validate(SourceType.XTREAM, "Cuenta", "example.com", "", "")
+
+        assertEquals(SourceFieldError.URL_INVALID, errors[SourceValidation.Field.LOCATION])
+        assertEquals(SourceFieldError.USERNAME_REQUIRED, errors[SourceValidation.Field.USERNAME])
+        assertEquals(SourceFieldError.PASSWORD_REQUIRED, errors[SourceValidation.Field.PASSWORD])
+        assertTrue(SourceValidation.validate(SourceType.XTREAM, "Cuenta", "http://h:8080", "u", "p").isEmpty())
+    }
+
+    @Test
+    fun `editing an Xtream account may leave the password empty`() {
+        val errors =
+            SourceValidation.validate(SourceType.XTREAM, "Cuenta", "http://h:8080", "u", "", passwordRequired = false)
+        assertTrue(errors.isEmpty())
+    }
+
+    @Test
+    fun `guide urls are optional but must be valid, one or several`() {
+        fun error(epg: String) =
+            SourceValidation.validate(
+                SourceType.M3U_URL,
+                "x",
+                "http://h/l.m3u",
+                epgUrl = epg,
+            )[SourceValidation.Field.EPG_URL]
+
+        assertNull(error(""))
+        assertNull(error("https://e.example/epg.xml.gz"))
+        assertNull(error("https://e.example/a.xml, http://e.example/b.xml.gz"))
+        assertEquals(SourceFieldError.URL_INVALID, error("https://e.example/a.xml, nonsense"))
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -376,5 +409,55 @@ class ViewModelTest {
             file.onFileChosen("content://docs/1", "canales.m3u")
             assertEquals("canales", file.state.value.name)
             assertEquals("content://docs/1", file.state.value.location)
+        }
+
+    @Test
+    fun `source editor creates an Xtream account, keeps its password out of the state after loading and edits it`() =
+        runTest(timeout = 30.seconds) {
+            env.xtreamOpener.api[null] =
+                """{"user_info":{"auth":1,"status":"Active","allowed_output_formats":["m3u8"]}}"""
+            env.xtreamOpener.api["get_live_categories"] = """[{"category_id":"1","category_name":"Cine"}]"""
+            env.xtreamOpener.api["get_live_streams"] =
+                """[{"name":"Canal","stream_id":5,"category_id":"1"}]"""
+            val vm = env.sourceEditorViewModel()
+            vm.start(null, SourceType.XTREAM)
+
+            vm.save()
+            assertEquals(
+                setOf(
+                    SourceValidation.Field.NAME,
+                    SourceValidation.Field.LOCATION,
+                    SourceValidation.Field.USERNAME,
+                    SourceValidation.Field.PASSWORD,
+                ),
+                vm.state.value.errors.keys,
+            )
+
+            vm.onName("Mi cuenta")
+            vm.onLocation("http://xt.example.com:8080")
+            vm.onUsername("demo")
+            vm.onPassword("s3cret-pass")
+            vm.save()
+            val done = run { vm.state.first { it.done } }
+            val id = assertNotNull(done.sourceId)
+            assertEquals(
+                1,
+                env.channelRepository
+                    .observeAllChannels(id)
+                    .first()
+                    .size,
+            )
+
+            // Al reabrirla para editarla no se vuelve a mostrar la contraseña y se puede dejar en blanco.
+            val edit = env.sourceEditorViewModel()
+            edit.start(id, SourceType.XTREAM)
+            val loaded = run { edit.state.first { it.name.isNotEmpty() } }
+            assertEquals("demo", loaded.username)
+            assertEquals("", loaded.password)
+            assertTrue(loaded.passwordSaved)
+            edit.onName("Renombrada")
+            edit.save()
+            run { edit.state.first { it.done } }
+            assertEquals("Renombrada", env.sourceRepository.getSource(id)?.name)
         }
 }

@@ -1,10 +1,8 @@
 package io.github.hanryu27.openiptv.core.data.importer
 
 import android.content.Context
-import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
-import io.github.hanryu27.openiptv.core.data.db.GroupEntity
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.db.toHeadersJson
 import io.github.hanryu27.openiptv.core.data.db.toModel
@@ -39,6 +37,8 @@ class PlaylistImporter
         @ApplicationContext private val context: Context,
         private val database: OpenIptvDatabase,
         private val opener: PlaylistOpener,
+        private val writer: ChannelWriter,
+        private val xtream: XtreamImporter,
     ) {
         private val locks = ConcurrentHashMap<Long, Mutex>()
         private val parser = M3uParser()
@@ -54,7 +54,7 @@ class PlaylistImporter
                     database.sourceDao().get(sourceId)?.toModel()
                         ?: return@withLock Result.failure(ImportException(ImportError.Unknown))
                 try {
-                    val count = importInto(source)
+                    val count = if (source.type == SourceType.XTREAM) xtream.import(source) else importInto(source)
                     database.sourceDao().setRefreshResult(sourceId, System.currentTimeMillis(), null)
                     Result.success(count)
                 } catch (e: CancellationException) {
@@ -115,37 +115,17 @@ class PlaylistImporter
             source: Source,
             entries: Iterator<M3uEntry>,
         ): Int {
-            var total = 0
-            database.withTransaction {
-                val hidden = database.groupDao().hiddenTitles(source.id).toSet()
-                database.channelDao().deleteBySource(source.id)
-                database.groupDao().deleteBySource(source.id)
-
-                val groups = LinkedHashMap<String, Int>()
-                val batch = ArrayList<ChannelEntity>(BATCH_SIZE)
-                while (entries.hasNext()) {
-                    val entry = entries.next()
-                    val group = entry.groupTitle ?: NO_GROUP
-                    groups.getOrPut(group) { groups.size }
-                    batch += entry.toEntity(source, sortIndex = total, group = group)
-                    total++
-                    if (batch.size == BATCH_SIZE) {
-                        database.channelDao().insertAll(batch)
-                        batch.clear()
-                    }
-                }
-                if (batch.isNotEmpty()) database.channelDao().insertAll(batch)
-                database.groupDao().insertAll(
-                    groups.map { (title, index) -> GroupEntity(source.id, title, index, hidden = title in hidden) },
-                )
-            }
-            return total
+            val channels =
+                entries
+                    .asSequence()
+                    .mapIndexed { index, entry -> entry.toEntity(source, sortIndex = index) }
+                    .iterator()
+            return writer.replace(source.id, channels)
         }
 
         private fun M3uEntry.toEntity(
             source: Source,
             sortIndex: Int,
-            group: String,
         ): ChannelEntity {
             val headers =
                 buildMap {
@@ -161,7 +141,7 @@ class PlaylistImporter
                 tvgId = tvgId,
                 tvgName = tvgName,
                 logoUrl = logoUrl,
-                groupTitle = group,
+                groupTitle = groupTitle ?: NO_GROUP,
                 sortIndex = sortIndex,
                 catchupType = catchup,
                 catchupDays = catchupDays,
@@ -169,9 +149,5 @@ class PlaylistImporter
                 headersJson = headers.toHeadersJson(),
                 stableKey = stableKeyOf(tvgId, name, url),
             )
-        }
-
-        private companion object {
-            const val BATCH_SIZE = 1_000
         }
     }

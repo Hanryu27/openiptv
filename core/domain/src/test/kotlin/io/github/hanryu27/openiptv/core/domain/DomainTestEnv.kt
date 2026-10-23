@@ -8,8 +8,11 @@ import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.GroupEntity
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.db.SourceEntity
+import io.github.hanryu27.openiptv.core.data.importer.ChannelWriter
 import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
+import io.github.hanryu27.openiptv.core.data.importer.XtreamImporter
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
+import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
 import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
 import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
@@ -21,6 +24,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.DeleteSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.GetChannelUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.GetSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.HasSourcePasswordUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoritesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupChannelsUseCase
@@ -124,6 +128,21 @@ class FakeOpener : PlaylistOpener {
     }
 }
 
+class FakeXtreamOpener : XtreamOpener {
+    val api = mutableMapOf<String?, String>()
+
+    override suspend fun api(
+        source: Source,
+        password: String,
+        action: String?,
+    ): InputStream = ByteArrayInputStream((api[action] ?: throw ImportException(ImportError.Unreachable)).toByteArray())
+
+    override suspend fun guide(
+        source: Source,
+        password: String,
+    ): InputStream = throw ImportException(ImportError.Unreachable)
+}
+
 class DomainTestEnv {
     private val context: Context = RuntimeEnvironment.getApplication()
     val database: OpenIptvDatabase =
@@ -140,9 +159,12 @@ class DomainTestEnv {
             override fun cancel(sourceId: Long) = Unit
         }
 
-    private val importer = PlaylistImporter(context, database, opener)
-    val sourceRepository =
-        SourceRepository(database, importer, scheduler, context.contentResolver, InMemorySecretStore())
+    val secrets = InMemorySecretStore()
+    val xtreamOpener = FakeXtreamOpener()
+    private val writer = ChannelWriter(database)
+    private val xtreamImporter = XtreamImporter(context, database, xtreamOpener, secrets, writer)
+    private val importer = PlaylistImporter(context, database, opener, writer, xtreamImporter)
+    val sourceRepository = SourceRepository(database, importer, scheduler, context.contentResolver, secrets)
     val channelRepository = ChannelRepository(database)
     val favoritesRepository = FavoritesRepository(database)
     val recentsRepository = RecentsRepository(database)
@@ -192,6 +214,7 @@ class DomainTestEnv {
         SourceEditorViewModel(
             GetSourceUseCase(sourceRepository),
             SaveSourceUseCase(sourceRepository),
+            HasSourcePasswordUseCase(sourceRepository),
         )
 
     fun refreshUseCase() = RefreshSourceUseCase(sourceRepository)

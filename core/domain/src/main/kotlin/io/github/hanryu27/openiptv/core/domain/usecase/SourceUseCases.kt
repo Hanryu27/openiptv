@@ -24,6 +24,15 @@ class GetSourceUseCase
         suspend operator fun invoke(id: Long): Source? = sources.getSource(id)
     }
 
+/** `true` si una cuenta Xtream tiene su contraseña guardada y utilizable. */
+class HasSourcePasswordUseCase
+    @Inject
+    constructor(
+        private val sources: SourceRepository,
+    ) {
+        operator fun invoke(source: Source): Boolean = sources.hasPassword(source)
+    }
+
 /** Resultado de guardar una fuente: ya existe con [sourceId], pero su importación pudo fallar. */
 data class SaveSourceResult(
     val sourceId: Long,

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.hanryu27.openiptv.core.domain.usecase.GetSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.HasSourcePasswordUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.SaveSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
 import io.github.hanryu27.openiptv.core.model.ImportError
@@ -11,6 +12,7 @@ import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.SourceDraft
 import io.github.hanryu27.openiptv.core.model.SourceFieldError
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.model.XtreamFormat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +32,15 @@ data class SourceEditorState(
     val userAgent: String = "",
     val referer: String = "",
     val interval: RefreshInterval = RefreshInterval.OFF,
+    /** Solo Xtream. */
+    val username: String = "",
+    /** Contraseña que se está escribiendo; vacía al editar = conservar la guardada. */
+    val password: String = "",
+    /** `true` si la cuenta que se edita ya tiene una contraseña guardada que se puede usar. */
+    val passwordSaved: Boolean = false,
+    val format: XtreamFormat = XtreamFormat.M3U8,
+    /** URL(s) de la guía XMLTV, separadas por comas; vacío = usar la de la lista. */
+    val epgUrl: String = "",
     val errors: Map<SourceValidation.Field, SourceFieldError> = emptyMap(),
     val saving: Boolean = false,
     /** Fallo de la última importación; la fuente ya está guardada y se puede corregir. */
@@ -43,6 +54,7 @@ class SourceEditorViewModel
     constructor(
         private val getSource: GetSourceUseCase,
         private val saveSource: SaveSourceUseCase,
+        private val hasPassword: HasSourcePasswordUseCase,
     ) : ViewModel() {
         private val _state = MutableStateFlow(SourceEditorState())
         val state: StateFlow<SourceEditorState> = _state.asStateFlow()
@@ -66,6 +78,10 @@ class SourceEditorViewModel
                         userAgent = source.userAgent.orEmpty(),
                         referer = source.referer.orEmpty(),
                         interval = source.refreshInterval,
+                        username = source.username.orEmpty(),
+                        passwordSaved = hasPassword(source),
+                        format = source.outputFormat,
+                        epgUrl = source.epgUrl.orEmpty(),
                     )
                 }
             }
@@ -94,10 +110,29 @@ class SourceEditorViewModel
 
         fun onInterval(value: RefreshInterval) = edit { copy(interval = value) }
 
+        fun onUsername(value: String) =
+            edit { copy(username = value, errors = errors - SourceValidation.Field.USERNAME) }
+
+        fun onPassword(value: String) =
+            edit { copy(password = value, errors = errors - SourceValidation.Field.PASSWORD) }
+
+        fun onFormat(value: XtreamFormat) = edit { copy(format = value) }
+
+        fun onEpgUrl(value: String) = edit { copy(epgUrl = value, errors = errors - SourceValidation.Field.EPG_URL) }
+
         fun save() {
             val current = _state.value
             if (current.saving) return
-            val errors = SourceValidation.validate(current.type, current.name, current.location)
+            val errors =
+                SourceValidation.validate(
+                    type = current.type,
+                    name = current.name,
+                    location = current.location,
+                    username = current.username,
+                    password = current.password,
+                    passwordRequired = !current.passwordSaved,
+                    epgUrl = current.epgUrl,
+                )
             if (errors.isNotEmpty()) {
                 _state.update { it.copy(errors = errors) }
                 return
@@ -126,5 +161,9 @@ class SourceEditorViewModel
                 userAgent = userAgent.trim().ifEmpty { null },
                 referer = referer.trim().ifEmpty { null },
                 refreshInterval = interval,
+                username = username.trim().ifEmpty { null },
+                password = password.ifEmpty { null },
+                outputFormat = format,
+                epgUrl = epgUrl.trim().ifEmpty { null },
             )
     }
