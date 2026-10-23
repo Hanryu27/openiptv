@@ -77,14 +77,17 @@ class FakeXtreamOpener : XtreamOpener {
     val api = mutableMapOf<String?, String>()
     var guide: String? = null
     val requests = mutableListOf<String?>()
+    val params = mutableListOf<Map<String, String>>()
     var failure: ImportError? = null
 
     override suspend fun api(
         source: Source,
         password: String,
         action: String?,
+        params: Map<String, String>,
     ): InputStream {
         requests += action
+        this.params += params
         failure?.let { throw ImportException(it) }
         val text = api[action] ?: throw ImportException(ImportError.Unreachable)
         return ByteArrayInputStream(text.toByteArray())

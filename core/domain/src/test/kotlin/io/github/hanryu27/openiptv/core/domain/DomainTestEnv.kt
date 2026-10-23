@@ -152,6 +152,7 @@ class FakeXtreamOpener : XtreamOpener {
         source: Source,
         password: String,
         action: String?,
+        params: Map<String, String>,
     ): InputStream = ByteArrayInputStream((api[action] ?: throw ImportException(ImportError.Unreachable)).toByteArray())
 
     override suspend fun guide(
