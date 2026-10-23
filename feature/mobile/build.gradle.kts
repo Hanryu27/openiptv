@@ -26,7 +26,4 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.media3.ui.compose)
     implementation(libs.androidx.documentfile)
-
-    testImplementation(libs.junit4)
-    testImplementation(libs.kotlin.test)
 }

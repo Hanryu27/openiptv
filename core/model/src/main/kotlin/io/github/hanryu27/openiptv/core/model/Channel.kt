@@ -43,16 +43,26 @@ data class ChannelRef(
 
 val Channel.ref: ChannelRef get() = ChannelRef(sourceId, stableKey)
 
-/** `tvg-id` si existe; si no, un hash de nombre + URL. */
+/**
+ * Identifica un canal exacto entre refrescos de su lista (REQ-CH-04): `tvg-id` + nombre si hay `tvg-id`, y nombre
+ * + URL si no. El nombre forma parte de la clave porque las variantes de calidad de un canal (FHD, HD, SD)
+ * suelen compartir `tvg-id` y deben tener su propio favorito.
+ */
 fun stableKeyOf(
     tvgId: String?,
     name: String,
     url: String,
 ): String {
     val id = tvgId?.trim().orEmpty()
-    if (id.isNotEmpty()) return "tvg:$id"
-    val digest = MessageDigest.getInstance("SHA-256").digest("$name\u0000$url".toByteArray(Charsets.UTF_8))
-    return "h:" + digest.take(HASH_BYTES).joinToString("") { "%02x".format(it) }
+    if (id.isNotEmpty()) return "tvg:$id|${hash(name)}"
+    return "h:" + hash("$name\u0000$url")
 }
+
+private fun hash(text: String): String =
+    MessageDigest
+        .getInstance("SHA-256")
+        .digest(text.toByteArray(Charsets.UTF_8))
+        .take(HASH_BYTES)
+        .joinToString("") { "%02x".format(it) }
 
 private const val HASH_BYTES = 12

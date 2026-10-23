@@ -36,7 +36,7 @@ Selección de interfaz: el manifiesto declara `MainActivity` con `LAUNCHER` y `T
 | Entidad | Campos principales | Notas |
 | --- | --- | --- |
 | `SourceEntity` | `id`, `type` (M3U_URL, M3U_FILE, XTREAM), `name`, `url` o `fileUri`, `xtreamServer`, `xtreamUser`, `credentialRef`, `userAgent`, `referer`, `epgUrl`, `refreshInterval`, `lastRefreshAt`, `lastError` | La contraseña no va en Room: `credentialRef` apunta a un secreto cifrado con Android Keystore. |
-| `ChannelEntity` | `id`, `sourceId`, `streamUrl`, `name`, `number`, `tvgId`, `tvgName`, `logoUrl`, `groupTitle`, `sortIndex`, `catchupType`, `catchupDays`, `catchupSource`, `headersJson`, `stableKey` | `stableKey` = `tvgId` o hash de nombre + URL; sirve para conservar favoritos al refrescar. Índices en `sourceId`, `groupTitle`, `name`. |
+| `ChannelEntity` | `id`, `sourceId`, `streamUrl`, `name`, `number`, `tvgId`, `tvgName`, `logoUrl`, `groupTitle`, `sortIndex`, `catchupType`, `catchupDays`, `catchupSource`, `headersJson`, `stableKey` | `stableKey` = `tvgId` + hash del nombre, o hash de nombre + URL si no hay `tvgId`; sirve para conservar favoritos al refrescar y distingue las variantes de calidad de un canal. Índices en `sourceId`, `groupTitle`, `name`. |
 | `GroupEntity` | `sourceId`, `title`, `sortIndex`, `hidden` | |
 | `FavoriteEntity` | `stableKey`, `sourceId`, `position` | |
 | `RecentEntity` | `stableKey`, `sourceId`, `lastPlayedAt` | |
@@ -65,6 +65,7 @@ Detalles de la implementación de F1:
 - La cola es el grupo de donde se eligió el canal, limitada a 100 canales a cada lado del actual para no cargar miles de elementos en el reproductor.
 - La reconexión (`ConnectionRecovery`) reintenta solo los fallos de red; el estado (intento en curso, fallo definitivo) viaja a las UIs en los extras de la sesión. Los canales reproducidos se anotan en Recientes desde el servicio.
 - El servicio no está exportado en F1 (solo lo usa la propia app) y solo acepta controladores de la app o de confianza del sistema; en F5 se exportará para Android Auto.
+- La cola de zapping (`QueueWindow`) es una ventana deslizante de 201 canales sobre la lista completa: al acercarse el canal actual a un extremo se añaden los siguientes 100 por ese lado y se descartan los más lejanos del otro. `PlaybackController.queue` expone la lista completa para que las pantallas la muestren y elijan cualquier canal.
 - El refresco periódico usa un trabajo único de WorkManager por fuente (`refresh-source-<id>`); la app lo reprograma al arrancar.
 
 ## Android Auto (fase 5)
@@ -78,3 +79,14 @@ Detalles de la implementación de F1:
 
 - `SourceRefreshWorker` (WorkManager, periódico por fuente, requiere red).
 - `EpgImportWorker`: descarga a fichero temporal, parsea en streaming e inserta en lotes de 1.000 dentro de transacciones; borra la EPG antigua de esa fuente al final.
+
+## Interfaz de Android TV (F2)
+
+`:feature:tv` usa los mismos ViewModels y casos de uso que el móvil; solo cambia la UI (Compose for TV, `tv-material`). Los textos compartidos (errores de importación y reproducción, intervalos) viven en `:core:ui`; los recursos de TV llevan el prefijo `tv_` (`resourcePrefix`) porque los de todos los módulos se fusionan en el APK.
+
+- `TvActivity` (`LEANBACK_LAUNCHER`) conecta el `PlaybackController` en `onStart` y lo suelta en `onStop`, como `MainActivity`.
+- Pantalla principal: `NavigationDrawer` plegable con Canales, Favoritos, Recientes y Fuentes. La flecha izquierda abre el panel aunque el foco esté arriba (el panel está centrado, y la búsqueda de foco no lo encontraría).
+- Canales: grupos a la izquierda y canales del grupo enfocado a la derecha; las filas son un elemento de foco más botones propios (estrella, subir, bajar).
+- Entrada de texto: `TvTextField` es una fila que abre `TvTextInputDialog` con un único campo; «Hecho» del teclado confirma (D21).
+- Reproductor: arriba/abajo (o CHANNEL_UP/DOWN) zapping, OK lista superpuesta, Atrás cierra la lista o sale, banner de 4 s al cambiar de canal. Con EPG (F3) el banner mostrará el programa actual.
+- Opción de fichero en Fuentes solo si el dispositivo tiene selector de ficheros (muchas TV no lo traen).

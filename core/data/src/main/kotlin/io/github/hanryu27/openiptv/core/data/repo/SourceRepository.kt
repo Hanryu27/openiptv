@@ -68,6 +68,14 @@ class SourceRepository
             dao.getAll().forEach { scheduler.schedule(it.id, RefreshInterval.fromHours(it.refreshIntervalHours)) }
         }
 
+        /**
+         * Descarga las fuentes que nunca se han importado con éxito (las recién migradas o con la primera descarga
+         * fallida). Se llama al arrancar la app.
+         */
+        suspend fun refreshPending() {
+            dao.getAll().filter { it.lastRefreshAt == null }.forEach { importer.import(it.id) }
+        }
+
         private fun keepAccess(uri: String) {
             runCatching {
                 contentResolver.takePersistableUriPermission(uri.toUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION)

@@ -2,7 +2,7 @@
 
 Reproductor IPTV nativo para Android (móvil y Android TV). La app **no incluye contenido**: cada usuario aporta sus propias listas.
 
-Estado: **F1** (MVP móvil). Se puede añadir una lista M3U por URL o desde un fichero, navegar por grupos, buscar, usar favoritos y recientes, y ver y escuchar canales (HLS y MPEG-TS) en el móvil, con segundo plano, imagen en imagen, modo solo audio y reconexión automática. La interfaz de Android TV sigue siendo una pantalla "Hola" hasta F2. Consulta `docs/` para requisitos, arquitectura y plan por fases.
+Estado: **F2** (Android TV). El móvil permite añadir listas M3U, navegar, buscar, favoritos y recientes y ver y escuchar canales; la TV hace lo mismo solo con el mando (panel lateral, lista de canales, zapping con arriba/abajo, lista superpuesta con OK y banner de información). Consulta `docs/` para requisitos, arquitectura y plan por fases.
 
 ## Uso rápido (móvil)
 
@@ -30,6 +30,24 @@ La app no incluye contenido: cada usuario aporta sus listas. Las URLs de las lis
 ```
 
 Antes de dar algo por terminado: `./gradlew assembleDebug test lint ktlintCheck detekt`. El mismo comando se ejecuta en GitHub Actions en cada pull request.
+
+## Uso rápido (TV)
+
+1. En **Fuentes**, pulsa OK en «Añadir fuente» → «Desde una URL» y rellena cada campo con OK (se abre el teclado en pantalla; «Hecho» confirma).
+2. En **Canales**, el grupo enfocado muestra sus canales a la derecha. OK reproduce; con la flecha derecha llegas a la estrella de favorito.
+3. En el reproductor: **arriba** canal siguiente, **abajo** canal anterior, **OK** lista de canales, **Atrás** cierra la lista o sale.
+
+## Probar en un emulador de Google TV
+
+```bash
+sdkmanager "system-images;android-34;google-tv;x86"
+avdmanager create avd -n GoogleTV_34 -k "system-images;android-34;google-tv;x86" -d tv_1080p
+emulator -avd GoogleTV_34 -no-window -no-audio -gpu swiftshader_indirect   # o sin -no-window para verlo
+adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell input keyevent KEYCODE_DPAD_CENTER   # el mando se simula con keyevents
+```
+
+Desde el emulador, el PC es `10.0.2.2` (p. ej. `python3 -m http.server` en el PC y la URL `http://10.0.2.2:8000/lista.m3u`).
 
 ## Instalar en el móvil
 

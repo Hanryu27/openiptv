@@ -32,7 +32,10 @@ class OpenIptvApp :
 
     override fun onCreate() {
         super.onCreate()
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { sources.rescheduleAll() }
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            sources.rescheduleAll()
+            sources.refreshPending()
+        }
     }
 
     override val workManagerConfiguration: Configuration

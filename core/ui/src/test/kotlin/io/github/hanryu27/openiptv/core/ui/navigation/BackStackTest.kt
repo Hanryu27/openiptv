@@ -1,4 +1,4 @@
-package io.github.hanryu27.openiptv.feature.mobile
+package io.github.hanryu27.openiptv.core.ui.navigation
 
 import org.junit.Test
 import kotlin.test.assertEquals

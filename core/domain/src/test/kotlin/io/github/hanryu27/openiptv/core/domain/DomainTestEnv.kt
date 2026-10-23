@@ -59,6 +59,7 @@ import java.io.InputStream
 class FakePlaybackController : PlaybackController {
     override val state = MutableStateFlow(PlaybackState(connected = true))
     override val player: StateFlow<Player?> = MutableStateFlow(null)
+    override val queue = MutableStateFlow<List<Channel>>(emptyList())
     val calls = mutableListOf<String>()
 
     override fun connect() {
@@ -73,6 +74,7 @@ class FakePlaybackController : PlaybackController {
         channels: List<Channel>,
         startIndex: Int,
     ) {
+        queue.value = channels
         calls +=
             "play:${channels.map { it.name }}:$startIndex"
     }

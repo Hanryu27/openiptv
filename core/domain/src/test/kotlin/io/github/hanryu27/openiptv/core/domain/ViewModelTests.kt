@@ -1,11 +1,11 @@
 package io.github.hanryu27.openiptv.core.domain
 
-import io.github.hanryu27.openiptv.core.domain.usecase.SourceFieldError
 import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
 import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseUiState
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.PlaybackState
+import io.github.hanryu27.openiptv.core.model.SourceFieldError
 import io.github.hanryu27.openiptv.core.model.SourceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -269,6 +269,30 @@ class ViewModelTest {
             assertEquals(
                 listOf("next", "previous", "retry", "toggle", "audio:0:1", "text:null", "stop"),
                 env.playback.calls,
+            )
+        }
+
+    @Test
+    fun `player jumps to any channel of the queue and ignores out of range indexes`() =
+        runTest(timeout = 30.seconds) {
+            env.seed("A", "Uno" to "G", "Dos" to "G", "Tres" to "G")
+            val browse = env.browseViewModel()
+            browse.state.onEach {}.launchIn(backgroundScope)
+            browse.openGroup("G")
+            val channels = run { browse.state.first { it.groupChannels.size == 3 } }.groupChannels
+            browse.play(channels, 0)
+            val vm = env.playerViewModel()
+
+            assertEquals(listOf("Uno", "Dos", "Tres"), vm.queue.value.map { it.name })
+            vm.playQueueIndex(2)
+            vm.playQueueIndex(7)
+            vm.playQueueIndex(-1)
+
+            assertEquals(
+                listOf("play:[Uno, Dos, Tres]:0", "play:[Uno, Dos, Tres]:2"),
+                env.playback.calls.filter {
+                    it.startsWith("play")
+                },
             )
         }
 

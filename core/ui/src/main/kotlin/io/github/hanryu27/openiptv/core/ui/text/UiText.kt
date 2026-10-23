@@ -1,11 +1,12 @@
-package io.github.hanryu27.openiptv.feature.mobile
+package io.github.hanryu27.openiptv.core.ui.text
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import io.github.hanryu27.openiptv.core.domain.usecase.SourceFieldError
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
+import io.github.hanryu27.openiptv.core.model.SourceFieldError
+import io.github.hanryu27.openiptv.core.ui.R
 
 private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_FORBIDDEN = 403

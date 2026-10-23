@@ -22,7 +22,7 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | REQ-CH-01 | F1 | Lista de canales por grupo (`group-title`). | Grupos en el orden de la lista; canales sin grupo en "Sin grupo". |
 | REQ-CH-02 | F1 | Logo, nombre y número de canal. | Logos con caché (Coil); placeholder con iniciales si no hay logo o falla. |
 | REQ-CH-03 | F1 | Búsqueda por nombre. | Insensible a mayúsculas y tildes; resultados en < 300 ms con 20.000 canales. |
-| REQ-CH-04 | F1 | Favoritos. | Marcar/desmarcar desde la lista y desde el reproductor; reordenables; sobreviven a un refresco de la lista (emparejados por `tvg-id` o, si falta, por nombre + URL). |
+| REQ-CH-04 | F1 | Favoritos. | Marcar/desmarcar desde la lista y desde el reproductor; reordenables; sobreviven a un refresco de la lista (emparejados por `tvg-id` + nombre o, si falta el `tvg-id`, por nombre + URL; así cada variante de calidad, p. ej. FHD/HD/SD, tiene su propio favorito). |
 | REQ-CH-05 | F1 | Recientes. | Últimos 20 canales reproducidos. |
 | REQ-CH-06 | F1 | Ocultar grupos. | El usuario puede ocultar grupos que no le interesan. |
 
@@ -34,7 +34,7 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | REQ-PLAY-02 | F1 | Reproducción a pantalla completa con controles. | Play/pausa, canal anterior/siguiente, selección de pista de audio y subtítulos si existen. |
 | REQ-PLAY-03 | F1 | Reproducción en segundo plano y controles del sistema. | Notificación multimedia y controles en pantalla de bloqueo vía `MediaSession`. |
 | REQ-PLAY-04 | F1 | Picture-in-Picture en móvil. | Al salir de la app durante un vídeo, pasa a PiP. |
-| REQ-PLAY-05 | F1 | Audio AC3/E-AC3/MP2. | Se usa el decodificador del dispositivo; si no lo hay, la extensión FFmpeg de Media3. |
+| REQ-PLAY-05 | F1 (FFmpeg: F4) | Audio AC3/E-AC3/MP2. | Se usa el decodificador del dispositivo; si no lo hay, la extensión FFmpeg de Media3. |
 | REQ-PLAY-06 | F1 | Reconexión automática. | Si el stream se corta, reintenta hasta 3 veces con espera creciente antes de mostrar error. |
 | REQ-PLAY-07 | F1 | Errores de reproducción claros. | Mensaje distinto para: red, 403/404, formato no soportado. |
 | REQ-PLAY-08 | F1 | Modo solo audio. | Opción en el reproductor que desactiva la pista de vídeo y mantiene el sonido con la pantalla apagada. Aviso: el vídeo se sigue descargando. |
