@@ -65,3 +65,11 @@ val MIGRATION_2_3 =
             )
         }
     }
+
+/** Guarda la zona horaria del servidor Xtream, que hace falta para el catch-up (F4c). No borra nada. */
+val MIGRATION_3_4 =
+    object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE sources ADD COLUMN accountTimezone TEXT")
+        }
+    }

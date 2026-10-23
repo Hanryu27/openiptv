@@ -1,6 +1,7 @@
 package io.github.hanryu27.openiptv.core.playback
 
 import androidx.media3.common.Player
+import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.PlaybackState
 import io.github.hanryu27.openiptv.core.model.VodRequest
@@ -43,6 +44,9 @@ interface PlaybackController {
         requests: List<VodRequest>,
         startIndex: Int,
     )
+
+    /** Reproduce un programa pasado desde el principio (REQ-PLAY-09); el servicio construye la URL de catch-up. */
+    fun playCatchup(request: CatchupRequest)
 
     /** Salta a [positionMs] dentro de lo que suena (películas y episodios). */
     fun seekTo(positionMs: Long)

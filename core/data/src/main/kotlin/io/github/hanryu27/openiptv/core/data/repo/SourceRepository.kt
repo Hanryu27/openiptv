@@ -76,6 +76,7 @@ class SourceRepository
                     accountTrial = current.accountTrial && sameAccount,
                     accountMaxConnections = current.accountMaxConnections.takeIf { sameAccount },
                     accountFormats = current.accountFormats.takeIf { sameAccount },
+                    accountTimezone = current.accountTimezone.takeIf { sameAccount },
                 ),
             )
             scheduler.schedule(id, draft.refreshInterval)

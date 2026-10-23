@@ -68,6 +68,7 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SeriesDetailViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
+import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
@@ -116,6 +117,10 @@ class FakePlaybackController : PlaybackController {
         startIndex: Int,
     ) {
         calls += "vod:${requests.map { it.title }}:$startIndex"
+    }
+
+    override fun playCatchup(request: CatchupRequest) {
+        calls += "catchup:${request.channelId}:${request.title}"
     }
 
     override fun seekTo(positionMs: Long) {

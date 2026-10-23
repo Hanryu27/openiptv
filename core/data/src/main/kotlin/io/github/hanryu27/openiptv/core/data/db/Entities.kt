@@ -29,6 +29,8 @@ data class SourceEntity(
     val accountMaxConnections: Int? = null,
     /** Extensiones de salida permitidas, separadas por comas. */
     val accountFormats: String? = null,
+    /** Zona horaria del servidor Xtream, para el catch-up. */
+    val accountTimezone: String? = null,
     /** URL(s) de la guía escritas por el usuario, separadas por comas. */
     val epgUrl: String? = null,
     /** URLs de la guía declaradas por la lista (`url-tvg`), una por línea. */
@@ -222,4 +224,5 @@ data class AccountUpdate(
     val accountTrial: Boolean,
     val accountMaxConnections: Int?,
     val accountFormats: String?,
+    val accountTimezone: String?,
 )

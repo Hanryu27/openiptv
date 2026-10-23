@@ -18,6 +18,7 @@ import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.model.normalizeForSearch
 import io.github.hanryu27.openiptv.core.model.stableKeyOf
 import io.github.hanryu27.openiptv.core.parser.m3u.M3uEntry
+import io.github.hanryu27.openiptv.core.parser.m3u.M3uHeader
 import io.github.hanryu27.openiptv.core.parser.m3u.M3uParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -119,18 +120,18 @@ class PlaylistImporter
                         .joinToString("\n")
                         .ifEmpty { null },
                 )
-                store(source, entries, playlist.header.tvgShift).also { linker.relink(source.id) }
+                store(source, entries, playlist.header).also { linker.relink(source.id) }
             }
 
         private suspend fun store(
             source: Source,
             entries: Iterator<M3uEntry>,
-            headerShiftHours: Double?,
+            header: M3uHeader,
         ): Int {
             val channels =
                 entries
                     .asSequence()
-                    .mapIndexed { index, entry -> entry.toEntity(source, sortIndex = index, headerShiftHours) }
+                    .mapIndexed { index, entry -> entry.toEntity(source, sortIndex = index, header) }
                     .iterator()
             return writer.replace(source.id, channels)
         }
@@ -138,7 +139,7 @@ class PlaylistImporter
         private fun M3uEntry.toEntity(
             source: Source,
             sortIndex: Int,
-            headerShiftHours: Double?,
+            header: M3uHeader,
         ): ChannelEntity {
             val headers =
                 buildMap {
@@ -156,12 +157,13 @@ class PlaylistImporter
                 logoUrl = logoUrl,
                 groupTitle = groupTitle ?: NO_GROUP,
                 sortIndex = sortIndex,
-                catchupType = catchup,
-                catchupDays = catchupDays,
-                catchupSource = catchupSource,
+                // Sin tipo pero con plantilla, el tipo es `default`, como en Kodi.
+                catchupType = catchup ?: header.catchup ?: (catchupSource ?: header.catchupSource)?.let { "default" },
+                catchupDays = catchupDays ?: header.catchupDays,
+                catchupSource = catchupSource ?: header.catchupSource,
                 headersJson = headers.toHeadersJson(),
                 stableKey = stableKeyOf(tvgId, name, url),
-                epgShiftMinutes = ((tvgShift ?: headerShiftHours ?: 0.0) * MINUTES_PER_HOUR).roundToInt(),
+                epgShiftMinutes = ((tvgShift ?: header.tvgShift ?: 0.0) * MINUTES_PER_HOUR).roundToInt(),
             )
         }
     }

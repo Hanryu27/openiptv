@@ -10,6 +10,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.PlaybackState
@@ -126,6 +127,16 @@ class MediaControllerPlaybackController
             }
         }
 
+        override fun playCatchup(request: CatchupRequest) {
+            window = null
+            _queue.value = emptyList()
+            withController { c ->
+                c.setMediaItems(listOf(ChannelMediaItems.request(request)), 0, C.TIME_UNSET)
+                c.prepare()
+                c.play()
+            }
+        }
+
         override fun seekTo(positionMs: Long) = withController { c -> seek(c, positionMs) }
 
         override fun seekBy(deltaMs: Long) = withController { c -> seek(c, c.currentPosition + deltaMs) }
@@ -227,6 +238,8 @@ class MediaControllerPlaybackController
             const val END_MARGIN_MS = 1_000L
         }
 
+        private fun isOnDemand(mediaId: String?) = VodRequest.isVod(mediaId) || CatchupRequest.isCatchup(mediaId)
+
         private fun clear() {
             future = null
             controller = null
@@ -264,7 +277,7 @@ class MediaControllerPlaybackController
                     audioTracks = c.currentTracks.options(context, C.TRACK_TYPE_AUDIO),
                     textTracks = c.currentTracks.options(context, C.TRACK_TYPE_TEXT),
                     textEnabled = C.TRACK_TYPE_TEXT !in disabled,
-                    isVod = VodRequest.isVod(c.currentMediaItem?.mediaId) || c.isFiniteVideo(),
+                    isVod = isOnDemand(c.currentMediaItem?.mediaId) || c.isFiniteVideo(),
                     title =
                         c.currentMediaItem
                             ?.mediaMetadata

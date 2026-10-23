@@ -47,6 +47,7 @@ internal fun SourceEntity.toModel() =
                     isTrial = accountTrial,
                     maxConnections = accountMaxConnections,
                     allowedFormats = accountFormats.orEmpty().split(',').filter { f -> f.isNotEmpty() },
+                    timezone = accountTimezone,
                 )
             },
         epgUrl = epgUrl,
