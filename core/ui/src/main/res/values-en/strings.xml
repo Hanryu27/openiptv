@@ -35,4 +35,6 @@
     <string name="import_error_account_status">The account is not active (status: %1$s).</string>
     <string name="editor_error_username">Enter the username.</string>
     <string name="editor_error_password">Enter the password.</string>
+    <string name="epg_next">%1$s · %2$s</string>
+    <string name="epg_no_guide">No guide</string>
 </resources>

@@ -99,4 +99,40 @@
     <string name="player_data_warning_title">Audio-only mode</string>
     <string name="player_data_warning_message">Sound keeps playing with the screen off, but the video is still downloaded, so data usage stays the same.</string>
     <string name="player_data_warning_confirm">Got it</string>
+
+    <!-- Guide (EPG) and Xtream accounts -->
+    <string name="tab_guide">Guide</string>
+    <string name="sources_add_xtream">Xtream Codes account</string>
+    <string name="sources_type_xtream">Xtream Codes account</string>
+    <string name="sources_refresh_guide">Update guide</string>
+    <string name="sources_guide_importing">Guide: importing…</string>
+    <string name="sources_guide_updated">Guide updated %1$s</string>
+    <string name="sources_guide_failed">Guide: %1$s</string>
+    <string name="sources_guide_pending">Guide: waiting to be imported</string>
+    <string name="sources_account_active">Active account</string>
+    <string name="sources_account_inactive">Account not active (%1$s)</string>
+    <string name="sources_account_expires">expires on %1$s</string>
+    <string name="sources_account_no_expiry">no expiry</string>
+    <plurals name="sources_account_connections">
+        <item quantity="one">%1$d connection</item>
+        <item quantity="other">%1$d connections</item>
+    </plurals>
+    <string name="editor_server">Server (http://host:port)</string>
+    <string name="editor_username">Username</string>
+    <string name="editor_password">Password</string>
+    <string name="editor_password_keep">Leave it empty to keep the saved one.</string>
+    <string name="editor_format">Stream format</string>
+    <string name="editor_format_m3u8">HLS (m3u8)</string>
+    <string name="editor_format_ts">MPEG-TS (ts)</string>
+    <string name="editor_epg_url">XMLTV guide URL (optional)</string>
+    <string name="editor_epg_hint">Empty: the list\'s own (url-tvg) is used. Several allowed, separated by commas.</string>
+    <string name="guide_title">Guide</string>
+    <string name="guide_favorites">Favorites</string>
+    <string name="guide_empty">No channels to show</string>
+    <string name="guide_empty_message">Add a list or mark favorites to see their schedule.</string>
+    <string name="guide_no_programmes">No guide data</string>
+    <string name="guide_now_line">Now</string>
+    <string name="guide_watch">Watch channel</string>
+    <string name="guide_close">Close</string>
+    <string name="guide_time_range">%1$s – %2$s</string>
 </resources>

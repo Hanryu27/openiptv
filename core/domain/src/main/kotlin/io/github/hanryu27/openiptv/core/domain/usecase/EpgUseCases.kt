@@ -49,3 +49,12 @@ class ObserveGuideBusyUseCase
     ) {
         operator fun invoke(): Flow<Set<Long>> = sources.observeGuideBusy()
     }
+
+/** Avisa de que se ha importado una guía, para que la rejilla vuelva a pedir sus programas. */
+class ObserveGuideVersionUseCase
+    @Inject
+    constructor(
+        private val epg: EpgRepository,
+    ) {
+        operator fun invoke(): Flow<Long?> = epg.observeGuideVersion()
+    }

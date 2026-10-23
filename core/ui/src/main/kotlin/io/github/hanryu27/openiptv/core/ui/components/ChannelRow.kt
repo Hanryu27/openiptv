@@ -1,6 +1,7 @@
 package io.github.hanryu27.openiptv.core.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -17,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.NO_GROUP
+import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.ui.R
 
 @Composable
@@ -31,6 +33,8 @@ fun ChannelRow(
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
     showGroup: Boolean = false,
+    nowNext: NowNext? = null,
+    nowMillis: Long = 0L,
     trailing: @Composable () -> Unit = {},
 ) {
     ListItem(
@@ -47,8 +51,15 @@ fun ChannelRow(
             },
         headlineContent = { Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent =
-            if (showGroup && channel.groupTitle != NO_GROUP) {
-                { Text(channel.groupTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            if ((showGroup && channel.groupTitle != NO_GROUP) || nowNext != null) {
+                {
+                    Column {
+                        if (showGroup && channel.groupTitle != NO_GROUP) {
+                            Text(channel.groupTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (nowNext != null) NowNextSummary(nowNext, nowMillis)
+                    }
+                }
             } else {
                 null
             },

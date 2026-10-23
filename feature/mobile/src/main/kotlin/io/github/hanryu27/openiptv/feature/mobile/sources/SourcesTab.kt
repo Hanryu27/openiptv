@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
@@ -45,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.model.XtreamAccount
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R
@@ -63,6 +66,7 @@ import io.github.hanryu27.openiptv.feature.mobile.R
 @Composable
 fun SourcesTab(
     onAddUrl: () -> Unit,
+    onAddXtream: () -> Unit,
     onAddFile: (uri: String, label: String) -> Unit,
     onEdit: (sourceId: Long) -> Unit,
     viewModel: SourcesViewModel = hiltViewModel(),
@@ -111,7 +115,9 @@ fun SourcesTab(
                     SourceRow(
                         source = source,
                         refreshing = source.id in state.refreshing,
+                        guideBusy = source.id in state.guideBusy,
                         onRefresh = { viewModel.refresh(source.id) },
+                        onRefreshGuide = { viewModel.refreshGuide(source.id) },
                         onEdit = { onEdit(source.id) },
                         onDelete = { deleting = source },
                     )
@@ -134,6 +140,15 @@ fun SourcesTab(
                             },
                         leadingContent = { Icon(Icons.Filled.Link, contentDescription = null) },
                         headlineContent = { Text(stringResource(R.string.sources_add_url)) },
+                    )
+                    ListItem(
+                        modifier =
+                            Modifier.clickableItem {
+                                choosingKind = false
+                                onAddXtream()
+                            },
+                        leadingContent = { Icon(Icons.Filled.Dns, contentDescription = null) },
+                        headlineContent = { Text(stringResource(R.string.sources_add_xtream)) },
                     )
                     ListItem(
                         modifier =
@@ -175,7 +190,9 @@ fun SourcesTab(
 private fun SourceRow(
     source: Source,
     refreshing: Boolean,
+    guideBusy: Boolean,
     onRefresh: () -> Unit,
+    onRefreshGuide: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -183,15 +200,18 @@ private fun SourceRow(
     ListItem(
         leadingContent = {
             Icon(
-                imageVector = if (source.type == SourceType.M3U_URL) Icons.Filled.Link else Icons.Filled.Description,
+                imageVector =
+                    when (source.type) {
+                        SourceType.M3U_URL -> Icons.Filled.Link
+                        SourceType.M3U_FILE -> Icons.Filled.Description
+                        SourceType.XTREAM -> Icons.Filled.Dns
+                    },
                 contentDescription =
                     stringResource(
-                        if (source.type ==
-                            SourceType.M3U_URL
-                        ) {
-                            R.string.sources_type_url
-                        } else {
-                            R.string.sources_type_file
+                        when (source.type) {
+                            SourceType.M3U_URL -> R.string.sources_type_url
+                            SourceType.M3U_FILE -> R.string.sources_type_file
+                            SourceType.XTREAM -> R.string.sources_type_xtream
                         },
                     ),
             )
@@ -229,6 +249,10 @@ private fun SourceRow(
                             style = MaterialTheme.typography.bodySmall,
                         )
                 }
+                source.account?.let { account ->
+                    Text(accountSummary(account), style = MaterialTheme.typography.bodySmall)
+                }
+                if (source.hasEpg) GuideStatus(source, guideBusy)
             }
         },
         trailingContent = {
@@ -248,6 +272,15 @@ private fun SourceRow(
                             onRefresh()
                         },
                     )
+                    if (source.hasEpg) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.sources_refresh_guide)) },
+                            onClick = {
+                                menu = false
+                                onRefreshGuide()
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.sources_edit)) },
                         onClick = {
@@ -266,6 +299,56 @@ private fun SourceRow(
             }
         },
     )
+}
+
+/** Estado de la guía de la fuente: importando, con error o la fecha de la última importación. */
+@Composable
+private fun GuideStatus(
+    source: Source,
+    busy: Boolean,
+) {
+    val error = source.epgError
+    val refreshedAt = source.epgRefreshedAt
+    when {
+        busy -> Text(stringResource(R.string.sources_guide_importing), style = MaterialTheme.typography.bodySmall)
+        error != null ->
+            Text(
+                stringResource(R.string.sources_guide_failed, error.message()),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        refreshedAt != null ->
+            Text(
+                stringResource(R.string.sources_guide_updated, relativeTime(refreshedAt)),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        else -> Text(stringResource(R.string.sources_guide_pending), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** «Cuenta activa · caduca el 3 mar 2027 · 2 conexiones». */
+@Composable
+private fun accountSummary(account: XtreamAccount): String {
+    val status =
+        if (account.isActive) {
+            stringResource(R.string.sources_account_active)
+        } else {
+            stringResource(R.string.sources_account_inactive, account.status.orEmpty())
+        }
+    val expiry =
+        account.expiresAt?.let {
+            stringResource(
+                R.string.sources_account_expires,
+                DateUtils.formatDateTime(
+                    LocalContext.current,
+                    it,
+                    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR,
+                ),
+            )
+        } ?: stringResource(R.string.sources_account_no_expiry)
+    val connections =
+        account.maxConnections?.let { pluralStringResource(R.plurals.sources_account_connections, it, it) }
+    return listOfNotNull(status, expiry, connections).joinToString(" · ")
 }
 
 /** Solo el servidor: la URL completa puede llevar usuario y contraseña. */

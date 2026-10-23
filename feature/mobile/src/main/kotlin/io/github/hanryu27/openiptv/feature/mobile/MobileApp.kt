@@ -2,6 +2,7 @@ package io.github.hanryu27.openiptv.feature.mobile
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
@@ -29,6 +30,7 @@ import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.ui.navigation.popKeepingRoot
 import io.github.hanryu27.openiptv.feature.mobile.channels.ChannelsTab
 import io.github.hanryu27.openiptv.feature.mobile.favorites.FavoritesTab
+import io.github.hanryu27.openiptv.feature.mobile.guide.GuideTab
 import io.github.hanryu27.openiptv.feature.mobile.player.PlayerScreen
 import io.github.hanryu27.openiptv.feature.mobile.recents.RecentsTab
 import io.github.hanryu27.openiptv.feature.mobile.sources.SourceEditorScreen
@@ -55,6 +57,7 @@ private enum class HomeTab(
     val label: Int,
 ) {
     CHANNELS(Icons.Filled.Tv, R.string.tab_channels),
+    GUIDE(Icons.Filled.CalendarMonth, R.string.tab_guide),
     FAVORITES(Icons.Filled.Star, R.string.tab_favorites),
     RECENTS(Icons.Filled.History, R.string.tab_recents),
     SOURCES(Icons.Filled.Storage, R.string.tab_sources),
@@ -78,6 +81,7 @@ fun MobileApp() {
                     HomeScreen(
                         onOpenPlayer = { backStack.add(Player) },
                         onAddUrl = { backStack.add(SourceEditor(null, SourceType.M3U_URL)) },
+                        onAddXtream = { backStack.add(SourceEditor(null, SourceType.XTREAM)) },
                         onAddFile = {
                             uri,
                             label,
@@ -107,6 +111,7 @@ fun MobileApp() {
 private fun HomeScreen(
     onOpenPlayer: () -> Unit,
     onAddUrl: () -> Unit,
+    onAddXtream: () -> Unit,
     onAddFile: (String, String) -> Unit,
     onEditSource: (Long) -> Unit,
 ) {
@@ -129,9 +134,16 @@ private fun HomeScreen(
         androidx.compose.foundation.layout.Box(modifier) {
             when (tab) {
                 HomeTab.CHANNELS -> ChannelsTab(onOpenPlayer = onOpenPlayer, onAddSource = { tab = HomeTab.SOURCES })
+                HomeTab.GUIDE -> GuideTab(onOpenPlayer = onOpenPlayer)
                 HomeTab.FAVORITES -> FavoritesTab(onOpenPlayer = onOpenPlayer)
                 HomeTab.RECENTS -> RecentsTab(onOpenPlayer = onOpenPlayer)
-                HomeTab.SOURCES -> SourcesTab(onAddUrl = onAddUrl, onAddFile = onAddFile, onEdit = onEditSource)
+                HomeTab.SOURCES ->
+                    SourcesTab(
+                        onAddUrl = onAddUrl,
+                        onAddXtream = onAddXtream,
+                        onAddFile = onAddFile,
+                        onEdit = onEditSource,
+                    )
             }
         }
     }

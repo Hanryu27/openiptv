@@ -37,6 +37,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoritesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGuideBusyUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGuideVersionUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveNowNextUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
@@ -254,6 +255,7 @@ class DomainTestEnv {
             ObserveGroupsUseCase(channelRepository),
             ObserveGroupChannelsUseCase(channelRepository),
             ObserveFavoritesUseCase(favoritesRepository),
+            ObserveGuideVersionUseCase(epgRepository),
             GetProgrammesUseCase(epgRepository),
             playChannels,
         )

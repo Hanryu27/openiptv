@@ -45,12 +45,16 @@ class EpgRepository
         }
 
         /** Lo mismo para un solo canal; `null` si no tiene guía. */
+        @OptIn(ExperimentalCoroutinesApi::class)
         fun observeNowNext(channel: Channel): Flow<NowNext?> {
             val linked = channel.epgChannelId?.let { listOf(channel) } ?: return flowOf(null)
             return combine(minuteTicks(), imports()) { _, _ -> }
                 .mapLatest { nowNext(linked)[channel.id] }
                 .flowOn(Dispatchers.Default)
         }
+
+        /** Cambia al importarse una guía (con un respiro entre avisos); las pantallas la usan para recargar. */
+        fun observeGuideVersion(): Flow<Long?> = imports()
 
         /** Programas de [channel] que tocan `[fromMillis, toMillis)`, con el `tvg-shift` del canal aplicado. */
         suspend fun programmes(

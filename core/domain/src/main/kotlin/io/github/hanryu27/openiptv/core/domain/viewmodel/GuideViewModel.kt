@@ -7,6 +7,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.GetProgrammesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoritesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGuideVersionUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
@@ -62,6 +63,7 @@ class GuideViewModel
         observeGroups: ObserveGroupsUseCase,
         observeGroupChannels: ObserveGroupChannelsUseCase,
         observeFavorites: ObserveFavoritesUseCase,
+        observeGuideVersion: ObserveGuideVersionUseCase,
         private val getProgrammes: GetProgrammesUseCase,
         private val playChannels: PlayChannelsUseCase,
     ) : ViewModel() {
@@ -103,6 +105,10 @@ class GuideViewModel
             combine(groups, favorites, scope, channels) { visible, favs, current, list ->
                 GuideUiState(visible, favs.isNotEmpty(), current, list)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GuideUiState())
+
+        /** Cambia cuando llega una guía nueva; las filas que ya cargaron sus programas deben volver a pedirlos. */
+        val guideVersion: StateFlow<Long?> =
+            observeGuideVersion().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
         fun select(scope: GuideScope) {
             chosen.value = scope
