@@ -2,13 +2,15 @@
 
 Reproductor IPTV nativo para Android (móvil y Android TV). La app **no incluye contenido**: cada usuario aporta sus propias listas.
 
-Estado: **F2** (Android TV). El móvil permite añadir listas M3U, navegar, buscar, favoritos y recientes y ver y escuchar canales; la TV hace lo mismo solo con el mando (panel lateral, lista de canales, zapping con arriba/abajo, lista superpuesta con OK y banner de información). Consulta `docs/` para requisitos, arquitectura y plan por fases.
+Estado: **F3** (Xtream Codes y guía de programación). El móvil permite añadir listas M3U y cuentas Xtream, navegar, buscar, favoritos y recientes, ver y escuchar canales y consultar la guía (programa actual y siguiente en las listas y rejilla de programación); la TV hace lo mismo solo con el mando (panel lateral, lista de canales, zapping con arriba/abajo, lista superpuesta con OK, banner con el programa actual y rejilla de guía). Consulta `docs/` para requisitos, arquitectura y plan por fases.
 
 ## Uso rápido (móvil)
 
 1. **Fuentes → Añadir fuente**: desde una URL (opcionalmente con User-Agent, Referer e intervalo de actualización automática) o desde un fichero local.
 2. En **Canales** aparecen los grupos de la lista; toca un canal para reproducirlo. Con anterior/siguiente haces zapping dentro del grupo.
-3. En el reproductor: pistas de audio y subtítulos, favorito, **solo audio** (el vídeo se sigue descargando) e imagen en imagen. Al pulsar Inicio, el vídeo pasa a imagen en imagen y el audio sigue sonando en segundo plano con notificación.
+3. **Cuenta Xtream Codes**: en Fuentes → Añadir fuente → Cuenta Xtream Codes, con servidor (`http://host:puerto`), usuario y contraseña. La contraseña se guarda cifrada; se muestran el estado y la caducidad. El formato (HLS o MPEG-TS) se elige en el editor.
+4. **Guía**: las listas con `url-tvg` y las cuentas Xtream importan su guía XMLTV en segundo plano; también puedes escribir su URL a mano en el editor, y «Actualizar guía» (menú de la fuente) la vuelve a importar. La pestaña **Guía** muestra la rejilla de favoritos o de un grupo.
+5. En el reproductor: pistas de audio y subtítulos, favorito, **solo audio** (el vídeo se sigue descargando) e imagen en imagen. Al pulsar Inicio, el vídeo pasa a imagen en imagen y el audio sigue sonando en segundo plano con notificación.
 
 La app no incluye contenido: cada usuario aporta sus listas. Las URLs de las listas pueden contener credenciales; la app no las muestra enteras ni las escribe en logs.
 
@@ -35,7 +37,8 @@ Antes de dar algo por terminado: `./gradlew assembleDebug test lint ktlintCheck 
 
 1. En **Fuentes**, pulsa OK en «Añadir fuente» → «Desde una URL» y rellena cada campo con OK (se abre el teclado en pantalla; «Hecho» confirma).
 2. En **Canales**, el grupo enfocado muestra sus canales a la derecha. OK reproduce; con la flecha derecha llegas a la estrella de favorito.
-3. En el reproductor: **arriba** canal siguiente, **abajo** canal anterior, **OK** lista de canales, **Atrás** cierra la lista o sale.
+3. **Guía**: en la rejilla, izquierda/derecha recorren los programas de un canal, arriba/abajo cambian de canal y OK lo reproduce; el panel inferior detalla el programa. Una cuenta Xtream se añade en Fuentes → «Cuenta Xtream Codes».
+4. En el reproductor: **arriba** canal siguiente, **abajo** canal anterior, **OK** lista de canales, **Atrás** cierra la lista o sale.
 
 ## Probar en un emulador de Google TV
 
@@ -48,6 +51,8 @@ adb shell input keyevent KEYCODE_DPAD_CENTER   # el mando se simula con keyevent
 ```
 
 Desde el emulador, el PC es `10.0.2.2` (p. ej. `python3 -m http.server` en el PC y la URL `http://10.0.2.2:8000/lista.m3u`).
+
+Para probar Xtream y la guía sin una cuenta real: `python3 tools/fake_xtream_server.py 8780 400` levanta un servidor con la cuenta ficticia `demo` / `demo-pass`, 400 canales (las pruebas de rendimiento usan 10000) y una guía XMLTV generada al arrancar; en la app, servidor `http://10.0.2.2:8780`. Los canales reproducen streams HLS públicos de prueba (los tres primeros devuelven 404 a propósito).
 
 ## Instalar en el móvil
 
