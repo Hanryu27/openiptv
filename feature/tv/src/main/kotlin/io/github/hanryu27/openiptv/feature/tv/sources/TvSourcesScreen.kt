@@ -3,7 +3,6 @@ package io.github.hanryu27.openiptv.feature.tv.sources
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +43,10 @@ import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.ui.text.guideStatus
 import io.github.hanryu27.openiptv.core.ui.text.message
+import io.github.hanryu27.openiptv.core.ui.text.relativeTime
+import io.github.hanryu27.openiptv.core.ui.text.summary
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.components.DialogAction
 import io.github.hanryu27.openiptv.feature.tv.components.TvDialog
@@ -52,6 +56,7 @@ import io.github.hanryu27.openiptv.feature.tv.components.TvDialog
 @Composable
 fun TvSourcesScreen(
     onAddUrl: () -> Unit,
+    onAddXtream: () -> Unit,
     onAddFile: (uri: String, label: String) -> Unit,
     onEdit: (sourceId: Long) -> Unit,
     viewModel: SourcesViewModel = hiltViewModel(),
@@ -88,7 +93,12 @@ fun TvSourcesScreen(
         }
         LazyColumn(contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(state.sources, key = { it.id }) { source ->
-                SourceRow(source, refreshing = source.id in state.refreshing, onClick = { actionsFor = source })
+                SourceRow(
+                    source,
+                    refreshing = source.id in state.refreshing,
+                    guideBusy = source.id in state.guideBusy,
+                    onClick = { actionsFor = source },
+                )
             }
         }
     }
@@ -103,6 +113,12 @@ fun TvSourcesScreen(
                         DialogAction(stringResource(R.string.tv_sources_add_url)) {
                             choosingKind = false
                             onAddUrl()
+                        },
+                    )
+                    add(
+                        DialogAction(stringResource(R.string.tv_sources_add_xtream)) {
+                            choosingKind = false
+                            onAddXtream()
                         },
                     )
                     if (canPickFiles) {
@@ -122,21 +138,35 @@ fun TvSourcesScreen(
             title = source.name,
             onDismiss = { actionsFor = null },
             actions =
-                listOf(
-                    DialogAction(stringResource(R.string.tv_sources_refresh)) {
-                        actionsFor = null
-                        viewModel.refresh(source.id)
-                    },
-                    DialogAction(stringResource(R.string.tv_sources_edit)) {
-                        actionsFor = null
-                        onEdit(source.id)
-                    },
-                    DialogAction(stringResource(R.string.tv_delete)) {
-                        actionsFor = null
-                        deleting = source
-                    },
-                    DialogAction(stringResource(R.string.tv_cancel)) { actionsFor = null },
-                ),
+                buildList {
+                    add(
+                        DialogAction(stringResource(R.string.tv_sources_refresh)) {
+                            actionsFor = null
+                            viewModel.refresh(source.id)
+                        },
+                    )
+                    if (source.hasEpg) {
+                        add(
+                            DialogAction(stringResource(R.string.tv_sources_refresh_guide)) {
+                                actionsFor = null
+                                viewModel.refreshGuide(source.id)
+                            },
+                        )
+                    }
+                    add(
+                        DialogAction(stringResource(R.string.tv_sources_edit)) {
+                            actionsFor = null
+                            onEdit(source.id)
+                        },
+                    )
+                    add(
+                        DialogAction(stringResource(R.string.tv_delete)) {
+                            actionsFor = null
+                            deleting = source
+                        },
+                    )
+                    add(DialogAction(stringResource(R.string.tv_cancel)) { actionsFor = null })
+                },
         )
     }
     deleting?.let { source ->
@@ -161,6 +191,7 @@ fun TvSourcesScreen(
 private fun SourceRow(
     source: Source,
     refreshing: Boolean,
+    guideBusy: Boolean,
     onClick: () -> Unit,
 ) {
     ListItem(
@@ -168,7 +199,12 @@ private fun SourceRow(
         onClick = onClick,
         leadingContent = {
             Icon(
-                imageVector = if (source.type == SourceType.M3U_URL) Icons.Filled.Link else Icons.Filled.Description,
+                imageVector =
+                    when (source.type) {
+                        SourceType.M3U_URL -> Icons.Filled.Link
+                        SourceType.M3U_FILE -> Icons.Filled.Description
+                        SourceType.XTREAM -> Icons.Filled.Dns
+                    },
                 contentDescription = null,
             )
         },
@@ -188,6 +224,20 @@ private fun SourceRow(
                     updated == null -> Text(stringResource(R.string.tv_sources_never_refreshed))
                     else -> Text(stringResource(R.string.tv_sources_updated, relativeTime(updated)))
                 }
+                source.account?.let { Text(it.summary()) }
+                if (source.hasEpg) {
+                    Text(
+                        source.guideStatus(guideBusy),
+                        color =
+                            if (source.epgError != null &&
+                                !guideBusy
+                            ) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                Color.Unspecified
+                            },
+                    )
+                }
             }
         },
     )
@@ -203,9 +253,6 @@ private fun locationSummary(source: Source): String =
                 .orEmpty()
         SourceType.M3U_FILE -> source.name
     }
-
-private fun relativeTime(millis: Long): String =
-    DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
 
 /** Muchos dispositivos de TV no traen selector de ficheros; sin él, la opción de fichero no se ofrece. */
 internal fun canPickFiles(context: Context): Boolean {

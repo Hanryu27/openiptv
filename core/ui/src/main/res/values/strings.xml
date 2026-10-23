@@ -37,4 +37,18 @@
     <string name="editor_error_password">Escribe la contraseña.</string>
     <string name="epg_next">%1$s · %2$s</string>
     <string name="epg_no_guide">Sin guía</string>
+    <string name="sources_account_active">Cuenta activa</string>
+    <string name="sources_account_inactive">Cuenta no activa (%1$s)</string>
+    <string name="sources_account_expires">caduca el %1$s</string>
+    <string name="sources_account_no_expiry">sin caducidad</string>
+    <string name="sources_guide_importing">Guía: importando…</string>
+    <string name="sources_guide_updated">Guía actualizada %1$s</string>
+    <string name="sources_guide_failed">Guía: %1$s</string>
+    <string name="sources_guide_pending">Guía: pendiente de importar</string>
+    <string name="editor_format_m3u8">HLS (m3u8)</string>
+    <string name="editor_format_ts">MPEG-TS (ts)</string>
+    <plurals name="sources_account_connections">
+        <item quantity="one">%1$d conexión</item>
+        <item quantity="other">%1$d conexiones</item>
+    </plurals>
 </resources>

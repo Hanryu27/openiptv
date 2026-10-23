@@ -342,7 +342,3 @@ private fun XtreamFields(
         }
     }
 }
-
-@Composable
-private fun XtreamFormat.label(): String =
-    stringResource(if (this == XtreamFormat.M3U8) R.string.editor_format_m3u8 else R.string.editor_format_ts)

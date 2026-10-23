@@ -24,6 +24,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -36,6 +38,8 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.feature.tv.R
+
+private const val MAX_MASK = 12
 
 /**
  * Campo de texto para mando: una fila con la etiqueta y el valor actual. Al pulsar OK abre [TvTextInputDialog],
@@ -51,6 +55,8 @@ fun TvTextField(
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
     error: String? = null,
+    secret: Boolean = false,
+    hint: String? = null,
 ) {
     var editing by remember { mutableStateOf(false) }
     ListItem(
@@ -61,11 +67,18 @@ fun TvTextField(
         supportingContent = {
             Column {
                 Text(
-                    value.ifEmpty { "—" },
+                    if (secret &&
+                        value.isNotEmpty()
+                    ) {
+                        "\u2022".repeat(value.length.coerceAtMost(MAX_MASK))
+                    } else {
+                        value.ifEmpty { "—" }
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyLarge,
                 )
+                if (hint != null && error == null) Text(hint, style = MaterialTheme.typography.bodySmall)
                 if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
             }
         },
@@ -76,6 +89,7 @@ fun TvTextField(
             title = label,
             initial = value,
             keyboardType = keyboardType,
+            secret = secret,
             onConfirm = {
                 onValueChange(it)
                 editing = false
@@ -94,6 +108,7 @@ fun TvTextInputDialog(
     keyboardType: KeyboardType,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
+    secret: Boolean = false,
 ) {
     var text by remember { mutableStateOf(initial) }
     val fieldFocus = remember { FocusRequester() }
@@ -112,6 +127,7 @@ fun TvTextInputDialog(
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,
+                    visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
                     keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { onConfirm(text.trim()) }),
                     modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).moveFocusWithUpDown(),

@@ -47,6 +47,7 @@ fun TvApp() {
                     HomeScreen(
                         onOpenPlayer = { backStack.add(Player) },
                         onAddUrl = { backStack.add(SourceEditor(null, SourceType.M3U_URL)) },
+                        onAddXtream = { backStack.add(SourceEditor(null, SourceType.XTREAM)) },
                         onAddFile = {
                             uri,
                             label,

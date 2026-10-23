@@ -32,6 +32,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.model.XtreamFormat
 import io.github.hanryu27.openiptv.core.ui.text.label
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.tv.R
@@ -97,9 +98,12 @@ fun TvSourceEditorScreen(
             modifier = Modifier.focusRequester(nameFocus),
             error = nameError?.message(),
         )
-        if (state.type == SourceType.M3U_URL) {
+        if (state.type != SourceType.M3U_FILE) {
             TvTextField(
-                label = stringResource(R.string.tv_editor_url),
+                label =
+                    stringResource(
+                        if (state.type == SourceType.XTREAM) R.string.tv_editor_server else R.string.tv_editor_url,
+                    ),
                 value = state.location,
                 onValueChange = viewModel::onLocation,
                 keyboardType = KeyboardType.Uri,
@@ -127,6 +131,26 @@ fun TvSourceEditorScreen(
             }
             locationError?.let { Text(it.message(), color = MaterialTheme.colorScheme.error) }
         }
+        if (state.type == SourceType.XTREAM) {
+            TvTextField(
+                label = stringResource(R.string.tv_editor_username),
+                value = state.username,
+                onValueChange = viewModel::onUsername,
+                error = state.errors[SourceValidation.Field.USERNAME]?.message(),
+            )
+            TvTextField(
+                label = stringResource(R.string.tv_editor_password),
+                value = state.password,
+                onValueChange = viewModel::onPassword,
+                keyboardType = KeyboardType.Password,
+                secret = true,
+                hint = if (state.passwordSaved) stringResource(R.string.tv_editor_password_keep) else null,
+                error = state.errors[SourceValidation.Field.PASSWORD]?.message(),
+            )
+            Button(onClick = { viewModel.onFormat(nextFormat(state.format)) }) {
+                Text(stringResource(R.string.tv_editor_format, state.format.label()))
+            }
+        }
         TvTextField(
             label = stringResource(R.string.tv_editor_user_agent),
             value = state.userAgent,
@@ -138,6 +162,16 @@ fun TvSourceEditorScreen(
             onValueChange = viewModel::onReferer,
             keyboardType = KeyboardType.Uri,
         )
+        if (state.type != SourceType.XTREAM) {
+            TvTextField(
+                label = stringResource(R.string.tv_editor_epg_url),
+                value = state.epgUrl,
+                onValueChange = viewModel::onEpgUrl,
+                keyboardType = KeyboardType.Uri,
+                hint = stringResource(R.string.tv_editor_epg_hint),
+                error = state.errors[SourceValidation.Field.EPG_URL]?.message(),
+            )
+        }
         Button(
             onClick = { viewModel.onInterval(nextInterval(state.interval)) },
             // Sin esto, el foco bajaría a «Cancelar», que queda más cerca en horizontal.
@@ -167,3 +201,6 @@ fun TvSourceEditorScreen(
 
 private fun nextInterval(current: RefreshInterval): RefreshInterval =
     RefreshInterval.entries[(current.ordinal + 1) % RefreshInterval.entries.size]
+
+private fun nextFormat(current: XtreamFormat): XtreamFormat =
+    XtreamFormat.entries[(current.ordinal + 1) % XtreamFormat.entries.size]

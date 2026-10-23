@@ -3,7 +3,6 @@ package io.github.hanryu27.openiptv.feature.mobile.sources
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -46,7 +45,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,9 +54,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
-import io.github.hanryu27.openiptv.core.model.XtreamAccount
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
+import io.github.hanryu27.openiptv.core.ui.text.guideStatus
 import io.github.hanryu27.openiptv.core.ui.text.message
+import io.github.hanryu27.openiptv.core.ui.text.relativeTime
+import io.github.hanryu27.openiptv.core.ui.text.summary
 import io.github.hanryu27.openiptv.feature.mobile.R
 
 /** Pestaña "Fuentes": listas del usuario con su estado, y alta, edición, refresco y borrado. */
@@ -250,9 +250,20 @@ private fun SourceRow(
                         )
                 }
                 source.account?.let { account ->
-                    Text(accountSummary(account), style = MaterialTheme.typography.bodySmall)
+                    Text(account.summary(), style = MaterialTheme.typography.bodySmall)
                 }
-                if (source.hasEpg) GuideStatus(source, guideBusy)
+                if (source.hasEpg) {
+                    Text(
+                        text = source.guideStatus(guideBusy),
+                        color =
+                            if (source.epgError != null && !guideBusy) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         },
         trailingContent = {
@@ -301,66 +312,12 @@ private fun SourceRow(
     )
 }
 
-/** Estado de la guía de la fuente: importando, con error o la fecha de la última importación. */
-@Composable
-private fun GuideStatus(
-    source: Source,
-    busy: Boolean,
-) {
-    val error = source.epgError
-    val refreshedAt = source.epgRefreshedAt
-    when {
-        busy -> Text(stringResource(R.string.sources_guide_importing), style = MaterialTheme.typography.bodySmall)
-        error != null ->
-            Text(
-                stringResource(R.string.sources_guide_failed, error.message()),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        refreshedAt != null ->
-            Text(
-                stringResource(R.string.sources_guide_updated, relativeTime(refreshedAt)),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        else -> Text(stringResource(R.string.sources_guide_pending), style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-/** «Cuenta activa · caduca el 3 mar 2027 · 2 conexiones». */
-@Composable
-private fun accountSummary(account: XtreamAccount): String {
-    val status =
-        if (account.isActive) {
-            stringResource(R.string.sources_account_active)
-        } else {
-            stringResource(R.string.sources_account_inactive, account.status.orEmpty())
-        }
-    val expiry =
-        account.expiresAt?.let {
-            stringResource(
-                R.string.sources_account_expires,
-                DateUtils.formatDateTime(
-                    LocalContext.current,
-                    it,
-                    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR,
-                ),
-            )
-        } ?: stringResource(R.string.sources_account_no_expiry)
-    val connections =
-        account.maxConnections?.let { pluralStringResource(R.plurals.sources_account_connections, it, it) }
-    return listOfNotNull(status, expiry, connections).joinToString(" · ")
-}
-
 /** Solo el servidor: la URL completa puede llevar usuario y contraseña. */
 private fun locationSummary(source: Source): String =
     when (source.type) {
         SourceType.M3U_URL, SourceType.XTREAM -> source.location.toUri().host ?: ""
         SourceType.M3U_FILE -> source.name
     }
-
-@Composable
-private fun relativeTime(millis: Long): String =
-    DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
 
 private fun displayName(
     context: Context,

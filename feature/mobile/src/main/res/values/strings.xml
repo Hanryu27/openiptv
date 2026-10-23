@@ -105,25 +105,11 @@
     <string name="sources_add_xtream">Cuenta Xtream Codes</string>
     <string name="sources_type_xtream">Cuenta Xtream Codes</string>
     <string name="sources_refresh_guide">Actualizar guía</string>
-    <string name="sources_guide_importing">Guía: importando…</string>
-    <string name="sources_guide_updated">Guía actualizada %1$s</string>
-    <string name="sources_guide_failed">Guía: %1$s</string>
-    <string name="sources_guide_pending">Guía: pendiente de importar</string>
-    <string name="sources_account_active">Cuenta activa</string>
-    <string name="sources_account_inactive">Cuenta no activa (%1$s)</string>
-    <string name="sources_account_expires">caduca el %1$s</string>
-    <string name="sources_account_no_expiry">sin caducidad</string>
-    <plurals name="sources_account_connections">
-        <item quantity="one">%1$d conexión</item>
-        <item quantity="other">%1$d conexiones</item>
-    </plurals>
     <string name="editor_server">Servidor (http://host:puerto)</string>
     <string name="editor_username">Usuario</string>
     <string name="editor_password">Contraseña</string>
     <string name="editor_password_keep">Déjala en blanco para conservar la guardada.</string>
     <string name="editor_format">Formato de emisión</string>
-    <string name="editor_format_m3u8">HLS (m3u8)</string>
-    <string name="editor_format_ts">MPEG-TS (ts)</string>
     <string name="editor_epg_url">URL de la guía XMLTV (opcional)</string>
     <string name="editor_epg_hint">Vacía: se usa la de la lista (url-tvg). Admite varias separadas por comas.</string>
     <string name="guide_title">Guía</string>

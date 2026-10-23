@@ -1,6 +1,7 @@
 package io.github.hanryu27.openiptv.feature.tv.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -20,6 +21,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.NO_GROUP
+import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
 import io.github.hanryu27.openiptv.feature.tv.R
 
@@ -36,6 +38,8 @@ fun TvChannelRow(
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
     showGroup: Boolean = false,
+    nowNext: NowNext? = null,
+    nowMillis: Long = 0L,
     actions: @Composable () -> Unit = {},
 ) {
     Row(
@@ -51,14 +55,19 @@ fun TvChannelRow(
             overlineContent = channel.number?.let { number -> { Text(number.toString()) } },
             headlineContent = { Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             supportingContent =
-                if (showGroup && channel.groupTitle != NO_GROUP) {
+                if ((showGroup && channel.groupTitle != NO_GROUP) || nowNext != null) {
                     {
-                        Text(
-                            channel.groupTitle,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        Column {
+                            if (showGroup && channel.groupTitle != NO_GROUP) {
+                                Text(
+                                    channel.groupTitle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                            if (nowNext != null) TvNowNext(nowNext, nowMillis)
+                        }
                     }
                 } else {
                     null

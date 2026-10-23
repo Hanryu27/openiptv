@@ -18,6 +18,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.core.domain.viewmodel.RecentsViewModel
 import io.github.hanryu27.openiptv.core.model.ref
+import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.components.TvChannelRow
 
@@ -29,6 +30,8 @@ fun TvRecentsScreen(
     viewModel: RecentsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val nowNext by viewModel.nowNext.collectAsStateWithLifecycle()
+    val nowMillis by rememberMinuteClock()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val channels = state.channels
     Column(
@@ -50,6 +53,8 @@ fun TvRecentsScreen(
                             channel = channel,
                             isFavorite = channel.ref in favorites,
                             showGroup = true,
+                            nowNext = nowNext[channel.id],
+                            nowMillis = nowMillis,
                             onPlay = {
                                 viewModel.play(index)
                                 onOpenPlayer()

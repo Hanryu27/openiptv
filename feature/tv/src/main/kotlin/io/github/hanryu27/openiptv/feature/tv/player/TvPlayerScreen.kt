@@ -51,15 +51,21 @@ import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerUiState
 import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.EpgProgramme
+import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
+import io.github.hanryu27.openiptv.core.ui.components.formatClock
+import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.components.DialogAction
 import io.github.hanryu27.openiptv.feature.tv.components.TvDialog
+import io.github.hanryu27.openiptv.feature.tv.components.TvProgressBar
 import kotlinx.coroutines.delay
 
 /** Cuánto se muestra el banner de información al cambiar de canal (REQ-TV-04). */
 private const val BANNER_MILLIS = 4_000L
+private val BANNER_PROGRAMME_WIDTH = 480.dp
 
 /** Dirección del zapping: arriba = canal siguiente, como la tecla CH+ de un mando de televisión. */
 private const val UP_IS_NEXT = true
@@ -135,6 +141,7 @@ fun TvPlayerScreen(
 
         ChannelBanner(
             state.channel,
+            nowNext = state.nowNext,
             position = queue.indexOfFirst { it.id == playback.channelId } + 1,
             total = queue.size,
         )
@@ -205,6 +212,7 @@ private fun handleKey(
 @Composable
 private fun ChannelBanner(
     channel: Channel?,
+    nowNext: NowNext?,
     position: Int,
     total: Int,
 ) {
@@ -236,6 +244,7 @@ private fun ChannelBanner(
                         )
                     }
                     Text(channel.name, style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                    nowNext?.now?.let { programme -> BannerProgramme(programme, nowNext.next) }
                     if (position > 0) {
                         Text(
                             stringResource(R.string.tv_player_position, position, total),
@@ -245,6 +254,44 @@ private fun ChannelBanner(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Programa actual del banner: título, horario y barra de progreso, y debajo el siguiente (REQ-TV-04). */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun BannerProgramme(
+    current: EpgProgramme,
+    next: EpgProgramme?,
+) {
+    val nowMillis by rememberMinuteClock()
+    Column(Modifier.width(BANNER_PROGRAMME_WIDTH)) {
+        Text(
+            current.title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.titleLarge,
+            color = Color.White,
+        )
+        Text(
+            stringResource(
+                R.string.tv_guide_time_range,
+                formatClock(current.startMillis),
+                formatClock(current.stopMillis),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White.copy(alpha = 0.7f),
+        )
+        TvProgressBar(current.progress(nowMillis), Modifier.padding(vertical = 6.dp))
+        next?.let {
+            Text(
+                stringResource(R.string.tv_player_next, formatClock(it.startMillis), it.title),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.7f),
+            )
         }
     }
 }
