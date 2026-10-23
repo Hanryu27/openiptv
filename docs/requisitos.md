@@ -34,11 +34,11 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | REQ-PLAY-02 | F1 | Reproducción a pantalla completa con controles. | Play/pausa, canal anterior/siguiente, selección de pista de audio y subtítulos si existen. |
 | REQ-PLAY-03 | F1 | Reproducción en segundo plano y controles del sistema. | Notificación multimedia y controles en pantalla de bloqueo vía `MediaSession`. |
 | REQ-PLAY-04 | F1 | Picture-in-Picture en móvil. | Al salir de la app durante un vídeo, pasa a PiP. |
-| REQ-PLAY-05 | F1 (FFmpeg: F4) | Audio AC3/E-AC3/MP2. | Se usa el decodificador del dispositivo; si no lo hay, la extensión FFmpeg de Media3. |
+| REQ-PLAY-05 | F1 (FFmpeg: F4d) | Audio AC3/E-AC3/MP2. | Se usa el decodificador del dispositivo; si no lo hay, la extensión FFmpeg de Media3. |
 | REQ-PLAY-06 | F1 | Reconexión automática. | Si el stream se corta, reintenta hasta 3 veces con espera creciente antes de mostrar error. |
 | REQ-PLAY-07 | F1 | Errores de reproducción claros. | Mensaje distinto para: red, 403/404, formato no soportado. |
 | REQ-PLAY-08 | F1 | Modo solo audio. | Opción en el reproductor que desactiva la pista de vídeo y mantiene el sonido con la pantalla apagada. Aviso: el vídeo se sigue descargando. |
-| REQ-PLAY-09 | F4 | Catch-up / timeshift. | Para canales con `catchup` (M3U) o `tv_archive` (Xtream), reproducir programas pasados desde la EPG. |
+| REQ-PLAY-09 | F4c | Catch-up / timeshift. | Para canales con `catchup` (M3U) o `tv_archive` (Xtream), reproducir programas pasados desde la EPG. |
 
 ## 4. Android TV
 
@@ -68,8 +68,8 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | ID | Fase | Requisito | Criterio de aceptación |
 | --- | --- | --- | --- |
 | REQ-XT-01 | F3 | Canales en directo y categorías. | `get_live_categories` + `get_live_streams`. |
-| REQ-XT-02 | F4 | Películas (VOD). | Categorías, ficha con póster y sinopsis, reproducción. |
-| REQ-XT-03 | F4 | Series. | Temporadas y episodios con `get_series_info`. |
+| REQ-XT-02 | F4b | Películas (VOD). | Categorías, ficha con póster y sinopsis, reproducción. |
+| REQ-XT-03 | F4b | Series. | Temporadas y episodios con `get_series_info`. |
 | REQ-XT-04 | F3 | Formato de salida. | Usar `m3u8` o `ts` según `allowed_output_formats`; opción por cuenta en el editor (por defecto `m3u8`); si el servidor no permite la elegida, se usa la otra. |
 
 ## 7. Android Auto (modo radio)
@@ -92,5 +92,5 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | REQ-NF-03 | Arranque. | Arranque en frío < 2 s en el Chromecast con datos ya cargados. |
 | REQ-NF-04 | Privacidad. | Credenciales cifradas; nunca en logs ni en informes de error. |
 | REQ-NF-05 | Idiomas. | Español e inglés. |
-| REQ-NF-06 | Copias de seguridad. | Exportar/importar fuentes, favoritos y ajustes a un fichero JSON (F4). |
+| REQ-NF-06 | Copias de seguridad (F4a). | Exportar/importar fuentes, favoritos y ajustes a un fichero JSON; sin las contraseñas de Xtream, que se vuelven a escribir al importar. |
 | REQ-NF-07 | Calidad. | CI en GitHub Actions: compilación, tests y lint en cada PR. |

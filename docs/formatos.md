@@ -101,7 +101,11 @@ Notas:
 | HLS | F1 | `media3-exoplayer-hls` |
 | MPEG-TS por HTTP | F1 | Media3 nativo (`TsExtractor`) |
 | MP3 / AAC (Icecast, Shoutcast) | F1 | Media3 nativo; metadatos ICY con `IcyHeaders` |
-| DASH | F4 | `media3-exoplayer-dash` |
-| RTSP | F4 | `media3-exoplayer-rtsp` |
-| RTMP | F4 | `media3-datasource-rtmp` |
+| DASH | F4a | `media3-exoplayer-dash` |
+| RTSP | F4a | `media3-exoplayer-rtsp` (prueba UDP y pasa a TCP si el servidor no lo admite) |
+| RTMP | F4a | `media3-datasource-rtmp` |
 | UDP/RTP multicast | Sin fase | Fuera de alcance salvo petición expresa |
+
+## 5. Copia de seguridad (F4a)
+
+Fichero JSON con `app` (`openiptv`), `version` (1), `exportedAt`, `sources`, `favorites` y `settings`. Los favoritos y la fuente activa se refieren a las fuentes por su posición en `sources`. Cada fuente lleva tipo, nombre, dirección, User-Agent, Referer, intervalo, usuario, formato Xtream, URL de guía y grupos ocultos; **no** lleva contraseñas. Los campos desconocidos y los tipos de fuente desconocidos se ignoran; una `version` mayor que la que conoce la app se rechaza.

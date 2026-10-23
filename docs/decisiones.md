@@ -18,7 +18,7 @@ Tomadas con Alejandro el 22 de octubre de 2026. Si algo de aquí parece equivoca
 | D12 | API mínima 26 (Android 8). | Cubre más dispositivos con poco coste; Auto exige Android 9 en el móvil y se comprueba en tiempo de ejecución. |
 | D13 | Paquete `io.github.hanryu27.openiptv` (definitivo). | Sin dominio propio; convención de proyectos libres en GitHub. |
 | D14 | Se permite el tráfico HTTP sin cifrar (`usesCleartextTraffic`). | La mayoría de listas y streams IPTV usan `http://`; sin esto no funcionarían. Decidido con Alejandro al empezar F1. |
-| D15 | La extensión FFmpeg de Media3 se aplaza a F4; hasta entonces solo se usan los decodificadores del dispositivo. | No se publica en Maven y hay que compilarla; el Chromecast decodifica AC3 y E-AC3 por hardware, así que solo se hará si una prueba real demuestra que falta un códec. REQ-PLAY-05 queda parcial. |
+| D15 | La extensión FFmpeg de Media3 se aplaza a F4d; hasta entonces solo se usan los decodificadores del dispositivo. | No se publica en Maven y hay que compilarla; el Chromecast decodifica AC3 y E-AC3 por hardware, así que solo se hará si una prueba real demuestra que falta un códec. REQ-PLAY-05 queda parcial. |
 | D16 | Navegación móvil con Navigation 3 (`androidx.navigation3`). | Librería de navegación actual de AndroidX para Compose; estado de pila propio y sencillo. |
 | D17 | Tests de la capa de datos con Robolectric (Room real en memoria, WorkManager de pruebas). | Software libre y corre en CI sin emulador; los parsers siguen siendo JVM puros. |
 | D18 | Se bloquean las redirecciones de https a http (las de http a https se siguen). | El tráfico http sin cifrar (D14) es necesario, pero una URL https con credenciales no debe degradarse por una redirección. |
@@ -33,6 +33,8 @@ Tomadas con Alejandro el 22 de octubre de 2026. Si algo de aquí parece equivoca
 | D27 | La guía se importa en segundo plano (WorkManager, solo con red) al añadir o refrescar la fuente (también el refresco periódico) y con el botón «Actualizar guía». Si una lista declara varias `url-tvg`, se importan todas y una que falle no impide las demás. | Pedido por Alejandro al empezar F3. La descarga y el análisis de una guía grande no deben depender de la pantalla abierta. |
 | D28 | El emparejado canal ↔ guía es por `tvg-id` exacto, luego sin distinguir mayúsculas y, si no hay, por nombre normalizado (sin tildes, signos ni etiquetas de calidad como HD o FHD). | REQ-EPG-04; las guías suelen nombrar el canal sin la etiqueta de calidad que sí lleva la lista. |
 | D29 | La rejilla de guía también existe en el móvil. | Petición de Alejandro al empezar F3 (el plan solo la pedía en TV). |
+| D30 | La copia de seguridad no incluye las contraseñas de las cuentas Xtream, pero sí las direcciones de las listas tal como están. Al exportar se avisa de ello y al importar hay que escribir de nuevo cada contraseña. | Un fichero que se comparte o se sube a la nube no debe llevar secretos de Xtream (REQ-NF-04). Las URLs M3U pueden llevar credenciales dentro, así que se avisa en lugar de ocultarlas. Opciones descartadas: cifrar con una clave (más código y más cosas que recordar) y exportar en claro. |
+| D31 | La fase F4 se divide en F4a (streams y copia), F4b (películas y series), F4c (catch-up) y F4d (FFmpeg), cada una en su rama y PR, encadenadas. | La fase era demasiado grande para revisarla de una vez. |
 
 ## Pendientes de confirmar
 
