@@ -1,0 +1,6 @@
+{"seasons":[],"info":{"name":"Serie Uno","cover":"https://example.com/s1.jpg","plot":"Trama.","cast":"A, B","genre":"Comedia","releaseDate":"2020-01-01","rating":"8"},
+ "episodes":{
+  "2":[{"id":"7003","episode_num":"1","title":"S2E1","container_extension":"mp4","info":{"duration":"00:40:00","plot":"Vuelve."},"season":2}],
+  "1":[{"id":"7002","episode_num":2,"title":"Segundo","container_extension":"mkv","info":{"movie_image":"https://example.com/e2.jpg"},"season":1},
+       {"id":7001,"episode_num":1,"title":"Primero","container_extension":"mkv","info":{"duration":"00:42:00","plot":"Empieza."},"season":"1"},
+       {"episode_num":3,"title":"Sin id"}]}}
