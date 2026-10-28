@@ -20,6 +20,8 @@ data class BackupSummary(
     val sourcesAlreadyThere: Int,
     val favoritesAdded: Int,
     val newSourceIds: List<Long>,
+    /** Cuentas Xtream creadas: no llevan contraseña y hay que escribirla al editarlas. */
+    val accountsNeedingPassword: Int = 0,
 )
 
 /** Resultado de exportar o importar una copia de seguridad (REQ-NF-06). */

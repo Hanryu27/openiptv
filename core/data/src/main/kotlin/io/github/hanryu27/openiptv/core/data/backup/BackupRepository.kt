@@ -116,7 +116,8 @@ class BackupRepository
             }
             file.settings.activeSource?.let { index -> idByIndex[index]?.let { settings.setActiveSourceId(it) } }
             settings.setAudioOnlyByDefault(file.settings.audioOnlyByDefault)
-            return BackupSummary(created.size, already, favorites, created)
+            val accounts = created.count { id -> sources.getSource(id)?.type == SourceType.XTREAM }
+            return BackupSummary(created.size, already, favorites, created, accounts)
         }
 
         private fun parse(input: InputStream): BackupFile {

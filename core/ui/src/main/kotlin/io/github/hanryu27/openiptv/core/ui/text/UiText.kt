@@ -135,7 +135,13 @@ fun BackupMessage.text(): String =
                     result.sourcesAlreadyThere,
                     result.favoritesAdded,
                 )
-            if (result.sourcesAdded > 0) base + "\n" + stringResource(R.string.backup_imported_passwords) else base
+            if (result.accountsNeedingPassword >
+                0
+            ) {
+                base + "\n" + stringResource(R.string.backup_imported_passwords)
+            } else {
+                base
+            }
         }
         is BackupMessage.Failed ->
             when (error) {

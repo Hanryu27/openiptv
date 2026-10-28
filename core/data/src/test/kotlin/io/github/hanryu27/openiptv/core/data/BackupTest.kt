@@ -111,6 +111,7 @@ class BackupTest {
             val summary = target.backup.import(ByteArrayInputStream(json.toByteArray()))
 
             assertEquals(2, summary.sourcesAdded)
+            assertEquals(1, summary.accountsNeedingPassword, "solo la cuenta Xtream pide contraseña")
             assertEquals(0, summary.sourcesAlreadyThere)
             assertEquals(2, summary.favoritesAdded)
             val sources = target.sources.observeSources().first()
@@ -279,6 +280,7 @@ class BackupTest {
             val summary = target.backup.import(ByteArrayInputStream(json.toByteArray()))
 
             assertEquals(1, summary.sourcesAdded)
+            assertEquals(0, summary.accountsNeedingPassword)
             assertEquals(1, summary.favoritesAdded, "el favorito de la fuente desconocida se descarta")
             assertEquals(
                 "Buena",
