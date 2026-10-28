@@ -25,6 +25,10 @@ data class Channel(
     /** Cabeceras HTTP propias del canal; tienen prioridad sobre las de la fuente. */
     val headers: Map<String, String> = emptyMap(),
     val stableKey: String,
+    /** Canal de la guía emparejado con este (REQ-EPG-04), o `null` si no hay guía o no se encontró. */
+    val epgChannelId: Long? = null,
+    /** Desfase de la guía de este canal en minutos (`tvg-shift`); se suma a las horas de la guía. */
+    val epgShiftMinutes: Int = 0,
 )
 
 data class ChannelGroup(

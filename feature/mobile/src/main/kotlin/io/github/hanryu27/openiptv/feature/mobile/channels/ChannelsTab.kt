@@ -57,10 +57,12 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseUiState
 import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ChannelGroup
+import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.model.ref
 import io.github.hanryu27.openiptv.core.ui.components.ChannelRow
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
 import io.github.hanryu27.openiptv.core.ui.components.groupDisplayName
+import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.feature.mobile.R
 
 /** Pestaña "Canales": grupos → canales, búsqueda, filtro por fuente y gestión de grupos ocultos. */
@@ -72,6 +74,8 @@ fun ChannelsTab(
     viewModel: BrowseViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val nowNext by viewModel.nowNext.collectAsStateWithLifecycle()
+    val nowMillis by rememberMinuteClock()
     var searching by rememberSaveable { mutableStateOf(false) }
     var managing by rememberSaveable { mutableStateOf(false) }
 
@@ -163,6 +167,8 @@ fun ChannelsTab(
                         emptyTitle = stringResource(R.string.channels_no_results),
                         emptyMessage = stringResource(R.string.channels_no_results_message, state.query.trim()),
                         onPlay = ::play,
+                        nowNext = nowNext,
+                        nowMillis = nowMillis,
                         onToggleFavorite = viewModel::toggleFavorite,
                     )
                 state.openGroup != null ->
@@ -171,6 +177,8 @@ fun ChannelsTab(
                         state = state,
                         emptyTitle = stringResource(R.string.channels_empty),
                         onPlay = ::play,
+                        nowNext = nowNext,
+                        nowMillis = nowMillis,
                         onToggleFavorite = viewModel::toggleFavorite,
                     )
                 else ->
@@ -314,6 +322,8 @@ private fun ChannelList(
     channels: List<Channel>,
     state: BrowseUiState,
     emptyTitle: String,
+    nowNext: Map<Long, NowNext>,
+    nowMillis: Long,
     onPlay: (List<Channel>, Int) -> Unit,
     onToggleFavorite: (Channel) -> Unit,
     modifier: Modifier = Modifier,
@@ -330,6 +340,8 @@ private fun ChannelList(
                 channel = channel,
                 isFavorite = channel.ref in state.favorites,
                 showGroup = showGroup,
+                nowNext = nowNext[channel.id],
+                nowMillis = nowMillis,
                 onClick = { onPlay(channels, index) },
                 onToggleFavorite = { onToggleFavorite(channel) },
             )

@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveNowNextUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
@@ -16,6 +17,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.ToggleFavoriteUseCase
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ChannelGroup
 import io.github.hanryu27.openiptv.core.model.ChannelRef
+import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.model.Source
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -58,6 +60,7 @@ class BrowseViewModel
         observeGroupChannels: ObserveGroupChannelsUseCase,
         searchChannels: SearchChannelsUseCase,
         observeFavoriteRefs: ObserveFavoriteRefsUseCase,
+        observeNowNext: ObserveNowNextUseCase,
         private val selectSource: SelectSourceUseCase,
         private val setGroupHidden: SetGroupHiddenUseCase,
         private val toggleFavorite: ToggleFavoriteUseCase,
@@ -117,6 +120,14 @@ class BrowseViewModel
                     favorites = favorites,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BrowseUiState())
+
+        /** «Ahora» y «a continuación» de los canales que se muestran: el grupo abierto o los resultados de búsqueda. */
+        val nowNext: StateFlow<Map<Long, NowNext>> =
+            state
+                .map { (it.results ?: it.groupChannels) }
+                .distinctUntilChanged()
+                .flatMapLatest { observeNowNext(it) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
         fun onQuery(text: String) {
             query.value = text

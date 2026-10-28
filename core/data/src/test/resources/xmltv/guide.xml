@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd">
+<tv>
+  <channel id="la1.es"><display-name>La 1</display-name><icon src="https://example.com/la1.png"/></channel>
+  <channel id="CANAL2.ES"><display-name>Canal 2 HD</display-name></channel>
+  <channel id="otro.es"><display-name>Otro</display-name><display-name>Canal Tres</display-name></channel>
+  <channel id="nadie.es"><display-name>Nadie lo tiene</display-name></channel>
+  <programme start="20261021120000 +0000" stop="20261021130000 +0000" channel="la1.es"><title>Hace 24 horas</title></programme>
+  <programme start="20261022100000 +0000" stop="20261022113000 +0000" channel="la1.es"><title>Anterior</title></programme>
+  <programme start="20261022113000 +0000" stop="20261022130000 +0000" channel="la1.es">
+    <title lang="es">Telediario</title><desc lang="es">Informativo.</desc><category>Noticias</category>
+  </programme>
+  <programme start="20261022130000 +0000" stop="20261022140000 +0000" channel="la1.es"><title>Cine</title></programme>
+  <programme start="20261022120000 +0000" stop="20261022133000 +0000" channel="CANAL2.ES"><title>Magacín</title></programme>
+  <programme start="20261022120000 +0000" stop="20261022133000 +0000" channel="otro.es"><title>Tres en directo</title></programme>
+  <programme start="20261022120000 +0000" stop="20261022133000 +0000" channel="nadie.es"><title>Se descarta</title></programme>
+  <programme start="20261101120000 +0000" stop="20261101130000 +0000" channel="la1.es"><title>Dentro de 10 días</title></programme>
+</tv>

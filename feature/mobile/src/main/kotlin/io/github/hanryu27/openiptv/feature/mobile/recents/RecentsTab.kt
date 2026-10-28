@@ -20,6 +20,7 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.RecentsViewModel
 import io.github.hanryu27.openiptv.core.model.ref
 import io.github.hanryu27.openiptv.core.ui.components.ChannelRow
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
+import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.feature.mobile.R
 
 /** Los últimos 20 canales reproducidos (REQ-CH-05). */
@@ -30,6 +31,8 @@ fun RecentsTab(
     viewModel: RecentsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val nowNext by viewModel.nowNext.collectAsStateWithLifecycle()
+    val nowMillis by rememberMinuteClock()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val channels = state.channels
 
@@ -50,6 +53,8 @@ fun RecentsTab(
                             channel = channel,
                             isFavorite = channel.ref in favorites,
                             showGroup = true,
+                            nowNext = nowNext[channel.id],
+                            nowMillis = nowMillis,
                             onClick = {
                                 viewModel.play(index)
                                 onOpenPlayer()

@@ -58,6 +58,19 @@ Hecho cuando: el uso diario es cómodo en el Chromecast solo con el mando.
 
 Requisitos: REQ-SRC-07, REQ-XT-01, REQ-XT-04, REQ-EPG-01 a 07.
 
+La guía y las cuentas Xtream usan la capa común; la TV y el móvil tienen su propia UI (la rejilla también en el móvil, a petición de Alejandro).
+
+- [x] 1. Parser de la API de Xtream (`:core:parser`), tolerante con números como texto y `null`, con fixtures.
+- [x] 2. Parser XMLTV en streaming (`.gz` por bytes mágicos, fechas en UTC, ventana de días).
+- [x] 3. Room v3 con migración 2→3 (sin borrar nada) y contraseña de Xtream cifrada con el Keystore.
+- [x] 4. Cuentas Xtream: alta validada con `player_api.php`, estado y caducidad, canales en directo por categoría y formato `m3u8`/`ts` (REQ-SRC-07, REQ-XT-01, REQ-XT-04).
+- [x] 5. Importación de la guía (`url-tvg`, a mano o `xmltv.php`), emparejado con los canales y consultas «ahora / a continuación» (REQ-EPG-01 a 05, 07).
+- [x] 6. Capa común: «ahora / a continuación» en las listas y el reproductor, estado de la guía y datos de la rejilla.
+- [x] 7. UI móvil: editor de cuentas Xtream, estado de cuenta y guía, programa en lista y reproductor, rejilla (REQ-EPG-05).
+- [x] 8. UI TV: lo mismo con el mando, banner con el programa actual y rejilla de guía (REQ-TV-04, REQ-EPG-06).
+
+Probado en un emulador de Google TV (la UI móvil, lanzada también en él) con `tools/fake_xtream_server.py`, de 10.000 canales y unos 840.000 programas: la guía (≈220 MB de XML) se importa en unos 2 minutos con la memoria estable (≈140 MB de PSS) y la rejilla de un grupo de 2.500 canales responde con normalidad. Queda por comprobar en el Chromecast real con un proveedor de verdad: el tiempo de importación, la fluidez de la rejilla y el emparejado de tu guía.
+
 Hecho cuando: una cuenta Xtream muestra canales con "ahora / a continuación" y la rejilla de guía funciona en TV.
 
 ## F4: ampliaciones

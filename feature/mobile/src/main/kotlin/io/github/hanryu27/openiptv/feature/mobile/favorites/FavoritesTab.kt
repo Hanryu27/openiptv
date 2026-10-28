@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hanryu27.openiptv.core.domain.viewmodel.FavoritesViewModel
 import io.github.hanryu27.openiptv.core.ui.components.ChannelRow
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
+import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.feature.mobile.R
 
 /** Favoritos reordenables con los botones subir/bajar (REQ-CH-04). */
@@ -33,6 +34,8 @@ fun FavoritesTab(
     viewModel: FavoritesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val nowNext by viewModel.nowNext.collectAsStateWithLifecycle()
+    val nowMillis by rememberMinuteClock()
     val channels = state.channels
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.favorites_title)) }) }) { padding ->
@@ -52,6 +55,8 @@ fun FavoritesTab(
                             channel = channel,
                             isFavorite = true,
                             showGroup = true,
+                            nowNext = nowNext[channel.id],
+                            nowMillis = nowMillis,
                             onClick = {
                                 viewModel.play(index)
                                 onOpenPlayer()

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
@@ -37,6 +38,7 @@ import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.channels.TvChannelsScreen
 import io.github.hanryu27.openiptv.feature.tv.favorites.TvFavoritesScreen
+import io.github.hanryu27.openiptv.feature.tv.guide.TvGuideScreen
 import io.github.hanryu27.openiptv.feature.tv.recents.TvRecentsScreen
 import io.github.hanryu27.openiptv.feature.tv.sources.TvSourcesScreen
 
@@ -45,6 +47,7 @@ private enum class Section(
     val label: Int,
 ) {
     CHANNELS(Icons.Filled.Tv, R.string.tv_nav_channels),
+    GUIDE(Icons.Filled.CalendarMonth, R.string.tv_nav_guide),
     FAVORITES(Icons.Filled.Star, R.string.tv_nav_favorites),
     RECENTS(Icons.Filled.History, R.string.tv_nav_recents),
     SOURCES(Icons.Filled.Storage, R.string.tv_nav_sources),
@@ -56,6 +59,7 @@ private enum class Section(
 fun HomeScreen(
     onOpenPlayer: () -> Unit,
     onAddUrl: () -> Unit,
+    onAddXtream: () -> Unit,
     onAddFile: (uri: String, label: String) -> Unit,
     onEditSource: (sourceId: Long) -> Unit,
 ) {
@@ -94,9 +98,16 @@ fun HomeScreen(
         ) {
             when (section) {
                 Section.CHANNELS -> TvChannelsScreen(onOpenPlayer = onOpenPlayer)
+                Section.GUIDE -> TvGuideScreen(onOpenPlayer = onOpenPlayer)
                 Section.FAVORITES -> TvFavoritesScreen(onOpenPlayer = onOpenPlayer)
                 Section.RECENTS -> TvRecentsScreen(onOpenPlayer = onOpenPlayer)
-                Section.SOURCES -> TvSourcesScreen(onAddUrl = onAddUrl, onAddFile = onAddFile, onEdit = onEditSource)
+                Section.SOURCES ->
+                    TvSourcesScreen(
+                        onAddUrl = onAddUrl,
+                        onAddXtream = onAddXtream,
+                        onAddFile = onAddFile,
+                        onEdit = onEditSource,
+                    )
             }
         }
     }

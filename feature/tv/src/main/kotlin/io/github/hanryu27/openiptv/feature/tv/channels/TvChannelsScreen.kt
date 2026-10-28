@@ -44,8 +44,10 @@ import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseUiState
 import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.model.ref
 import io.github.hanryu27.openiptv.core.ui.components.groupDisplayName
+import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.components.TvChannelRow
 import io.github.hanryu27.openiptv.feature.tv.components.TvTextInputDialog
@@ -61,6 +63,8 @@ fun TvChannelsScreen(
     viewModel: BrowseViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val nowNext by viewModel.nowNext.collectAsStateWithLifecycle()
+    val nowMillis by rememberMinuteClock()
     var searching by remember { mutableStateOf(false) }
     val groups = remember(state.groups) { state.groups.orEmpty().filterNot { it.hidden } }
 
@@ -104,6 +108,8 @@ fun TvChannelsScreen(
                         results,
                         state,
                         showGroup = true,
+                        nowNext = nowNext,
+                        nowMillis = nowMillis,
                         onPlay = ::play,
                         onToggleFavorite = viewModel::toggleFavorite,
                     )
@@ -118,6 +124,8 @@ fun TvChannelsScreen(
                         ChannelList(
                             state.groupChannels,
                             state,
+                            nowNext = nowNext,
+                            nowMillis = nowMillis,
                             onPlay = ::play,
                             onToggleFavorite = viewModel::toggleFavorite,
                         )
@@ -223,6 +231,8 @@ private fun GroupList(
 private fun ChannelList(
     channels: List<Channel>,
     state: BrowseUiState,
+    nowNext: Map<Long, NowNext>,
+    nowMillis: Long,
     onPlay: (List<Channel>, Int) -> Unit,
     onToggleFavorite: (Channel) -> Unit,
     modifier: Modifier = Modifier,
@@ -235,6 +245,8 @@ private fun ChannelList(
                     channel = channel,
                     isFavorite = channel.ref in state.favorites,
                     showGroup = showGroup,
+                    nowNext = nowNext[channel.id],
+                    nowMillis = nowMillis,
                     onPlay = { onPlay(channels, index) },
                     onToggleFavorite = { onToggleFavorite(channel) },
                 )

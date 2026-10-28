@@ -3,7 +3,6 @@ package io.github.hanryu27.openiptv.feature.mobile.sources
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -19,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
@@ -55,7 +55,10 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
+import io.github.hanryu27.openiptv.core.ui.text.guideStatus
 import io.github.hanryu27.openiptv.core.ui.text.message
+import io.github.hanryu27.openiptv.core.ui.text.relativeTime
+import io.github.hanryu27.openiptv.core.ui.text.summary
 import io.github.hanryu27.openiptv.feature.mobile.R
 
 /** Pestaña "Fuentes": listas del usuario con su estado, y alta, edición, refresco y borrado. */
@@ -63,6 +66,7 @@ import io.github.hanryu27.openiptv.feature.mobile.R
 @Composable
 fun SourcesTab(
     onAddUrl: () -> Unit,
+    onAddXtream: () -> Unit,
     onAddFile: (uri: String, label: String) -> Unit,
     onEdit: (sourceId: Long) -> Unit,
     viewModel: SourcesViewModel = hiltViewModel(),
@@ -111,7 +115,9 @@ fun SourcesTab(
                     SourceRow(
                         source = source,
                         refreshing = source.id in state.refreshing,
+                        guideBusy = source.id in state.guideBusy,
                         onRefresh = { viewModel.refresh(source.id) },
+                        onRefreshGuide = { viewModel.refreshGuide(source.id) },
                         onEdit = { onEdit(source.id) },
                         onDelete = { deleting = source },
                     )
@@ -134,6 +140,15 @@ fun SourcesTab(
                             },
                         leadingContent = { Icon(Icons.Filled.Link, contentDescription = null) },
                         headlineContent = { Text(stringResource(R.string.sources_add_url)) },
+                    )
+                    ListItem(
+                        modifier =
+                            Modifier.clickableItem {
+                                choosingKind = false
+                                onAddXtream()
+                            },
+                        leadingContent = { Icon(Icons.Filled.Dns, contentDescription = null) },
+                        headlineContent = { Text(stringResource(R.string.sources_add_xtream)) },
                     )
                     ListItem(
                         modifier =
@@ -175,7 +190,9 @@ fun SourcesTab(
 private fun SourceRow(
     source: Source,
     refreshing: Boolean,
+    guideBusy: Boolean,
     onRefresh: () -> Unit,
+    onRefreshGuide: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -183,15 +200,18 @@ private fun SourceRow(
     ListItem(
         leadingContent = {
             Icon(
-                imageVector = if (source.type == SourceType.M3U_URL) Icons.Filled.Link else Icons.Filled.Description,
+                imageVector =
+                    when (source.type) {
+                        SourceType.M3U_URL -> Icons.Filled.Link
+                        SourceType.M3U_FILE -> Icons.Filled.Description
+                        SourceType.XTREAM -> Icons.Filled.Dns
+                    },
                 contentDescription =
                     stringResource(
-                        if (source.type ==
-                            SourceType.M3U_URL
-                        ) {
-                            R.string.sources_type_url
-                        } else {
-                            R.string.sources_type_file
+                        when (source.type) {
+                            SourceType.M3U_URL -> R.string.sources_type_url
+                            SourceType.M3U_FILE -> R.string.sources_type_file
+                            SourceType.XTREAM -> R.string.sources_type_xtream
                         },
                     ),
             )
@@ -229,6 +249,21 @@ private fun SourceRow(
                             style = MaterialTheme.typography.bodySmall,
                         )
                 }
+                source.account?.let { account ->
+                    Text(account.summary(), style = MaterialTheme.typography.bodySmall)
+                }
+                if (source.hasEpg) {
+                    Text(
+                        text = source.guideStatus(guideBusy),
+                        color =
+                            if (source.epgError != null && !guideBusy) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         },
         trailingContent = {
@@ -248,6 +283,15 @@ private fun SourceRow(
                             onRefresh()
                         },
                     )
+                    if (source.hasEpg) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.sources_refresh_guide)) },
+                            onClick = {
+                                menu = false
+                                onRefreshGuide()
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.sources_edit)) },
                         onClick = {
@@ -271,13 +315,9 @@ private fun SourceRow(
 /** Solo el servidor: la URL completa puede llevar usuario y contraseña. */
 private fun locationSummary(source: Source): String =
     when (source.type) {
-        SourceType.M3U_URL -> source.location.toUri().host ?: ""
+        SourceType.M3U_URL, SourceType.XTREAM -> source.location.toUri().host ?: ""
         SourceType.M3U_FILE -> source.name
     }
-
-@Composable
-private fun relativeTime(millis: Long): String =
-    DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
 
 private fun displayName(
     context: Context,

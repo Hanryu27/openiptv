@@ -39,13 +39,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
+import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorState
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.model.XtreamFormat
 import io.github.hanryu27.openiptv.core.ui.text.label
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R
@@ -127,11 +130,17 @@ fun SourceEditorScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            if (state.type == SourceType.M3U_URL) {
+            if (state.type != SourceType.M3U_FILE) {
                 OutlinedTextField(
                     value = state.location,
                     onValueChange = viewModel::onLocation,
-                    label = { Text(stringResource(R.string.editor_url)) },
+                    label = {
+                        Text(
+                            stringResource(
+                                if (state.type == SourceType.XTREAM) R.string.editor_server else R.string.editor_url,
+                            ),
+                        )
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     isError = locationError != null,
@@ -178,6 +187,10 @@ fun SourceEditorScreen(
                 }
             }
 
+            if (state.type == SourceType.XTREAM) {
+                XtreamFields(state, viewModel)
+            }
+
             OutlinedTextField(
                 value = state.userAgent,
                 onValueChange = viewModel::onUserAgent,
@@ -194,6 +207,20 @@ fun SourceEditorScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             IntervalPicker(state.interval, viewModel::onInterval)
+
+            if (state.type != SourceType.XTREAM) {
+                val epgError = state.errors[SourceValidation.Field.EPG_URL]
+                OutlinedTextField(
+                    value = state.epgUrl,
+                    onValueChange = viewModel::onEpgUrl,
+                    label = { Text(stringResource(R.string.editor_epg_url)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    isError = epgError != null,
+                    supportingText = { Text(epgError?.message() ?: stringResource(R.string.editor_epg_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
             state.importError?.let { error ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -246,6 +273,68 @@ private fun IntervalPicker(
                     text = { Text(interval.label()) },
                     onClick = {
                         onSelect(interval)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** Usuario, contraseña y formato de emisión de una cuenta Xtream. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun XtreamFields(
+    state: SourceEditorState,
+    viewModel: SourceEditorViewModel,
+) {
+    val userError = state.errors[SourceValidation.Field.USERNAME]
+    val passwordError = state.errors[SourceValidation.Field.PASSWORD]
+    OutlinedTextField(
+        value = state.username,
+        onValueChange = viewModel::onUsername,
+        label = { Text(stringResource(R.string.editor_username)) },
+        singleLine = true,
+        isError = userError != null,
+        supportingText = userError?.let { { Text(it.message()) } },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+        value = state.password,
+        onValueChange = viewModel::onPassword,
+        label = { Text(stringResource(R.string.editor_password)) },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        isError = passwordError != null,
+        supportingText =
+            when {
+                passwordError != null -> {
+                    { Text(passwordError.message()) }
+                }
+                state.passwordSaved -> {
+                    { Text(stringResource(R.string.editor_password_keep)) }
+                }
+                else -> null
+            },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = state.format.label(),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(R.string.editor_format)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            XtreamFormat.entries.forEach { format ->
+                DropdownMenuItem(
+                    text = { Text(format.label()) },
+                    onClick = {
+                        viewModel.onFormat(format)
                         expanded = false
                     },
                 )

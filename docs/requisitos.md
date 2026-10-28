@@ -60,8 +60,8 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | REQ-EPG-03 | F3 | Ventana de datos limitada. | Se guardan desde hace 1 día hasta +7 días; lo demás se descarta. |
 | REQ-EPG-04 | F3 | Emparejar canales. | Por `tvg-id` = `channel id`; si falta, por nombre normalizado; respetar `tvg-shift`. |
 | REQ-EPG-05 | F3 | "Ahora / A continuación" en la lista de canales. | Título y barra de progreso del programa actual. |
-| REQ-EPG-06 | F3 | Rejilla de guía en TV. | Canales en filas, tiempo en columnas, navegable con mando. |
-| REQ-EPG-07 | F3 | EPG de Xtream. | Para fuentes Xtream, usar `xmltv.php` o `get_short_epg`. |
+| REQ-EPG-06 | F3 | Rejilla de guía en TV (y en móvil). | Canales en filas, tiempo en columnas, navegable con mando; en el móvil, con desplazamiento táctil. |
+| REQ-EPG-07 | F3 | EPG de Xtream. | Para fuentes Xtream, usar `xmltv.php` (la misma importación en streaming que las listas M3U; `get_short_epg` no se usa). |
 
 ## 6. Xtream Codes
 
@@ -70,7 +70,7 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | REQ-XT-01 | F3 | Canales en directo y categorías. | `get_live_categories` + `get_live_streams`. |
 | REQ-XT-02 | F4 | Películas (VOD). | Categorías, ficha con póster y sinopsis, reproducción. |
 | REQ-XT-03 | F4 | Series. | Temporadas y episodios con `get_series_info`. |
-| REQ-XT-04 | F3 | Formato de salida. | Usar `m3u8` o `ts` según `allowed_output_formats`; preferencia configurable. |
+| REQ-XT-04 | F3 | Formato de salida. | Usar `m3u8` o `ts` según `allowed_output_formats`; opción por cuenta en el editor (por defecto `m3u8`); si el servidor no permite la elegida, se usa la otra. |
 
 ## 7. Android Auto (modo radio)
 

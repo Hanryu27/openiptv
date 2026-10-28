@@ -35,17 +35,17 @@ Selección de interfaz: el manifiesto declara `MainActivity` con `LAUNCHER` y `T
 
 | Entidad | Campos principales | Notas |
 | --- | --- | --- |
-| `SourceEntity` | `id`, `type` (M3U_URL, M3U_FILE, XTREAM), `name`, `url` o `fileUri`, `xtreamServer`, `xtreamUser`, `credentialRef`, `userAgent`, `referer`, `epgUrl`, `refreshInterval`, `lastRefreshAt`, `lastError` | La contraseña no va en Room: `credentialRef` apunta a un secreto cifrado con Android Keystore. |
-| `ChannelEntity` | `id`, `sourceId`, `streamUrl`, `name`, `number`, `tvgId`, `tvgName`, `logoUrl`, `groupTitle`, `sortIndex`, `catchupType`, `catchupDays`, `catchupSource`, `headersJson`, `stableKey` | `stableKey` = `tvgId` + hash del nombre, o hash de nombre + URL si no hay `tvgId`; sirve para conservar favoritos al refrescar y distingue las variantes de calidad de un canal. Índices en `sourceId`, `groupTitle`, `name`. |
+| `SourceEntity` | `id`, `type` (M3U_URL, M3U_FILE, XTREAM), `name`, `location` (URL, URI del fichero o servidor Xtream), `username`, `credentialRef`, `outputFormat`, `userAgent`, `referer`, `epgUrl` (a mano), `detectedEpgUrls` (`url-tvg`), `refreshIntervalHours`, `lastRefreshAt`, `lastError`, estado de la cuenta (`accountStatus`, `accountExpiresAt`, `accountTrial`, `accountMaxConnections`, `accountFormats`), `epgRefreshedAt`, `epgError` | La contraseña no va en Room: `credentialRef` apunta a un secreto cifrado con Android Keystore (D23). |
+| `ChannelEntity` | `id`, `sourceId`, `streamUrl`, `name`, `number`, `tvgId`, `tvgName`, `logoUrl`, `groupTitle`, `sortIndex`, `catchupType`, `catchupDays`, `catchupSource`, `headersJson`, `stableKey`, `epgChannelId`, `epgShiftMinutes` | `epgChannelId` es el canal de la guía emparejado y `epgShiftMinutes` el `tvg-shift`. Los canales de Xtream guardan `xtream://live/<stream_id>` en `streamUrl`. `stableKey` = `tvgId` + hash del nombre, o hash de nombre + URL si no hay `tvgId`; sirve para conservar favoritos al refrescar y distingue las variantes de calidad de un canal. Índices en `sourceId`, `groupTitle`, `name`. |
 | `GroupEntity` | `sourceId`, `title`, `sortIndex`, `hidden` | |
 | `FavoriteEntity` | `stableKey`, `sourceId`, `position` | |
 | `RecentEntity` | `stableKey`, `sourceId`, `lastPlayedAt` | |
-| `EpgChannelEntity` | `sourceId`, `xmltvId`, `displayName`, `iconUrl` | |
-| `ProgrammeEntity` | `epgChannelId`, `start`, `stop`, `title`, `description`, `category` | Índice compuesto (`epgChannelId`, `start`). Horas en UTC (epoch millis). |
+| `EpgChannelEntity` | `id`, `sourceId`, `xmltvId`, `displayName` (los nombres, uno por línea), `iconUrl`, `batch` | Solo los canales de la guía que emparejan con uno de la lista. `batch` identifica la importación que los creó. |
+| `ProgrammeEntity` | `id`, `epgChannelId`, `start`, `stop`, `title`, `description`, `category` | Índice compuesto (`epgChannelId`, `start`). Horas en UTC (epoch millis), sin `tvg-shift`. Borrado en cascada con su canal de guía. |
 
 Búsqueda de canales: tabla FTS4 sobre el nombre normalizado (sin tildes, minúsculas).
 
-Ajustes en DataStore: tema, fuente activa, preferencia `ts`/`m3u8` para Xtream, modo solo audio por defecto, aviso de datos ya mostrado.
+Ajustes en DataStore: tema, fuente activa, modo solo audio por defecto, aviso de datos ya mostrado. El formato `ts`/`m3u8` de Xtream es una opción de cada fuente (D24).
 
 ## Reproducción
 
@@ -77,8 +77,16 @@ Detalles de la implementación de F1:
 
 ## Refresco en segundo plano
 
-- `SourceRefreshWorker` (WorkManager, periódico por fuente, requiere red).
-- `EpgImportWorker`: descarga a fichero temporal, parsea en streaming e inserta en lotes de 1.000 dentro de transacciones; borra la EPG antigua de esa fuente al final.
+- `SourceRefreshWorker` (WorkManager, periódico por fuente, requiere red): refresca la lista y, si lo consigue, programa la guía.
+- `EpgImportWorker` (trabajo único `epg-source-<id>`, requiere red): descarga a fichero temporal, parsea en streaming e inserta en lotes de 1.000 dentro de transacciones; al terminar borra la EPG antigua de esa fuente y empareja los canales. Si falla o se cancela, descarta lo escrito y conserva la guía anterior.
+
+## Xtream Codes y guía (F3)
+
+- **Parsers** (`:core:parser`, sin Android): `XtreamParser` (`user_info`, categorías y canales en streaming, con `JsonElement` para tolerar números como texto y `null`) y `XmlTvParser`, que lee a través de la interfaz `XmlReader` (en la app, sobre el `XmlPullParser` de Android; en los tests, sobre StAX).
+- **Cuentas**: `XtreamImporter` valida con `player_api.php` (guarda estado, caducidad y formatos permitidos aunque la cuenta esté caducada), importa las categorías y `get_live_streams` y los escribe con `ChannelWriter`, compartido con el importador M3U. `StreamUrlResolver` construye la URL real (`/live/U/P/id.ext`) solo dentro del servicio de reproducción, con la contraseña descifrada por `SecretStore` (`KeystoreSecretStore`: AES-GCM con clave en el Keystore, cifrado en un fichero de preferencias fuera de las copias de seguridad).
+- **Guía**: `EpgImporter` obtiene las URLs de la fuente (la de Xtream es `xmltv.php`; en M3U, la escrita a mano o, si no hay, las `url-tvg` de la cabecera, todas), filtra con `EpgMatcher` los canales que interesan y guarda solo la ventana de −1 a +7 días. `EpgLinker` guarda en cada canal su canal de guía (`EpgLinking`: `tvg-id`, `tvg-id` sin mayúsculas, nombre normalizado) y se vuelve a ejecutar tras cada importación de lista o de guía.
+- **Consultas**: `EpgRepository.observeNowNext` agrupa los canales por `tvg-shift`, resuelve «ahora» y «a continuación» por lotes de 400 canales y se actualiza cada minuto y tras importar; `programmes` da los de un canal en un intervalo para la rejilla.
+- **UI**: `GuideViewModel` (favoritos o un grupo de la fuente activa) alimenta la rejilla de móvil y de TV: filas de canales y un `horizontalScroll` compartido con la regla de tiempo; cada fila pide sus programas cuando se dibuja. En TV, un panel inferior detalla el programa enfocado y OK reproduce el canal.
 
 ## Interfaz de Android TV (F2)
 

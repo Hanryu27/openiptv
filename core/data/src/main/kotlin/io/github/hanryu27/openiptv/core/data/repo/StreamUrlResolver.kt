@@ -1,0 +1,34 @@
+package io.github.hanryu27.openiptv.core.data.repo
+
+import io.github.hanryu27.openiptv.core.data.secret.SecretStore
+import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.Source
+import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.model.XtreamFormat
+import io.github.hanryu27.openiptv.core.model.XtreamUrls
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Da la URL real de un canal. Para M3U es la guardada; para Xtream se construye con el usuario y la contraseña
+ * descifrada, en el formato que pide la fuente y permite el servidor (REQ-XT-04). Solo la usa el servicio de
+ * reproducción: la URL resultante no debe llegar a la UI ni a los logs.
+ */
+@Singleton
+class StreamUrlResolver
+    @Inject
+    constructor(
+        private val secrets: SecretStore,
+    ) {
+        /** La URL de [channel], o `null` si es de una cuenta Xtream cuya contraseña ya no está disponible. */
+        fun resolve(
+            channel: Channel,
+            source: Source?,
+        ): String? {
+            if (source == null || source.type != SourceType.XTREAM) return channel.streamUrl
+            val streamId = XtreamUrls.streamIdOf(channel.streamUrl) ?: return channel.streamUrl
+            val password = source.credentialRef?.let(secrets::get) ?: return null
+            val format = XtreamFormat.choose(source.outputFormat, source.account?.allowedFormats.orEmpty())
+            return XtreamUrls.live(source.location, source.username.orEmpty(), password, streamId, format)
+        }
+    }

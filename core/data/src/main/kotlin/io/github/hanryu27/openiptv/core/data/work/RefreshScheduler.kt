@@ -13,7 +13,7 @@ import androidx.work.workDataOf
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
+import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -68,13 +68,13 @@ class SourceRefreshWorker
     constructor(
         @Assisted context: Context,
         @Assisted params: WorkerParameters,
-        private val importer: PlaylistImporter,
+        private val sources: SourceRepository,
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
             val sourceId = inputData.getLong(KEY_SOURCE_ID, -1)
             if (sourceId < 0) return Result.failure()
             // El importador guarda el error en la fuente; el siguiente periodo volverá a intentarlo.
-            importer.import(sourceId)
+            sources.refresh(sourceId)
             return Result.success()
         }
 

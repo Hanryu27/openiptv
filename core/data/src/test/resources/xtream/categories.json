@@ -1,0 +1,6 @@
+[
+  {"category_id":"1","category_name":"Nacionales","parent_id":0},
+  {"category_id":2,"category_name":"Deportes","parent_id":"0"},
+  {"category_id":"3","category_name":null},
+  {"category_name":"Sin id"}
+]

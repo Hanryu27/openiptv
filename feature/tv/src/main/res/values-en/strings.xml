@@ -75,4 +75,22 @@
     <string name="tv_player_retry">Retry</string>
     <string name="tv_player_close">Close</string>
     <string name="tv_player_position">%1$d of %2$d</string>
+
+    <!-- Guide (EPG) and Xtream accounts -->
+    <string name="tv_nav_guide">Guide</string>
+    <string name="tv_sources_add_xtream">Xtream Codes account</string>
+    <string name="tv_sources_refresh_guide">Update guide</string>
+    <string name="tv_editor_server">Server (http://host:port)</string>
+    <string name="tv_editor_username">Username</string>
+    <string name="tv_editor_password">Password</string>
+    <string name="tv_editor_password_keep">Leave it empty to keep the saved one.</string>
+    <string name="tv_editor_format">Stream format: %1$s (press OK to change)</string>
+    <string name="tv_editor_epg_url">XMLTV guide URL (optional)</string>
+    <string name="tv_editor_epg_hint">Empty: the list\'s own (url-tvg) is used. Several allowed, separated by commas.</string>
+    <string name="tv_guide_title">Guide</string>
+    <string name="tv_guide_favorites">Favorites</string>
+    <string name="tv_guide_empty">No channels to show. Add a list or mark favorites.</string>
+    <string name="tv_guide_no_programmes">No guide data</string>
+    <string name="tv_guide_time_range">%1$s – %2$s</string>
+    <string name="tv_player_next">Next, %1$s · %2$s</string>
 </resources>

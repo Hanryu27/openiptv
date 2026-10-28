@@ -11,7 +11,9 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import androidx.work.workDataOf
+import io.github.hanryu27.openiptv.core.data.work.EpgImportWorker
 import io.github.hanryu27.openiptv.core.data.work.SourceRefreshWorker
+import io.github.hanryu27.openiptv.core.data.work.WorkEpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.WorkRefreshScheduler
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
@@ -111,7 +113,7 @@ class RefreshWorkTest {
                         appContext: Context,
                         workerClassName: String,
                         workerParameters: WorkerParameters,
-                    ): ListenableWorker = SourceRefreshWorker(appContext, workerParameters, env.importer)
+                    ): ListenableWorker = SourceRefreshWorker(appContext, workerParameters, env.sources)
                 },
             ).build()
 
@@ -150,5 +152,75 @@ class RefreshWorkTest {
     fun `the worker fails without a source id`() =
         runTest {
             assertEquals(ListenableWorker.Result.failure(), buildWorker(null).doWork())
+        }
+
+    private fun buildGuideWorker(sourceId: Long?): EpgImportWorker =
+        TestListenableWorkerBuilder<EpgImportWorker>(context)
+            .setInputData(
+                if (sourceId == null) workDataOf() else workDataOf(EpgImportWorker.KEY_SOURCE_ID to sourceId),
+            ).setWorkerFactory(
+                object : WorkerFactory() {
+                    override fun createWorker(
+                        appContext: Context,
+                        workerClassName: String,
+                        workerParameters: WorkerParameters,
+                    ): ListenableWorker = EpgImportWorker(appContext, workerParameters, env.epgImporter)
+                },
+            ).build()
+
+    @Test
+    fun `refreshing a source with guide schedules the guide import`() =
+        runTest {
+            val id = env.addUrlSource()
+            env.opener.reply = Reply.Content("#EXTM3U url-tvg=\"https://e.example/g.xml\"\n#EXTINF:-1,A\nhttp://h/1\n")
+
+            val result = buildWorker(id).doWork()
+
+            assertEquals(ListenableWorker.Result.success(), result)
+            assertEquals(listOf(id), env.guides.enqueued)
+        }
+
+    @Test
+    fun `the guide scheduler creates one unique job per source that needs network and replaces the old one`() {
+        val guides = WorkEpgScheduler(context)
+
+        guides.enqueue(5)
+        guides.enqueue(5)
+
+        val infos = workManager.getWorkInfosForUniqueWork("epg-source-5").get()
+        val active = infos.filter { !it.state.isFinished }.single()
+        assertEquals(NetworkType.CONNECTED, active.constraints.requiredNetworkType)
+        assertTrue("epg-import" in active.tags)
+    }
+
+    @Test
+    fun `the guide scheduler reports which sources are being imported`() =
+        runTest {
+            val guides = WorkEpgScheduler(context)
+            assertTrue(guides.observeBusy().first().isEmpty())
+
+            guides.enqueue(5)
+            guides.enqueue(9)
+
+            assertEquals(setOf(5L, 9L), guides.observeBusy().first())
+        }
+
+    @Test
+    fun `the guide worker imports the guide and records the result`() =
+        runTest {
+            val id = env.addUrlSource()
+            env.opener.reply =
+                Reply.Content(
+                    "#EXTM3U url-tvg=\"https://e.example/g.xml\"\n#EXTINF:-1 tvg-id=\"la1.es\",La 1\nhttp://h/1\n",
+                )
+            env.sources.refresh(id).getOrThrow()
+            env.epgOpener.replies["https://e.example/g.xml"] =
+                checkNotNull(javaClass.getResourceAsStream("/xmltv/guide.xml")).readBytes()
+
+            val result = buildGuideWorker(id).doWork()
+
+            assertEquals(ListenableWorker.Result.success(), result)
+            assertNotNull(env.sources.getSource(id)?.epgRefreshedAt)
+            assertEquals(ListenableWorker.Result.failure(), buildGuideWorker(null).doWork())
         }
 }

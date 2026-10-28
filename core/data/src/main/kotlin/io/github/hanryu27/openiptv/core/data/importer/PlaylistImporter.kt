@@ -1,13 +1,12 @@
 package io.github.hanryu27.openiptv.core.data.importer
 
 import android.content.Context
-import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
-import io.github.hanryu27.openiptv.core.data.db.GroupEntity
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.db.toHeadersJson
 import io.github.hanryu27.openiptv.core.data.db.toModel
+import io.github.hanryu27.openiptv.core.data.epg.EpgLinker
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
 import io.github.hanryu27.openiptv.core.model.HEADER_REFERER
 import io.github.hanryu27.openiptv.core.model.HEADER_USER_AGENT
@@ -30,6 +29,9 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.roundToInt
+
+private const val MINUTES_PER_HOUR = 60
 
 /** Descarga una lista, la parsea y sustituye los canales de su fuente (REQ-SRC-01, 02, 04, 08). */
 @Singleton
@@ -39,6 +41,9 @@ class PlaylistImporter
         @ApplicationContext private val context: Context,
         private val database: OpenIptvDatabase,
         private val opener: PlaylistOpener,
+        private val writer: ChannelWriter,
+        private val xtream: XtreamImporter,
+        private val linker: EpgLinker,
     ) {
         private val locks = ConcurrentHashMap<Long, Mutex>()
         private val parser = M3uParser()
@@ -54,7 +59,7 @@ class PlaylistImporter
                     database.sourceDao().get(sourceId)?.toModel()
                         ?: return@withLock Result.failure(ImportException(ImportError.Unknown))
                 try {
-                    val count = importInto(source)
+                    val count = if (source.type == SourceType.XTREAM) xtream.import(source) else importInto(source)
                     database.sourceDao().setRefreshResult(sourceId, System.currentTimeMillis(), null)
                     Result.success(count)
                 } catch (e: CancellationException) {
@@ -108,44 +113,32 @@ class PlaylistImporter
                     val empty = bytes == 0L || playlist.hasHeader
                     throw ImportException(if (empty) ImportError.Empty else ImportError.NotPlaylist)
                 }
-                store(source, entries)
+                database.sourceDao().setDetectedEpgUrls(
+                    source.id,
+                    playlist.header.epgUrls
+                        .joinToString("\n")
+                        .ifEmpty { null },
+                )
+                store(source, entries, playlist.header.tvgShift).also { linker.relink(source.id) }
             }
 
         private suspend fun store(
             source: Source,
             entries: Iterator<M3uEntry>,
+            headerShiftHours: Double?,
         ): Int {
-            var total = 0
-            database.withTransaction {
-                val hidden = database.groupDao().hiddenTitles(source.id).toSet()
-                database.channelDao().deleteBySource(source.id)
-                database.groupDao().deleteBySource(source.id)
-
-                val groups = LinkedHashMap<String, Int>()
-                val batch = ArrayList<ChannelEntity>(BATCH_SIZE)
-                while (entries.hasNext()) {
-                    val entry = entries.next()
-                    val group = entry.groupTitle ?: NO_GROUP
-                    groups.getOrPut(group) { groups.size }
-                    batch += entry.toEntity(source, sortIndex = total, group = group)
-                    total++
-                    if (batch.size == BATCH_SIZE) {
-                        database.channelDao().insertAll(batch)
-                        batch.clear()
-                    }
-                }
-                if (batch.isNotEmpty()) database.channelDao().insertAll(batch)
-                database.groupDao().insertAll(
-                    groups.map { (title, index) -> GroupEntity(source.id, title, index, hidden = title in hidden) },
-                )
-            }
-            return total
+            val channels =
+                entries
+                    .asSequence()
+                    .mapIndexed { index, entry -> entry.toEntity(source, sortIndex = index, headerShiftHours) }
+                    .iterator()
+            return writer.replace(source.id, channels)
         }
 
         private fun M3uEntry.toEntity(
             source: Source,
             sortIndex: Int,
-            group: String,
+            headerShiftHours: Double?,
         ): ChannelEntity {
             val headers =
                 buildMap {
@@ -161,17 +154,14 @@ class PlaylistImporter
                 tvgId = tvgId,
                 tvgName = tvgName,
                 logoUrl = logoUrl,
-                groupTitle = group,
+                groupTitle = groupTitle ?: NO_GROUP,
                 sortIndex = sortIndex,
                 catchupType = catchup,
                 catchupDays = catchupDays,
                 catchupSource = catchupSource,
                 headersJson = headers.toHeadersJson(),
                 stableKey = stableKeyOf(tvgId, name, url),
+                epgShiftMinutes = ((tvgShift ?: headerShiftHours ?: 0.0) * MINUTES_PER_HOUR).roundToInt(),
             )
-        }
-
-        private companion object {
-            const val BATCH_SIZE = 1_000
         }
     }

@@ -348,6 +348,15 @@ private fun Controls(
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleMedium,
                     )
+                    state.nowNext?.now?.let { programme ->
+                        Text(
+                            programme.title,
+                            color = Color.White.copy(alpha = 0.8f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
                 }
             }
             IconButton(onClick = onToggleFavorite, enabled = state.channel != null) {
