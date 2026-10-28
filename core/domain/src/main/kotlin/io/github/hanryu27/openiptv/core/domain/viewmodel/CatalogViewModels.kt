@@ -16,6 +16,7 @@ import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.Episode
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
+import io.github.hanryu27.openiptv.core.model.ListEpisode
 import io.github.hanryu27.openiptv.core.model.Movie
 import io.github.hanryu27.openiptv.core.model.MovieDetail
 import io.github.hanryu27.openiptv.core.model.SeriesDetail
@@ -49,6 +50,8 @@ data class CatalogItem(
     val subtitle: String?,
     /** Extensión del contenedor de una película (`mkv`...), para reproducirla sin esperar a su ficha. */
     val extension: String? = null,
+    /** Episodios de una serie de lista M3U (D41); `null` en el resto. */
+    val episodes: Int? = null,
 )
 
 data class CatalogUiState(
@@ -173,13 +176,20 @@ class CatalogViewModel
                     picked.categoryId != null && categories.any { it.id == picked.categoryId } -> picked.categoryId
                     else -> categories.firstOrNull()?.id
                 }
-            val channels = listVideos.channels(id, picked.kind, categoryId)
-            listChannels = channels.associateBy { it.id }
-            val items = channels.map { CatalogItem(it.id, it.name, it.logoUrl, null) }
+            val items =
+                if (picked.kind == CatalogKind.SERIES) {
+                    listVideos.series(id, categoryId).map {
+                        CatalogItem(it.firstChannelId, it.title, it.logoUrl, null, episodes = it.episodeCount)
+                    }
+                } else {
+                    val channels = listVideos.channels(id, picked.kind, categoryId)
+                    listChannels = channels.associateBy { it.id }
+                    channels.map { CatalogItem(it.id, it.name, it.logoUrl, null) }
+                }
             return base.copy(categories = categories, categoryId = categoryId, items = items)
         }
 
-        /** Reproduce un título de una lista; la cola son los que se ven ahora, para pasar al siguiente. */
+        /** Reproduce una película de una lista; la cola son las que se ven ahora, para pasar al siguiente. */
         fun playListed(item: CatalogItem) {
             val shown =
                 state.value.items
@@ -295,7 +305,12 @@ class SeriesDetailViewModel
     constructor(
         private val load: LoadCatalogUseCase,
         private val playVod: PlayVodUseCase,
+        private val listVideos: LoadListVideosUseCase,
+        private val playChannels: PlayChannelsUseCase,
     ) : ViewModel() {
+        /** Episodios de una serie de lista M3U, que se reproducen como canales (D41); vacío en una cuenta Xtream. */
+        private var listEpisodes: List<ListEpisode> = emptyList()
+
         private val _state = MutableStateFlow(SeriesDetailState())
         val state: StateFlow<SeriesDetailState> = _state
         private var sourceId: Long? = null
@@ -310,6 +325,13 @@ class SeriesDetailViewModel
             this.sourceId = sourceId
             _state.value = SeriesDetailState(detail = SeriesDetail(series, null, emptyList()))
             viewModelScope.launch {
+                if (listVideos.isList(sourceId)) {
+                    listEpisodes = listVideos.episodes(sourceId, series.id)
+                    val detail = SeriesDetail(series, null, listEpisodes.map { it.toEpisode() })
+                    _state.value =
+                        SeriesDetailState(loading = false, detail = detail, season = detail.seasons.firstOrNull())
+                    return@launch
+                }
                 _state.value =
                     try {
                         val detail = load.seriesDetail(sourceId, series)
@@ -330,6 +352,11 @@ class SeriesDetailViewModel
         fun play(episode: Episode) {
             val id = sourceId ?: return
             val detail = _state.value.detail ?: return
+            if (listEpisodes.isNotEmpty()) {
+                val index = listEpisodes.indexOfFirst { it.channel.id == episode.id }.takeIf { it >= 0 } ?: return
+                viewModelScope.launch { playChannels(listEpisodes.map { it.channel }, index) }
+                return
+            }
             val all = detail.episodes
             val index = all.indexOfFirst { it.id == episode.id }.takeIf { it >= 0 } ?: return
             playVod(
@@ -337,6 +364,9 @@ class SeriesDetailViewModel
                 index,
             )
         }
+
+        private fun ListEpisode.toEpisode() =
+            Episode(channel.id, season, number, title, null, null, channel.logoUrl, null)
 
         private fun Episode.toRequest(
             sourceId: Long,

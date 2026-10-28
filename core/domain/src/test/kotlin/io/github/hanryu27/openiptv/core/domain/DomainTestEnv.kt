@@ -312,7 +312,13 @@ class DomainTestEnv {
 
     fun movieDetailViewModel() = MovieDetailViewModel(LoadCatalogUseCase(catalogRepository), PlayVodUseCase(playback))
 
-    fun seriesDetailViewModel() = SeriesDetailViewModel(LoadCatalogUseCase(catalogRepository), PlayVodUseCase(playback))
+    fun seriesDetailViewModel() =
+        SeriesDetailViewModel(
+            LoadCatalogUseCase(catalogRepository),
+            PlayVodUseCase(playback),
+            LoadListVideosUseCase(listVideosRepository),
+            playChannels,
+        )
 
     fun sourcesViewModel() =
         SourcesViewModel(

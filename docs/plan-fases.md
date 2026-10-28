@@ -100,7 +100,7 @@ Requisitos: REQ-XT-02, REQ-XT-03.
 - [x] 5. UI móvil: pestaña «Cine» con rejilla de pósters, fichas y controles de película en el reproductor.
 - [x] 6. UI TV: «Películas» y «Series» en el panel lateral, rejilla con foco, fichas, y en el reproductor izquierda/derecha saltan, OK pausa y arriba/abajo cambian de episodio.
 
-- [x] 7. Vídeos a la carta dentro de listas M3U (D40): Cine muestra los grupos de una lista cuyas URLs son `/movie/` o `/series/`, y desde «Gestionar grupos» (móvil) se puede marcar cualquier otro grupo. Se reproducen como canales, sin ficha ni temporadas, y el reproductor ofrece los controles de película si el vídeo tiene duración.
+- [x] 7. Vídeos a la carta dentro de listas M3U (D40): Cine muestra los grupos de una lista cuyas URLs son `/movie/` o `/series/`, y desde «Gestionar grupos» (móvil) se puede marcar cualquier otro grupo. Se reproducen como canales, sin ficha ni temporadas, y el reproductor ofrece los controles de película si el vídeo tiene duración. La pestaña se llama «VOD» y, en las series de una lista, los episodios `Serie S01 E01` se agrupan por serie, con ficha de temporadas y episodios (D41).
 
 Probado en el emulador (UI móvil y de TV) con `tools/fake_xtream_server.py`, que ahora sirve un catálogo de prueba: categorías, fichas, temporadas y episodios, y reproducción de vídeos MP4 públicos por `/movie/` y `/series/`.
 

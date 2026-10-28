@@ -109,6 +109,10 @@
     <string name="tv_catalog_uncategorized">Sin categoría</string>
     <string name="tv_catalog_search">Buscar</string>
     <string name="tv_catalog_search_active">Búsqueda: %1$s</string>
+    <plurals name="tv_catalog_episode_count">
+        <item quantity="one">%d episodio</item>
+        <item quantity="other">%d episodios</item>
+    </plurals>
     <string name="tv_catalog_no_account">Añade una cuenta Xtream Codes en Fuentes, o una lista con películas y series, para verlas aquí.</string>
     <string name="tv_catalog_error">No se pudo cargar el catálogo: %1$s</string>
     <string name="tv_catalog_empty">No hay títulos en esta categoría.</string>

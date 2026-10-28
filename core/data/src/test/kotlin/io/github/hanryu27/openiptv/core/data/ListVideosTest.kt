@@ -3,6 +3,7 @@ package io.github.hanryu27.openiptv.core.data
 import io.github.hanryu27.openiptv.core.data.catalog.ListVideosRepository
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.model.catalogKindOfUrl
+import io.github.hanryu27.openiptv.core.model.parseEpisodeName
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -123,5 +124,44 @@ class ListVideosTest {
                     .map { it.sourceId }
                     .toSet(),
             )
+        }
+
+    @Test
+    fun `episode names are split into series, season, number and title`() {
+        val plain = parseEpisodeName("Mujer S01 E01")
+        assertEquals(Triple("Mujer", 1, 1), plain?.let { Triple(it.series, it.season, it.number) })
+        assertEquals(
+            Triple("Utopia (2020)", 3, 12),
+            parseEpisodeName("Utopia (2020) S03E12")?.let {
+                Triple(it.series, it.season, it.number)
+            },
+        )
+        assertEquals("El piloto", parseEpisodeName("Dark - S02.E05 - El piloto")?.title)
+        assertNull(parseEpisodeName("Partido 1"))
+        assertNull(parseEpisodeName("S01 E01"))
+    }
+
+    @Test
+    fun `episodes of the same series are grouped and ordered`() =
+        runTest {
+            env.opener.reply =
+                Reply.Content(
+                    playlist(
+                        Triple("Mujer S01 E02", "http://h/series/u/p/2.mp4", "SER"),
+                        Triple("Otra S01 E01", "http://h/series/u/p/3.mp4", "SER"),
+                        Triple("MUJER S01 E01", "http://h/series/u/p/1.mp4", "SER"),
+                        Triple("Mujer S02 E01", "http://h/series/u/p/4.mp4", "SER"),
+                        Triple("Sin formato", "http://h/series/u/p/5.mp4", "SER"),
+                    ),
+                )
+            val id = env.addUrlSource().also { env.sources.refresh(it).getOrThrow() }
+
+            val series = videos.series(id, null)
+            assertEquals(listOf("Mujer", "Otra", "Sin formato"), series.map { it.title })
+            assertEquals(listOf(3, 1, 1), series.map { it.episodeCount })
+
+            val episodes = videos.episodes(id, series.first().firstChannelId)
+            assertEquals(listOf(1 to 1, 1 to 2, 2 to 1), episodes.map { it.season to it.number })
+            assertTrue(videos.isList(id))
         }
 }

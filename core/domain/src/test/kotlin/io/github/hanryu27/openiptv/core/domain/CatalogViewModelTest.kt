@@ -237,6 +237,38 @@ class CatalogViewModelTest {
         }
 
     @Test
+    fun `series of a list are grouped, open as a card and play their episodes as channels`() =
+        runTest(timeout = 30.seconds) {
+            env.opener.content =
+                "#EXTM3U\n" +
+                "#EXTINF:-1 group-title=\"SER\",Mujer S01 E01\nhttp://h/series/u/p/1.mp4\n" +
+                "#EXTINF:-1 group-title=\"SER\",Mujer S01 E02\nhttp://h/series/u/p/2.mp4\n" +
+                "#EXTINF:-1 group-title=\"SER\",Mujer S02 E01\nhttp://h/series/u/p/3.mp4\n" +
+                "#EXTINF:-1 group-title=\"SER\",Otra S01 E01\nhttp://h/series/u/p/4.mp4\n"
+            val id = env.sourceRepository.add(SourceDraft(SourceType.M3U_URL, "Lista", "https://example.com/l.m3u"))
+            env.sourceRepository.refresh(id).getOrThrow()
+            val vm = env.catalogViewModel()
+            vm.state.first { it.accountId == id }
+            vm.setKind(CatalogKind.SERIES)
+
+            val state = vm.state.first { it.kind == CatalogKind.SERIES && it.items?.isNotEmpty() == true }
+            assertEquals(listOf("Mujer", "Otra"), state.items?.map { it.title })
+            assertEquals(listOf(3, 1), state.items?.map { it.episodes })
+
+            val detail = env.seriesDetailViewModel()
+            val mujer = state.items!!.first()
+            detail.start(id, SeriesSummary(mujer.id, mujer.title, null, null, null, null, null, null))
+            val ready = detail.state.first { !it.loading }
+            assertEquals(listOf(1, 2), ready.detail?.seasons)
+
+            detail.play(ready.detail!!.episodesOf(1)[1])
+            assertEquals(
+                "play:[Mujer S01 E01, Mujer S01 E02, Mujer S02 E01]:1",
+                env.playback.calls.last { it.startsWith("play") },
+            )
+        }
+
+    @Test
     fun `episode titles skip empty parts`() {
         assertEquals("S · S01E02", episodeTitle("S", Episode(1, 1, 2, "", null, null, null, null)))
         assertEquals("S01E03 · Tres", episodeTitle("", Episode(1, 1, 3, "Tres", null, null, null, null)))

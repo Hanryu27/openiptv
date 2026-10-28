@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -159,15 +160,13 @@ fun TvCatalogScreen(
                             ) {
                                 items(items, key = { it.id }) { item ->
                                     PosterCard(item) {
-                                        if (state.isList) {
-                                            viewModel.playListed(item)
-                                            onOpenPlayer()
-                                        } else if (kind ==
-                                            CatalogKind.MOVIES
-                                        ) {
-                                            onOpenMovie(accountId, item)
-                                        } else {
-                                            onOpenSeries(accountId, item)
+                                        when {
+                                            kind == CatalogKind.SERIES -> onOpenSeries(accountId, item)
+                                            state.isList -> {
+                                                viewModel.playListed(item)
+                                                onOpenPlayer()
+                                            }
+                                            else -> onOpenMovie(accountId, item)
                                         }
                                     }
                                 }
@@ -229,7 +228,15 @@ private fun PosterCard(
         Column(Modifier.padding(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Poster(item.imageUrl, item.title, Modifier.fillMaxWidth())
             Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-            item.subtitle?.let {
+            (
+                item.subtitle ?: item.episodes?.let {
+                    pluralStringResource(
+                        R.plurals.tv_catalog_episode_count,
+                        it,
+                        it,
+                    )
+                }
+            )?.let {
                 Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall)
             }
         }

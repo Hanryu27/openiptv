@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -195,15 +196,13 @@ fun CatalogTab(
                             PosterCard(
                                 item = item,
                                 onClick = {
-                                    if (state.isList) {
-                                        viewModel.playListed(item)
-                                        onOpenPlayer()
-                                    } else if (state.kind ==
-                                        CatalogKind.MOVIES
-                                    ) {
-                                        onOpenMovie(accountId, item)
-                                    } else {
-                                        onOpenSeries(accountId, item)
+                                    when {
+                                        state.kind == CatalogKind.SERIES -> onOpenSeries(accountId, item)
+                                        state.isList -> {
+                                            viewModel.playListed(item)
+                                            onOpenPlayer()
+                                        }
+                                        else -> onOpenMovie(accountId, item)
                                     }
                                 },
                             )
@@ -224,7 +223,7 @@ private fun PosterCard(
     Column(Modifier.clickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Poster(item.imageUrl, item.title, Modifier.fillMaxWidth())
         Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
-        item.subtitle?.let {
+        (item.subtitle ?: item.episodes?.let { pluralStringResource(R.plurals.catalog_episode_count, it, it) })?.let {
             Text(
                 it,
                 maxLines = 1,

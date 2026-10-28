@@ -6,6 +6,8 @@ import io.github.hanryu27.openiptv.core.data.settings.CinemaGroup
 import io.github.hanryu27.openiptv.core.model.CatalogCategory
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.ListEpisode
+import io.github.hanryu27.openiptv.core.model.ListSeries
 import io.github.hanryu27.openiptv.core.model.Movie
 import io.github.hanryu27.openiptv.core.model.MovieDetail
 import io.github.hanryu27.openiptv.core.model.SeriesDetail
@@ -79,6 +81,18 @@ class LoadListVideosUseCase
             kind: CatalogKind,
             groupTitle: String?,
         ): List<Channel> = videos.channels(sourceId, kind, groupTitle)
+
+        suspend fun series(
+            sourceId: Long,
+            groupTitle: String?,
+        ): List<ListSeries> = videos.series(sourceId, groupTitle)
+
+        suspend fun episodes(
+            sourceId: Long,
+            channelId: Long,
+        ): List<ListEpisode> = videos.episodes(sourceId, channelId)
+
+        suspend fun isList(sourceId: Long): Boolean = videos.isList(sourceId)
     }
 
 /** Los grupos que el usuario ha marcado para verse en Cine, y cómo marcarlos. */
