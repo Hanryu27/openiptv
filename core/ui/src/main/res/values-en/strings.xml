@@ -51,4 +51,17 @@
         <item quantity="one">%1$d connection</item>
         <item quantity="other">%1$d connections</item>
     </plurals>
+    <string name="backup_export">Export backup</string>
+    <string name="backup_import">Import backup</string>
+    <string name="backup_export_warning_title">Export backup</string>
+    <string name="backup_export_warning">The file contains your sources, favorites and settings, with your list addresses as they are (they may contain a username and password). Xtream account passwords are not included. Keep it somewhere safe.</string>
+    <string name="backup_export_continue">Choose where to save it</string>
+    <string name="backup_working">Processing the backup…</string>
+    <string name="backup_exported">Backup saved.</string>
+    <string name="backup_imported">Backup imported. Sources added: %1$d. Already there: %2$d. New favorites: %3$d.</string>
+    <string name="backup_imported_passwords">Enter the password of each Xtream account again when you edit it. The new lists are being downloaded.</string>
+    <string name="backup_error_not_a_backup">The file is not an OpenIPTV backup.</string>
+    <string name="backup_error_version">The backup comes from a newer version of OpenIPTV. Update the app to read it.</string>
+    <string name="backup_error_io">The file could not be read or written.</string>
+    <string name="backup_ok">OK</string>
 </resources>

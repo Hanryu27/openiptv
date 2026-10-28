@@ -31,9 +31,9 @@ Orden sugerido:
 - [x] 4. Segundo plano, PiP, modo solo audio, reconexión.
 - [x] 5. Refresco periódico.
 
-Pendiente de F1 (aplazado a F4, ver D15 en `decisiones.md`):
+Pendiente de F1 (aplazado a F4d, ver D15 en `decisiones.md`):
 
-- [ ] Extensión FFmpeg de Media3 como respaldo de audio AC3/E-AC3/MP2 (parte de REQ-PLAY-05). Mientras tanto se usan los decodificadores del dispositivo; el Chromecast con Google TV decodifica AC3 y E-AC3 por hardware.
+- [ ] Extensión FFmpeg de Media3 como respaldo de audio AC3/E-AC3/MP2 (parte de REQ-PLAY-05; F4d). Mientras tanto se usan los decodificadores del dispositivo; el Chromecast con Google TV decodifica AC3 y E-AC3 por hardware.
 
 Hecho cuando: Alejandro puede añadir su lista M3U por URL y por fichero, y ver y escuchar canales en el móvil.
 
@@ -75,7 +75,31 @@ Hecho cuando: una cuenta Xtream muestra canales con "ahora / a continuación" y 
 
 ## F4: ampliaciones
 
-Requisitos: REQ-XT-02, REQ-XT-03, REQ-PLAY-09, REQ-NF-06, extensión FFmpeg (resto de REQ-PLAY-05), formatos de F4 en `formatos.md`. Se priorizan según uso real.
+La fase se divide en cuatro subfases, cada una en su rama y su PR (cada rama parte de la anterior): primero lo barato y sin riesgo, y al final lo que solo se hace si hace falta.
+
+### F4a: streams extra y copia de seguridad
+
+Requisitos: REQ-NF-06, formatos de F4a en `formatos.md`.
+
+- [x] 1. DASH (`.mpd`), RTSP y RTMP con los módulos de Media3, con tests del `MediaSource` de cada tipo.
+- [x] 2. Copia de seguridad en JSON: fuentes, favoritos (en su orden), grupos ocultos y ajustes, sin las contraseñas de Xtream (D30). Importar añade a lo que ya hay sin duplicar.
+- [x] 3. Exportar e importar desde Fuentes en móvil y TV (solo si el dispositivo tiene selector de ficheros), con aviso de que el fichero lleva las URLs de las listas.
+
+Probado en el emulador de Google TV: DASH público, RTSP y RTMP con MediaMTX local (RTSP prueba UDP, recibe `461` y ExoPlayer pasa a TCP). La exportación y la importación se prueban con tests, porque el emulador no trae selector de ficheros.
+
+Hecho cuando: los canales DASH, RTSP y RTMP se reproducen y una copia se restaura en un dispositivo limpio.
+
+### F4b: películas y series de Xtream
+
+Requisitos: REQ-XT-02, REQ-XT-03. Pendiente.
+
+### F4c: catch-up
+
+Requisitos: REQ-PLAY-09. Pendiente.
+
+### F4d: extensión FFmpeg
+
+Requisitos: resto de REQ-PLAY-05 (D15). Pendiente.
 
 ## F5: Android Auto (modo radio)
 

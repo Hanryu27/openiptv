@@ -60,7 +60,16 @@ object ChannelMediaItems {
             putAll(channel.headers)
         }
 
-    /** ExoPlayer deduce HLS por la extensión; esto cubre URLs con `.m3u8` seguido de más ruta o parámetros. */
-    fun mimeTypeFor(url: String): String? =
-        if (url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) MimeTypes.APPLICATION_M3U8 else null
+    /**
+     * ExoPlayer deduce HLS y DASH por la extensión; esto cubre URLs con `.m3u8` o `.mpd` seguido de más ruta o
+     * parámetros. RTSP y RTMP se reconocen por su esquema.
+     */
+    fun mimeTypeFor(url: String): String? {
+        val path = url.substringBefore('?').lowercase()
+        return when {
+            path.endsWith(".m3u8") -> MimeTypes.APPLICATION_M3U8
+            path.endsWith(".mpd") -> MimeTypes.APPLICATION_MPD
+            else -> null
+        }
+    }
 }

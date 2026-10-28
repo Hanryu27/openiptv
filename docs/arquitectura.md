@@ -98,3 +98,7 @@ Detalles de la implementación de F1:
 - Entrada de texto: `TvTextField` es una fila que abre `TvTextInputDialog` con un único campo; «Hecho» del teclado confirma (D21).
 - Reproductor: arriba/abajo (o CHANNEL_UP/DOWN) zapping, OK lista superpuesta, Atrás cierra la lista o sale, banner de 4 s al cambiar de canal. Con EPG (F3) el banner mostrará el programa actual.
 - Opción de fichero en Fuentes solo si el dispositivo tiene selector de ficheros (muchas TV no lo traen).
+
+## Copia de seguridad (F4a)
+
+`BackupRepository` (`:core:data`) exporta a un `OutputStream` e importa de un `InputStream` el formato de `formatos.md` (sección 5). Importar añade: las fuentes que ya existen (mismo tipo, dirección y usuario) se conservan, las nuevas se crean con `SourceRepository.add` sin contraseña y sus grupos ocultos se anotan antes de descargar la lista (el `ChannelWriter` los respeta), y los favoritos nuevos van al final. `ImportBackupUseCase` descarga después las listas nuevas. La UI elige el fichero con el selector del sistema (`CreateDocument` y `OpenDocument`) y solo lo ofrece si el dispositivo lo tiene.

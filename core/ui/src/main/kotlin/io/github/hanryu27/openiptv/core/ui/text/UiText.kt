@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import io.github.hanryu27.openiptv.core.model.BackupError
+import io.github.hanryu27.openiptv.core.model.BackupMessage
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
@@ -118,3 +120,33 @@ fun relativeTime(millis: Long): String =
 @Composable
 fun XtreamFormat.label(): String =
     stringResource(if (this == XtreamFormat.M3U8) R.string.editor_format_m3u8 else R.string.editor_format_ts)
+
+/** Texto del resultado de una copia de seguridad (REQ-NF-06). */
+@Composable
+fun BackupMessage.text(): String =
+    when (this) {
+        BackupMessage.Exported -> stringResource(R.string.backup_exported)
+        is BackupMessage.Imported -> {
+            val result = summary
+            val base =
+                stringResource(
+                    R.string.backup_imported,
+                    result.sourcesAdded,
+                    result.sourcesAlreadyThere,
+                    result.favoritesAdded,
+                )
+            if (result.accountsNeedingPassword >
+                0
+            ) {
+                base + "\n" + stringResource(R.string.backup_imported_passwords)
+            } else {
+                base
+            }
+        }
+        is BackupMessage.Failed ->
+            when (error) {
+                BackupError.NOT_A_BACKUP -> stringResource(R.string.backup_error_not_a_backup)
+                BackupError.UNSUPPORTED_VERSION -> stringResource(R.string.backup_error_version)
+                null -> stringResource(R.string.backup_error_io)
+            }
+    }

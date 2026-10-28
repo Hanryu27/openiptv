@@ -1,7 +1,9 @@
 package io.github.hanryu27.openiptv.core.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
+import io.github.hanryu27.openiptv.core.data.backup.BackupRepository
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.epg.EpgClock
 import io.github.hanryu27.openiptv.core.data.epg.EpgImporter
@@ -18,6 +20,7 @@ import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
 import io.github.hanryu27.openiptv.core.data.secret.InMemorySecretStore
+import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
 import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.model.ImportError
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.robolectric.RuntimeEnvironment
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.InputStream
 
 /** Qué devuelve [FakeOpener] la próxima vez que se le pida una lista. */
@@ -148,6 +152,13 @@ class TestEnv {
     val epgOpener = FakeEpgOpener()
     val epgImporter = EpgImporter(context, database, epgOpener, xtreamOpener, secrets, linker, clock)
     val epg = EpgRepository(database, clock)
+    val settings =
+        SettingsRepository(
+            PreferenceDataStoreFactory.create {
+                File.createTempFile("settings", ".preferences_pb", context.cacheDir).also { it.delete() }
+            },
+        )
+    val backup get() = BackupRepository(database, sources, settings)
     val sources = SourceRepository(database, importer, scheduler, context.contentResolver, secrets, guides)
     val channels = ChannelRepository(database)
     val favorites = FavoritesRepository(database)

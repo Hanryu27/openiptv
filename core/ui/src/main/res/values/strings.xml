@@ -51,4 +51,17 @@
         <item quantity="one">%1$d conexión</item>
         <item quantity="other">%1$d conexiones</item>
     </plurals>
+    <string name="backup_export">Exportar copia de seguridad</string>
+    <string name="backup_import">Importar copia de seguridad</string>
+    <string name="backup_export_warning_title">Exportar copia de seguridad</string>
+    <string name="backup_export_warning">El fichero incluye tus fuentes, favoritos y ajustes, con las direcciones de tus listas tal como están (pueden contener usuario y contraseña). Las contraseñas de las cuentas Xtream no se incluyen. Guárdalo en un sitio de confianza.</string>
+    <string name="backup_export_continue">Elegir dónde guardarla</string>
+    <string name="backup_working">Procesando la copia de seguridad…</string>
+    <string name="backup_exported">Copia de seguridad guardada.</string>
+    <string name="backup_imported">Copia importada. Fuentes añadidas: %1$d. Ya estaban: %2$d. Favoritos nuevos: %3$d.</string>
+    <string name="backup_imported_passwords">Escribe de nuevo la contraseña de cada cuenta Xtream al editarla. Las listas nuevas se están descargando.</string>
+    <string name="backup_error_not_a_backup">El fichero no es una copia de seguridad de OpenIPTV.</string>
+    <string name="backup_error_version">La copia es de una versión más nueva de OpenIPTV. Actualiza la app para poder leerla.</string>
+    <string name="backup_error_io">No se pudo leer o escribir el fichero.</string>
+    <string name="backup_ok">Aceptar</string>
 </resources>

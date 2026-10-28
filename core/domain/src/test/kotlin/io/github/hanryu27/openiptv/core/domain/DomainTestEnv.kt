@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.media3.common.Player
 import androidx.room.Room
+import io.github.hanryu27.openiptv.core.data.backup.BackupRepository
 import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.EpgChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.GroupEntity
@@ -28,9 +29,11 @@ import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.DeleteSourceUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ExportBackupUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.GetProgrammesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.GetSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.HasSourcePasswordUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ImportBackupUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveChannelUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoritesUseCase
@@ -209,6 +212,7 @@ class DomainTestEnv {
                 File.createTempFile("settings", ".preferences_pb", context.cacheDir).also { it.delete() }
             },
         )
+    val backupRepository = BackupRepository(database, sourceRepository, settings)
 
     private val playChannels = PlayChannelsUseCase(playback, settings)
     private val toggleFavorite = ToggleFavoriteUseCase(favoritesRepository)
@@ -266,6 +270,8 @@ class DomainTestEnv {
             ObserveGuideBusyUseCase(sourceRepository),
             RefreshSourceUseCase(sourceRepository),
             RefreshGuideUseCase(sourceRepository),
+            ExportBackupUseCase(backupRepository),
+            ImportBackupUseCase(backupRepository, sourceRepository),
             DeleteSourceUseCase(sourceRepository),
         )
 

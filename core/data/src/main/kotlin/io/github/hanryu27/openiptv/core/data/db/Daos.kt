@@ -216,6 +216,17 @@ abstract class FavoriteDao {
         position: Int,
     )
 
+    /** Añade el favorito al final si no estaba. Devuelve `true` si lo añadió. */
+    @Transaction
+    open suspend fun addIfAbsent(
+        sourceId: Long,
+        stableKey: String,
+    ): Boolean {
+        if (count(sourceId, stableKey) > 0) return false
+        insert(FavoriteEntity(sourceId, stableKey, nextPosition()))
+        return true
+    }
+
     @Transaction
     open suspend fun toggle(
         sourceId: Long,
