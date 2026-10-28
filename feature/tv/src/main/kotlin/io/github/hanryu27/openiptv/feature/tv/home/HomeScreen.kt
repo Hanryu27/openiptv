@@ -108,8 +108,8 @@ fun HomeScreen(
             when (section) {
                 Section.CHANNELS -> TvChannelsScreen(onOpenPlayer = onOpenPlayer)
                 Section.GUIDE -> TvGuideScreen(onOpenPlayer = onOpenPlayer)
-                Section.MOVIES -> TvCatalogScreen(CatalogKind.MOVIES, onOpenMovie, onOpenSeries)
-                Section.SERIES -> TvCatalogScreen(CatalogKind.SERIES, onOpenMovie, onOpenSeries)
+                Section.MOVIES -> TvCatalogScreen(CatalogKind.MOVIES, onOpenMovie, onOpenSeries, onOpenPlayer)
+                Section.SERIES -> TvCatalogScreen(CatalogKind.SERIES, onOpenMovie, onOpenSeries, onOpenPlayer)
                 Section.FAVORITES -> TvFavoritesScreen(onOpenPlayer = onOpenPlayer)
                 Section.RECENTS -> TvRecentsScreen(onOpenPlayer = onOpenPlayer)
                 Section.SOURCES ->

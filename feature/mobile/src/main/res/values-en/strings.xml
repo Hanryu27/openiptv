@@ -30,6 +30,8 @@
     <string name="channels_manage_groups">Manage groups</string>
     <string name="channels_manage_groups_done">Finish managing groups</string>
     <string name="channels_hide_group">Hide group</string>
+    <string name="channels_add_cinema">Show in Cinema</string>
+    <string name="channels_remove_cinema">Remove from Cinema</string>
     <string name="channels_show_group">Show group</string>
     <string name="channels_all_hidden">All groups are hidden</string>
     <string name="channels_all_hidden_message">Use “Manage groups” to show them again.</string>
@@ -133,8 +135,8 @@
     <string name="catalog_uncategorized">Uncategorized</string>
     <string name="catalog_search">Search titles</string>
     <string name="catalog_reload">Reload</string>
-    <string name="catalog_no_account">You need an Xtream account</string>
-    <string name="catalog_no_account_message">Add an Xtream Codes account in Sources to see its movies and series.</string>
+    <string name="catalog_no_account">No movies or series</string>
+    <string name="catalog_no_account_message">Add an Xtream Codes account in Sources, or mark a playlist group as Cinema in Channels > Manage groups.</string>
     <string name="catalog_error">The catalog could not be loaded</string>
     <string name="catalog_empty">There are no titles in this category</string>
     <string name="detail_play">Watch</string>

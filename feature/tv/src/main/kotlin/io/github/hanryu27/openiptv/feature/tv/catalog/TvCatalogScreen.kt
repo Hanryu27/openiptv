@@ -59,6 +59,7 @@ fun TvCatalogScreen(
     kind: CatalogKind,
     onOpenMovie: (sourceId: Long, item: CatalogItem) -> Unit,
     onOpenSeries: (sourceId: Long, item: CatalogItem) -> Unit,
+    onOpenPlayer: () -> Unit,
     viewModel: CatalogViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -158,7 +159,10 @@ fun TvCatalogScreen(
                             ) {
                                 items(items, key = { it.id }) { item ->
                                     PosterCard(item) {
-                                        if (kind ==
+                                        if (state.isList) {
+                                            viewModel.playListed(item)
+                                            onOpenPlayer()
+                                        } else if (kind ==
                                             CatalogKind.MOVIES
                                         ) {
                                             onOpenMovie(accountId, item)

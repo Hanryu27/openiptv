@@ -184,7 +184,12 @@ private fun HomeScreen(
             when (tab) {
                 HomeTab.CHANNELS -> ChannelsTab(onOpenPlayer = onOpenPlayer, onAddSource = { tab = HomeTab.SOURCES })
                 HomeTab.GUIDE -> GuideTab(onOpenPlayer = onOpenPlayer)
-                HomeTab.CINEMA -> CatalogTab(onOpenMovie = onOpenMovie, onOpenSeries = onOpenSeries)
+                HomeTab.CINEMA ->
+                    CatalogTab(
+                        onOpenMovie = onOpenMovie,
+                        onOpenSeries = onOpenSeries,
+                        onOpenPlayer = onOpenPlayer,
+                    )
                 HomeTab.FAVORITES -> FavoritesTab(onOpenPlayer = onOpenPlayer)
                 HomeTab.RECENTS -> RecentsTab(onOpenPlayer = onOpenPlayer)
                 HomeTab.SOURCES ->

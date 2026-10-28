@@ -1,14 +1,18 @@
 package io.github.hanryu27.openiptv.core.domain.usecase
 
+import io.github.hanryu27.openiptv.core.data.catalog.ListVideosRepository
 import io.github.hanryu27.openiptv.core.data.catalog.XtreamCatalogRepository
+import io.github.hanryu27.openiptv.core.data.settings.CinemaGroup
 import io.github.hanryu27.openiptv.core.model.CatalogCategory
 import io.github.hanryu27.openiptv.core.model.CatalogKind
+import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.Movie
 import io.github.hanryu27.openiptv.core.model.MovieDetail
 import io.github.hanryu27.openiptv.core.model.SeriesDetail
 import io.github.hanryu27.openiptv.core.model.SeriesSummary
 import io.github.hanryu27.openiptv.core.model.VodRequest
 import io.github.hanryu27.openiptv.core.playback.PlaybackController
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 /** Catálogo de películas y series de una cuenta Xtream (REQ-XT-02, REQ-XT-03). Lanzan `ImportException`. */
@@ -55,4 +59,39 @@ class PlayVodUseCase
             requests: List<VodRequest>,
             startIndex: Int,
         ) = playback.playVod(requests, startIndex)
+    }
+
+/** Películas y series que vienen dentro de una lista M3U, agrupadas como en la lista (D40). */
+class LoadListVideosUseCase
+    @Inject
+    constructor(
+        private val videos: ListVideosRepository,
+    ) {
+        suspend fun sources(): Set<Long> = videos.sourcesWithVideos()
+
+        suspend fun categories(
+            sourceId: Long,
+            kind: CatalogKind,
+        ): List<CatalogCategory> = videos.categories(sourceId, kind)
+
+        suspend fun channels(
+            sourceId: Long,
+            kind: CatalogKind,
+            groupTitle: String?,
+        ): List<Channel> = videos.channels(sourceId, kind, groupTitle)
+    }
+
+/** Los grupos que el usuario ha marcado para verse en Cine, y cómo marcarlos. */
+class CinemaGroupsUseCase
+    @Inject
+    constructor(
+        private val videos: ListVideosRepository,
+    ) {
+        fun observe(): Flow<Set<CinemaGroup>> = videos.markedGroups()
+
+        suspend fun set(
+            sourceId: Long?,
+            title: String,
+            shown: Boolean,
+        ) = videos.setShownInCinema(sourceId, title, shown)
     }

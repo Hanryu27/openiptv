@@ -38,6 +38,7 @@ Tomadas con Alejandro el 22 de octubre de 2026. Si algo de aquí parece equivoca
 | D32 | El catálogo de películas y series de Xtream no se guarda en Room: se pide al servidor al abrir cada categoría o ficha y se recuerda 10 minutos en memoria. | Los catálogos tienen decenas de miles de títulos y cambian a menudo; una importación completa sería pesada y quedaría desfasada. Contrapartida: sin conexión no se pueden explorar, y la búsqueda solo filtra la categoría abierta. |
 | D33 | Las películas y los episodios se piden al servicio de reproducción con un `mediaId` `vod:<tipo>:<fuente>:<id>:<extensión>`, no con una URL. | Como con los canales (D23), la contraseña solo existe en el servicio. La extensión se valida (`[A-Za-z0-9]{1,5}`) antes de ir a la URL. |
 | D34 | Al reproducir un episodio, la cola son todos los episodios de la serie. | Pasar al siguiente episodio, también de otra temporada, sin volver a la ficha. |
+| D40 | Cine también muestra los grupos de una lista M3U cuyas URLs son `/movie/` o `/series/`, y el usuario puede marcar otros grupos desde «Gestionar grupos». Se reproducen como canales, sin ficha ni temporadas, y la marca vive en DataStore. | Muchos proveedores Xtream entregan sus películas y series como una lista M3U; la ruta de la URL es una señal fiable y la marca manual cubre el resto sin adivinar. Contrapartidas: las series salen como lista plana (sin agrupar en temporadas), la marca no entra en la copia de seguridad y solo se cambia desde el móvil. |
 
 ## Pendientes de confirmar
 

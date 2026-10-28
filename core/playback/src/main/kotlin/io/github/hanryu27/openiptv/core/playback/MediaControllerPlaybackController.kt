@@ -264,7 +264,7 @@ class MediaControllerPlaybackController
                     audioTracks = c.currentTracks.options(context, C.TRACK_TYPE_AUDIO),
                     textTracks = c.currentTracks.options(context, C.TRACK_TYPE_TEXT),
                     textEnabled = C.TRACK_TYPE_TEXT !in disabled,
-                    isVod = VodRequest.isVod(c.currentMediaItem?.mediaId),
+                    isVod = VodRequest.isVod(c.currentMediaItem?.mediaId) || c.isFiniteVideo(),
                     title =
                         c.currentMediaItem
                             ?.mediaMetadata
@@ -275,6 +275,17 @@ class MediaControllerPlaybackController
                 )
             }
         }
+
+        /**
+         * Un canal de lista que es en realidad una película (D40): no es directo, se puede mover y tiene duración, así
+         * que se le ofrecen los controles de vídeo a la carta.
+         */
+        private fun MediaController.isFiniteVideo() =
+            currentMediaItem != null &&
+                !isCurrentMediaItemLive &&
+                isCurrentMediaItemSeekable &&
+                duration > 0 &&
+                duration != C.TIME_UNSET
 
         /** Mientras suena un título con duración, la posición avanza sin eventos: se refresca cada medio segundo. */
         private fun startProgressTicker() {

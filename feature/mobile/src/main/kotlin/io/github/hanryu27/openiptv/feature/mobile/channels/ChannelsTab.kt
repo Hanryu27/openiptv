@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Tv
@@ -187,6 +189,8 @@ fun ChannelsTab(
                         managing = managing,
                         onOpen = viewModel::openGroup,
                         onToggleHidden = viewModel::setGroupHidden,
+                        cinemaTitles = state.cinemaTitles,
+                        onToggleCinema = viewModel::setGroupInCinema,
                     )
             }
         }
@@ -257,6 +261,8 @@ private fun GroupList(
     managing: Boolean,
     onOpen: (String) -> Unit,
     onToggleHidden: (ChannelGroup, Boolean) -> Unit,
+    cinemaTitles: Set<String>,
+    onToggleCinema: (ChannelGroup, Boolean) -> Unit,
 ) {
     val visible = if (managing) groups else groups.filterNot { it.hidden }
     if (visible.isEmpty()) {
@@ -284,23 +290,45 @@ private fun GroupList(
                 trailingContent =
                     if (managing) {
                         {
-                            IconButton(onClick = { onToggleHidden(group, !group.hidden) }) {
-                                Icon(
-                                    imageVector =
-                                        if (group.hidden) {
-                                            Icons.Filled.VisibilityOff
-                                        } else {
-                                            Icons.Outlined.Visibility
-                                        },
-                                    contentDescription =
-                                        stringResource(
-                                            if (group.hidden) {
-                                                R.string.channels_show_group
+                            Row {
+                                val inCinema = group.title in cinemaTitles
+                                IconButton(onClick = { onToggleCinema(group, !inCinema) }) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Movie,
+                                        contentDescription =
+                                            stringResource(
+                                                if (inCinema) {
+                                                    R.string.channels_remove_cinema
+                                                } else {
+                                                    R.string.channels_add_cinema
+                                                },
+                                            ),
+                                        tint =
+                                            if (inCinema) {
+                                                MaterialTheme.colorScheme.primary
                                             } else {
-                                                R.string.channels_hide_group
+                                                MaterialTheme.colorScheme.outline
                                             },
-                                        ),
-                                )
+                                    )
+                                }
+                                IconButton(onClick = { onToggleHidden(group, !group.hidden) }) {
+                                    Icon(
+                                        imageVector =
+                                            if (group.hidden) {
+                                                Icons.Filled.VisibilityOff
+                                            } else {
+                                                Icons.Outlined.Visibility
+                                            },
+                                        contentDescription =
+                                            stringResource(
+                                                if (group.hidden) {
+                                                    R.string.channels_show_group
+                                                } else {
+                                                    R.string.channels_hide_group
+                                                },
+                                            ),
+                                    )
+                                }
                             }
                         }
                     } else {

@@ -346,7 +346,8 @@ private fun Controls(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.player_back), tint = Color.White)
             }
             Column(Modifier.weight(1f)) {
-                if (playback.isVod) {
+                // Un canal de lista que es una película ya muestra su nombre justo debajo.
+                if (playback.isVod && state.channel == null) {
                     Text(
                         playback.title.orEmpty(),
                         color = Color.White,

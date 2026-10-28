@@ -3,6 +3,17 @@ package io.github.hanryu27.openiptv.core.model
 /** Qué catálogo de una cuenta Xtream se explora (F4b). */
 enum class CatalogKind { MOVIES, SERIES }
 
+/**
+ * Tipo de vídeo a la carta de una URL de lista M3U, si la ruta es la de Xtream (`/movie/` o `/series/`); `null` para un
+ * canal normal. Las listas de proveedores Xtream suelen traer así sus películas y series (D40).
+ */
+fun catalogKindOfUrl(streamUrl: String): CatalogKind? =
+    when {
+        streamUrl.contains("/movie/") -> CatalogKind.MOVIES
+        streamUrl.contains("/series/") -> CatalogKind.SERIES
+        else -> null
+    }
+
 data class CatalogCategory(
     val id: String,
     val name: String,

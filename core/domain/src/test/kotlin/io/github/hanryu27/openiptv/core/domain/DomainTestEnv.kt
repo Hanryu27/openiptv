@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.media3.common.Player
 import androidx.room.Room
 import io.github.hanryu27.openiptv.core.data.backup.BackupRepository
+import io.github.hanryu27.openiptv.core.data.catalog.ListVideosRepository
 import io.github.hanryu27.openiptv.core.data.catalog.XtreamCatalogRepository
 import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.EpgChannelEntity
@@ -29,6 +30,7 @@ import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
 import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.CinemaGroupsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.DeleteSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ExportBackupUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.GetProgrammesUseCase
@@ -36,6 +38,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.GetSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.HasSourcePasswordUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ImportBackupUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.LoadCatalogUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.LoadListVideosUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveChannelUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoritesUseCase
@@ -244,6 +247,7 @@ class DomainTestEnv {
         )
     val backupRepository = BackupRepository(database, sourceRepository, settings)
     val catalogRepository = XtreamCatalogRepository(sourceRepository, xtreamOpener, secrets, clock)
+    val listVideosRepository = ListVideosRepository(database, settings)
 
     private val playChannels = PlayChannelsUseCase(playback, settings)
     private val toggleFavorite = ToggleFavoriteUseCase(favoritesRepository)
@@ -258,6 +262,7 @@ class DomainTestEnv {
             SearchChannelsUseCase(channelRepository),
             ObserveFavoriteRefsUseCase(favoritesRepository),
             ObserveNowNextUseCase(epgRepository),
+            CinemaGroupsUseCase(listVideosRepository),
             SelectSourceUseCase(settings),
             SetGroupHiddenUseCase(channelRepository),
             toggleFavorite,
@@ -300,6 +305,9 @@ class DomainTestEnv {
             ObserveSourcesUseCase(sourceRepository),
             ObserveSelectedSourceUseCase(settings),
             LoadCatalogUseCase(catalogRepository),
+            LoadListVideosUseCase(listVideosRepository),
+            CinemaGroupsUseCase(listVideosRepository),
+            playChannels,
         )
 
     fun movieDetailViewModel() = MovieDetailViewModel(LoadCatalogUseCase(catalogRepository), PlayVodUseCase(playback))

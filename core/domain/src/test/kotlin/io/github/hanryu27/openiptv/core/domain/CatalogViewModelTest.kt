@@ -216,6 +216,27 @@ class CatalogViewModelTest {
         }
 
     @Test
+    fun `a list with movie urls shows in cinema and plays its titles as channels`() =
+        runTest(timeout = 30.seconds) {
+            env.opener.content =
+                "#EXTM3U\n" +
+                "#EXTINF:-1 group-title=\"Replays\",Partido 1\nhttp://h/movie/u/p/10.mkv\n" +
+                "#EXTINF:-1 group-title=\"Replays\",Partido 2\nhttp://h/movie/u/p/11.mkv\n" +
+                "#EXTINF:-1 group-title=\"Directo\",La 1\nhttp://h/live/u/p/1.ts\n"
+            val id = env.sourceRepository.add(SourceDraft(SourceType.M3U_URL, "Lista", "https://example.com/l.m3u"))
+            env.sourceRepository.refresh(id).getOrThrow()
+            val vm = env.catalogViewModel()
+
+            val state = vm.state.first { it.items?.isNotEmpty() == true }
+            assertEquals(id, state.accountId)
+            assertTrue(state.isList)
+            assertEquals(listOf("Partido 1", "Partido 2"), state.items?.map { it.title })
+
+            vm.playListed(state.items!![1])
+            assertEquals("play:[Partido 1, Partido 2]:1", env.playback.calls.last { it.startsWith("play") })
+        }
+
+    @Test
     fun `episode titles skip empty parts`() {
         assertEquals("S · S01E02", episodeTitle("S", Episode(1, 1, 2, "", null, null, null, null)))
         assertEquals("S01E03 · Tres", episodeTitle("", Episode(1, 1, 3, "Tres", null, null, null, null)))

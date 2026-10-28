@@ -3,12 +3,16 @@ package io.github.hanryu27.openiptv.core.domain.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.hanryu27.openiptv.core.domain.usecase.CinemaGroupsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.LoadCatalogUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.LoadListVideosUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayVodUseCase
 import io.github.hanryu27.openiptv.core.model.CatalogCategory
 import io.github.hanryu27.openiptv.core.model.CatalogKind
+import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.Episode
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
@@ -61,11 +65,16 @@ data class CatalogUiState(
     val query: String = "",
     val loading: Boolean = false,
     val error: ImportError? = null,
-)
+) {
+    /** `true` si la fuente elegida es una lista M3U: sus títulos se reproducen directamente, sin ficha (D40). */
+    val isList: Boolean
+        get() = accounts.firstOrNull { it.id == accountId }?.type?.let { it != SourceType.XTREAM } ?: false
+}
 
 /**
- * Pantalla de películas o series de una cuenta Xtream (F4b). Elige la cuenta (la fuente activa si es Xtream y, si no,
- * la primera), abre la primera categoría y carga bajo demanda; la búsqueda filtra en memoria lo ya cargado.
+ * Pantalla de películas o series (F4b): cuentas Xtream, con su catálogo, y listas M3U que traen vídeos a la carta en
+ * sus grupos (D40). Elige la fuente (la activa si sirve y, si no, la primera), abre la primera categoría y carga bajo
+ * demanda; la búsqueda filtra en memoria lo ya cargado.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -75,6 +84,9 @@ class CatalogViewModel
         observeSources: ObserveSourcesUseCase,
         observeSelectedSource: ObserveSelectedSourceUseCase,
         private val load: LoadCatalogUseCase,
+        private val listVideos: LoadListVideosUseCase,
+        cinemaGroups: CinemaGroupsUseCase,
+        private val playChannels: PlayChannelsUseCase,
     ) : ViewModel() {
         private data class Choice(
             val kind: CatalogKind,
@@ -87,8 +99,15 @@ class CatalogViewModel
         private val query = MutableStateFlow("")
         private val retry = MutableStateFlow(0)
 
+        /** Cuentas Xtream y listas con vídeos a la carta; se recalcula al cambiar las fuentes o los grupos marcados. */
         private val accounts: Flow<List<Source>> =
-            observeSources().map { list -> list.filter { it.type == SourceType.XTREAM } }
+            combine(observeSources(), cinemaGroups.observe()) { list, _ -> list }.map { list ->
+                val withVideos = listVideos.sources()
+                list.filter { it.type == SourceType.XTREAM || it.id in withVideos }
+            }
+
+        /** Canales de lo que se muestra, para reproducirlos como cola; solo en listas. */
+        private var listChannels: Map<Long, Channel> = emptyMap()
 
         /** (cuenta efectiva, cuentas) a partir de lo elegido, la fuente activa y las que existen. */
         private val account: Flow<Pair<Long?, List<Source>>> =
@@ -110,7 +129,7 @@ class CatalogViewModel
                             return@flow
                         }
                         emit(base.copy(loading = true, categoryId = picked.categoryId))
-                        emit(fetch(id, picked, base))
+                        emit(fetch(id, picked, base, list.firstOrNull { it.id == id }?.type))
                     }
                 }
 
@@ -118,8 +137,10 @@ class CatalogViewModel
             id: Long,
             picked: Choice,
             base: CatalogUiState,
+            type: SourceType?,
         ): CatalogUiState =
             try {
+                if (type != null && type != SourceType.XTREAM) return fetchList(id, picked, base)
                 val categories = load.categories(id, picked.kind)
                 val categoryId =
                     when {
@@ -139,6 +160,34 @@ class CatalogViewModel
             } catch (e: ImportException) {
                 base.copy(categories = emptyList(), items = emptyList(), error = e.error)
             }
+
+        private suspend fun fetchList(
+            id: Long,
+            picked: Choice,
+            base: CatalogUiState,
+        ): CatalogUiState {
+            val categories = listVideos.categories(id, picked.kind)
+            val categoryId =
+                when {
+                    picked.allCategories -> null
+                    picked.categoryId != null && categories.any { it.id == picked.categoryId } -> picked.categoryId
+                    else -> categories.firstOrNull()?.id
+                }
+            val channels = listVideos.channels(id, picked.kind, categoryId)
+            listChannels = channels.associateBy { it.id }
+            val items = channels.map { CatalogItem(it.id, it.name, it.logoUrl, null) }
+            return base.copy(categories = categories, categoryId = categoryId, items = items)
+        }
+
+        /** Reproduce un título de una lista; la cola son los que se ven ahora, para pasar al siguiente. */
+        fun playListed(item: CatalogItem) {
+            val shown =
+                state.value.items
+                    .orEmpty()
+                    .mapNotNull { listChannels[it.id] }
+            val index = shown.indexOfFirst { it.id == item.id }.takeIf { it >= 0 } ?: return
+            viewModelScope.launch { playChannels(shown, index) }
+        }
 
         val state: StateFlow<CatalogUiState> =
             combine(loaded, query) { current, text ->

@@ -58,6 +58,7 @@ import androidx.compose.foundation.lazy.grid.items as gridItems
 fun CatalogTab(
     onOpenMovie: (sourceId: Long, item: CatalogItem) -> Unit,
     onOpenSeries: (sourceId: Long, item: CatalogItem) -> Unit,
+    onOpenPlayer: () -> Unit,
     viewModel: CatalogViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -194,7 +195,10 @@ fun CatalogTab(
                             PosterCard(
                                 item = item,
                                 onClick = {
-                                    if (state.kind ==
+                                    if (state.isList) {
+                                        viewModel.playListed(item)
+                                        onOpenPlayer()
+                                    } else if (state.kind ==
                                         CatalogKind.MOVIES
                                     ) {
                                         onOpenMovie(accountId, item)

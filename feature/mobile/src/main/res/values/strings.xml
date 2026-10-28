@@ -30,6 +30,8 @@
     <string name="channels_manage_groups">Gestionar grupos</string>
     <string name="channels_manage_groups_done">Terminar de gestionar grupos</string>
     <string name="channels_hide_group">Ocultar grupo</string>
+    <string name="channels_add_cinema">Mostrar en Cine</string>
+    <string name="channels_remove_cinema">Quitar de Cine</string>
     <string name="channels_show_group">Mostrar grupo</string>
     <string name="channels_all_hidden">Todos los grupos están ocultos</string>
     <string name="channels_all_hidden_message">Usa «Gestionar grupos» para volver a mostrarlos.</string>
@@ -133,8 +135,8 @@
     <string name="catalog_uncategorized">Sin categoría</string>
     <string name="catalog_search">Buscar títulos</string>
     <string name="catalog_reload">Volver a cargar</string>
-    <string name="catalog_no_account">Necesitas una cuenta Xtream</string>
-    <string name="catalog_no_account_message">Añade una cuenta Xtream Codes en Fuentes para ver sus películas y series.</string>
+    <string name="catalog_no_account">No hay películas ni series</string>
+    <string name="catalog_no_account_message">Añade una cuenta Xtream Codes en Fuentes, o marca un grupo de una lista como Cine en Canales > Gestionar grupos.</string>
     <string name="catalog_error">No se pudo cargar el catálogo</string>
     <string name="catalog_empty">No hay títulos en esta categoría</string>
     <string name="detail_play">Ver</string>
