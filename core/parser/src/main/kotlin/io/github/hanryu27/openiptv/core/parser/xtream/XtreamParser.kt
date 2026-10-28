@@ -123,9 +123,23 @@ object XtreamParser {
         val stream = if (input is BufferedInputStream) input else BufferedInputStream(input)
         stream.mark(BOM.size)
         val head = ByteArray(BOM.size)
-        val read = stream.readNBytes(head, 0, head.size)
+        val read = readUpTo(stream, head)
         if (read != BOM.size || !head.contentEquals(BOM)) stream.reset()
         return stream
+    }
+
+    /** Lee hasta llenar [buffer] o hasta el final; `InputStream.readNBytes` no existe en Android antes de la API 33. */
+    private fun readUpTo(
+        stream: InputStream,
+        buffer: ByteArray,
+    ): Int {
+        var total = 0
+        while (total < buffer.size) {
+            val n = stream.read(buffer, total, buffer.size - total)
+            if (n < 0) break
+            total += n
+        }
+        return total
     }
 
     /** Mira el primer carácter que no es un espacio sin consumirlo. */

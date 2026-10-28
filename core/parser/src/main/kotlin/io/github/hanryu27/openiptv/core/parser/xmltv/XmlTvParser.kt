@@ -42,7 +42,7 @@ object XmlTvParser {
         val stream = if (input is BufferedInputStream) input else BufferedInputStream(input)
         stream.mark(GZIP_MAGIC.size)
         val head = ByteArray(GZIP_MAGIC.size)
-        val read = stream.readNBytes(head, 0, head.size)
+        val read = readUpTo(stream, head)
         stream.reset()
         return if (read == GZIP_MAGIC.size && head.contentEquals(GZIP_MAGIC)) GZIPInputStream(stream) else stream
     }
@@ -124,4 +124,18 @@ object XmlTvParser {
 
     private val GZIP_MAGIC = byteArrayOf(0x1F, 0x8B.toByte())
     private const val CHILD_DEPTH = 2
+
+    /** Lee hasta llenar [buffer] o hasta el final; `InputStream.readNBytes` no existe en Android antes de la API 33. */
+    private fun readUpTo(
+        stream: InputStream,
+        buffer: ByteArray,
+    ): Int {
+        var total = 0
+        while (total < buffer.size) {
+            val n = stream.read(buffer, total, buffer.size - total)
+            if (n < 0) break
+            total += n
+        }
+        return total
+    }
 }

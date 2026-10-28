@@ -27,5 +27,6 @@ object XtreamUrls {
     ): String =
         "${server.trim().trimEnd('/')}/live/${segment(username)}/${segment(password)}/$streamId.${format.extension}"
 
-    private fun segment(text: String): String = URLEncoder.encode(text, Charsets.UTF_8).replace("+", "%20")
+    // `encode(String, Charset)` es de Java 10 (Android 13); con el nombre de la codificación vale en Android 8.
+    private fun segment(text: String): String = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
 }
