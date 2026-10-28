@@ -66,6 +66,24 @@ class ListVideosTest {
         }
 
     @Test
+    fun `groups report how many of their channels are movies or series and tell vod from live`() =
+        runTest {
+            val id = importList()
+
+            val groups =
+                env.channels
+                    .observeGroups(id)
+                    .first()
+                    .associateBy { it.title }
+            assertEquals(0, groups.getValue("Nacionales").videoCount)
+            assertEquals(2, groups.getValue("Replays").videoCount)
+            assertEquals(1, groups.getValue("Series ES").videoCount)
+            assertTrue(groups.getValue("Replays").isVod(emptySet()))
+            assertTrue(!groups.getValue("Nacionales").isVod(emptySet()))
+            assertTrue(groups.getValue("Cine suelto").isVod(setOf("Cine suelto")))
+        }
+
+    @Test
     fun `a list without video urls has no cinema until a group is marked`() =
         runTest {
             env.opener.reply = Reply.Content(playlist(Triple("Peli rara", "http://h/other/30.mp4", "Cine suelto")))

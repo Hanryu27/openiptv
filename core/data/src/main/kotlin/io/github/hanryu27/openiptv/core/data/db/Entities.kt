@@ -202,6 +202,7 @@ data class GroupRow(
     val sortIndex: Int,
     val hidden: Boolean,
     val channelCount: Int,
+    val videoCount: Int,
 )
 
 /** Lo que hace falta de un canal para emparejarlo con la guía. */

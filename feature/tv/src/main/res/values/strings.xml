@@ -60,6 +60,11 @@
     <string name="tv_recents_empty">Aquí aparecerán los últimos canales que veas.</string>
     <string name="tv_favorite_add">Añadir a favoritos</string>
     <string name="tv_favorite_remove">Quitar de favoritos</string>
+    <string name="tv_channels_vod_section">Canales VOD</string>
+    <plurals name="tv_channels_vod_group_count">
+        <item quantity="one">%1$d grupo</item>
+        <item quantity="other">%1$d grupos</item>
+    </plurals>
     <plurals name="tv_channels_group_count">
         <item quantity="one">%1$d canal</item>
         <item quantity="other">%1$d canales</item>

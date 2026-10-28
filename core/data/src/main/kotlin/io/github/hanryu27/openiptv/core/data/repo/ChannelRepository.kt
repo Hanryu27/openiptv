@@ -76,6 +76,7 @@ class ChannelRepository
                     } else {
                         previous.copy(
                             channelCount = previous.channelCount + group.channelCount,
+                            videoCount = previous.videoCount + group.videoCount,
                             hidden = previous.hidden && group.hidden,
                         )
                     }

@@ -32,6 +32,13 @@
     <string name="channels_hide_group">Hide group</string>
     <string name="channels_add_cinema">Show in Cinema</string>
     <string name="channels_remove_cinema">Remove from Cinema</string>
+    <string name="channels_vod_section">VOD channels</string>
+    <plurals name="channels_vod_group_count">
+        <item quantity="one">%d group</item>
+        <item quantity="other">%d groups</item>
+    </plurals>
+    <string name="channels_vod_expand">Expand</string>
+    <string name="channels_vod_collapse">Collapse</string>
     <string name="channels_show_group">Show group</string>
     <string name="channels_all_hidden">All groups are hidden</string>
     <string name="channels_all_hidden_message">Use “Manage groups” to show them again.</string>

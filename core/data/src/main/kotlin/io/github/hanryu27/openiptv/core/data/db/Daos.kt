@@ -183,7 +183,9 @@ interface GroupDao {
     @Query(
         """
         SELECT g.sourceId, g.title, g.sortIndex, g.hidden,
-               (SELECT COUNT(*) FROM channels c WHERE c.sourceId = g.sourceId AND c.groupTitle = g.title) AS channelCount
+               (SELECT COUNT(*) FROM channels c WHERE c.sourceId = g.sourceId AND c.groupTitle = g.title) AS channelCount,
+               (SELECT COUNT(*) FROM channels c WHERE c.sourceId = g.sourceId AND c.groupTitle = g.title
+                  AND (c.streamUrl LIKE '%/movie/%' OR c.streamUrl LIKE '%/series/%')) AS videoCount
         FROM groups g
         WHERE (:sourceId IS NULL OR g.sourceId = :sourceId)
         ORDER BY g.sourceId, g.sortIndex

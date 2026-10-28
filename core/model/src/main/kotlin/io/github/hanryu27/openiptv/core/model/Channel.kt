@@ -37,7 +37,12 @@ data class ChannelGroup(
     val sortIndex: Int,
     val hidden: Boolean,
     val channelCount: Int,
-)
+    /** Cuántos de sus canales tienen URL de película o de serie (`/movie/`, `/series/`). */
+    val videoCount: Int = 0,
+) {
+    /** Un grupo de vídeo a la carta: sus URLs lo son o el usuario lo ha marcado para Cine (D40). */
+    fun isVod(markedForCinema: Set<String>): Boolean = videoCount > 0 || title in markedForCinema
+}
 
 /** Identifica un canal entre refrescos de su lista (REQ-CH-04). */
 data class ChannelRef(

@@ -90,4 +90,4 @@ internal fun ChannelEntity.toModel() =
         epgShiftMinutes = epgShiftMinutes,
     )
 
-internal fun GroupRow.toModel() = ChannelGroup(sourceId, title, sortIndex, hidden, channelCount)
+internal fun GroupRow.toModel() = ChannelGroup(sourceId, title, sortIndex, hidden, channelCount, videoCount)
