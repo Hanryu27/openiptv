@@ -34,7 +34,7 @@ Cada requisito tiene un ID, la fase en la que se implementa (F0 a F5, ver `plan-
 | REQ-PLAY-02 | F1 | Reproducción a pantalla completa con controles. | Play/pausa, canal anterior/siguiente, selección de pista de audio y subtítulos si existen. |
 | REQ-PLAY-03 | F1 | Reproducción en segundo plano y controles del sistema. | Notificación multimedia y controles en pantalla de bloqueo vía `MediaSession`. |
 | REQ-PLAY-04 | F1 | Picture-in-Picture en móvil. | Al salir de la app durante un vídeo, pasa a PiP. |
-| REQ-PLAY-05 | F1 (FFmpeg: F4d) | Audio AC3/E-AC3/MP2. | Se usa el decodificador del dispositivo; si no lo hay, la extensión FFmpeg de Media3. |
+| REQ-PLAY-05 | F1 (FFmpeg: F4d) | Audio AC3/E-AC3/MP2. | Se usa el decodificador del dispositivo; si no lo hay, la extensión FFmpeg de Media3 (opcional al compilar, ver `docs/ffmpeg.md`). |
 | REQ-PLAY-06 | F1 | Reconexión automática. | Si el stream se corta, reintenta hasta 3 veces con espera creciente antes de mostrar error. |
 | REQ-PLAY-07 | F1 | Errores de reproducción claros. | Mensaje distinto para: red, 403/404, formato no soportado. |
 | REQ-PLAY-08 | F1 | Modo solo audio. | Opción en el reproductor que desactiva la pista de vídeo y mantiene el sonido con la pantalla apagada. Aviso: el vídeo se sigue descargando. |

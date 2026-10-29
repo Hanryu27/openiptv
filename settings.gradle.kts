@@ -38,4 +38,5 @@ include(
     ":core:data",
     ":core:parser",
     ":core:model",
+    ":decoder-ffmpeg",
 )
