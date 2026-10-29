@@ -171,12 +171,12 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private inner class SessionCallback : MediaLibrarySession.Callback {
-        /** Solo aceptamos a la propia app y a controladores de confianza del sistema (notificación, Auto). */
+        /** Solo aceptamos a la propia app y a controladores de confianza del sistema (ver [ControllerPolicy]). */
         override fun onConnect(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
         ): MediaSession.ConnectionResult =
-            if (controller.packageName == packageName || controller.isTrusted) {
+            if (ControllerPolicy.accepts(controller.packageName, packageName, controller.isTrusted)) {
                 MediaSession.ConnectionResult.accept(
                     MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS,
                     MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS,
