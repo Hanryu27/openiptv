@@ -8,6 +8,7 @@ import androidx.media3.session.MediaConstants
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.catalogKindOfUrl
 import io.github.hanryu27.openiptv.core.model.normalizeForSearch
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 /**
@@ -35,6 +36,9 @@ class AutoLibrary
         )
 
         fun root(labels: Labels): MediaItem = folder(ROOT, labels.root, rootExtras())
+
+        /** Las ramas del árbol que cambian, para avisar al coche (ver [AutoCatalog.changes]). */
+        fun changes(): Flow<String> = catalog.changes()
 
         /**
          * Hijos de [parentId], paginados como pide el coche. [rootLimit] es el máximo de pestañas que admite la raíz
@@ -210,5 +214,9 @@ class AutoLibrary
             const val QUEUE_SIDE = 100
 
             private const val REMEMBERED_LISTS = 8
+
+            /** `true` si [parentId] es un nodo del árbol: el coche se suscribe a él para enterarse de cambios. */
+            fun isNode(parentId: String): Boolean =
+                parentId in setOf(ROOT, FAVORITES, RECENTS, GROUPS) || parentId.startsWith(GROUP_PREFIX)
         }
     }

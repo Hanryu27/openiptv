@@ -2,6 +2,8 @@ package io.github.hanryu27.openiptv.core.playback.auto
 
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ChannelGroup
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,6 +49,8 @@ class AutoLibraryTest {
         override suspend fun channelsOf(group: String) = byGroup[group].orEmpty()
 
         override suspend fun search(query: String) = found
+
+        override fun changes(): Flow<String> = emptyFlow()
     }
 
     private fun group(
@@ -198,4 +202,17 @@ class AutoLibraryTest {
             assertEquals(listOf("5"), library.children(AutoLibrary.RECENTS, labels, 0, 50)!!.map { it.mediaId })
             assertEquals(5L, library.bestMatch("")!!.let { (queue, index) -> queue[index].id })
         }
+
+    @Test
+    fun `the car can subscribe to every node of the tree and nothing else`() {
+        listOf(
+            AutoLibrary.ROOT,
+            AutoLibrary.FAVORITES,
+            AutoLibrary.RECENTS,
+            AutoLibrary.GROUPS,
+            "auto:group:Nacionales",
+        ).forEach { assertTrue(AutoLibrary.isNode(it), it) }
+        assertTrue(!AutoLibrary.isNode("42"))
+        assertTrue(!AutoLibrary.isNode("auto:other"))
+    }
 }

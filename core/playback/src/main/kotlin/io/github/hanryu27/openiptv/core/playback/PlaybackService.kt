@@ -123,6 +123,13 @@ class PlaybackService : MediaLibraryService() {
                 .Builder(this, player, SessionCallback())
                 .setSessionActivity(openAppIntent())
                 .build()
+        // Android Auto guarda las listas que ya ha abierto: se le avisa cuando cambian (p. ej. otra fuente activa).
+        scope.launch {
+            autoLibrary.changes().collect { node ->
+                val count = autoLibrary.children(node, labels(), 0, Int.MAX_VALUE)?.size ?: 0
+                session?.notifyChildrenChanged(node, count, null)
+            }
+        }
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider
                 .Builder(this)
@@ -271,6 +278,24 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?,
         ): ListenableFuture<LibraryResult<MediaItem>> =
             Futures.immediateFuture(LibraryResult.ofItem(autoLibrary.root(labels()), params))
+
+        /**
+         * El coche se suscribe a las listas que muestra para recibir `notifyChildrenChanged`. Sin esto Media3 intenta
+         * `onGetItem` (que no hace falta aquí), anula la suscripción y los avisos de cambio se pierden.
+         */
+        override fun onSubscribe(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<Void>> =
+            Futures.immediateFuture(
+                if (AutoLibrary.isNode(parentId)) {
+                    LibraryResult.ofVoid()
+                } else {
+                    LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+                },
+            )
 
         override fun onGetChildren(
             session: MediaLibrarySession,
