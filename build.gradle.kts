@@ -52,6 +52,9 @@ subprojects {
             lint.warningsAsErrors = true
             lint.abortOnError = true
             lint.checkDependencies = false
+            // lifecycle-runtime 2.11.0 trae reglas de lint que el lint de AGP 9.5.0 no puede cargar (usan una API de
+            // Kotlin retirada). Solo afecta a UnsafeLifecycleWhenUsage y RepeatOnLifecycleWrongUsage, que no se usan.
+            lint.disable += "ObsoleteLintCustomCheck"
         }
         tasks.withType<KotlinCompile>().configureEach {
             compilerOptions.jvmTarget.set(JvmTarget.fromTarget(javaVersion.toString()))
