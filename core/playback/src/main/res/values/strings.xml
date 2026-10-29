@@ -6,6 +6,7 @@
     <string name="auto_favorites">Favoritos</string>
     <string name="auto_recents">Recientes</string>
     <string name="auto_groups">Grupos</string>
+    <string name="auto_data_warning">Con datos móviles se descarga también el vídeo del canal, aunque solo se oiga el sonido.</string>
     <string name="auto_no_match">No hay ningún canal como «%1$s»</string>
     <string name="track_unknown">Pista %1$d</string>
     <string name="track_channels_mono">mono</string>

@@ -47,6 +47,13 @@ class SettingsRepository
             store.edit { it[AUDIO_ONLY] = value }
         }
 
+        /** `true` si ya se avisó en el coche de que con datos móviles también se descarga el vídeo (REQ-AUTO-05). */
+        val carDataWarningShown: Flow<Boolean> = store.data.map { it[CAR_DATA_WARNING_SHOWN] ?: false }
+
+        suspend fun setCarDataWarningShown(value: Boolean) {
+            store.edit { it[CAR_DATA_WARNING_SHOWN] = value }
+        }
+
         suspend fun setDataWarningShown(value: Boolean) {
             store.edit { it[DATA_WARNING_SHOWN] = value }
         }
@@ -56,6 +63,7 @@ class SettingsRepository
             val AUDIO_ONLY = booleanPreferencesKey("audio_only_by_default")
             val CINEMA_GROUPS = stringSetPreferencesKey("cinema_groups")
             val DATA_WARNING_SHOWN = booleanPreferencesKey("data_warning_shown")
+            val CAR_DATA_WARNING_SHOWN = booleanPreferencesKey("car_data_warning_shown")
         }
     }
 

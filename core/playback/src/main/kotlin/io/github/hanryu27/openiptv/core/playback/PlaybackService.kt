@@ -2,6 +2,7 @@ package io.github.hanryu27.openiptv.core.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.AudioAttributes
@@ -26,6 +27,7 @@ import io.github.hanryu27.openiptv.core.data.repo.EpgRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
 import io.github.hanryu27.openiptv.core.data.repo.StreamUrlResolver
+import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
 import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.CatchupWindow
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
@@ -33,12 +35,14 @@ import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.VodRequest
 import io.github.hanryu27.openiptv.core.playback.auto.AutoLibrary
 import io.github.hanryu27.openiptv.core.playback.auto.CarAudioOnly
+import io.github.hanryu27.openiptv.core.playback.auto.CarDataWarning
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
@@ -65,6 +69,8 @@ class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var epg: EpgRepository
 
+    @Inject lateinit var settings: SettingsRepository
+
     private var session: MediaLibrarySession? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
@@ -74,6 +80,7 @@ class PlaybackService : MediaLibraryService() {
     private var currentMediaId: String? = null
     private var programmeJob: Job? = null
     private lateinit var carAudioOnly: CarAudioOnly
+    private lateinit var carDataWarning: CarDataWarning
     private val recovery =
         ConnectionRecovery(
             policy = ReconnectPolicy(),
@@ -94,6 +101,12 @@ class PlaybackService : MediaLibraryService() {
         super.onCreate()
         val player = buildPlayer()
         player.addListener(PlayerListener(player))
+        carDataWarning =
+            CarDataWarning(
+                isMetered = { getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true },
+                alreadyShown = { settings.carDataWarningShown.first() },
+                markShown = { settings.setCarDataWarningShown(true) },
+            )
         carAudioOnly =
             CarAudioOnly(
                 isVideoDisabled = { C.TRACK_TYPE_VIDEO in player.trackSelectionParameters.disabledTrackTypes },
@@ -290,6 +303,12 @@ class PlaybackService : MediaLibraryService() {
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
             scope.future {
+                if (ControllerPolicy.isCar(controller.packageName) && carDataWarning.shouldWarn()) {
+                    mediaSession.sendError(
+                        controller,
+                        SessionError(SessionError.ERROR_UNKNOWN, getString(R.string.auto_data_warning)),
+                    )
+                }
                 val search = mediaItems.singleOrNull()?.requestMetadata?.searchQuery
                 if (search != null) {
                     // "Pon <canal> en OpenIPTV" (REQ-AUTO-04): el canal más parecido, con el resto como cola.
