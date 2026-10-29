@@ -22,6 +22,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
+import io.github.hanryu27.openiptv.core.data.repo.EpgRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
 import io.github.hanryu27.openiptv.core.data.repo.StreamUrlResolver
@@ -31,10 +32,14 @@ import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.VodRequest
 import io.github.hanryu27.openiptv.core.playback.auto.AutoLibrary
+import io.github.hanryu27.openiptv.core.playback.auto.CarAudioOnly
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
@@ -58,10 +63,17 @@ class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var autoLibrary: AutoLibrary
 
+    @Inject lateinit var epg: EpgRepository
+
     private var session: MediaLibrarySession? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
     private var pendingRetry: Runnable? = null
+
+    /** El elemento que suena; una sustitución del mismo (para poner el programa actual) no es un cambio de canal. */
+    private var currentMediaId: String? = null
+    private var programmeJob: Job? = null
+    private lateinit var carAudioOnly: CarAudioOnly
     private val recovery =
         ConnectionRecovery(
             policy = ReconnectPolicy(),
@@ -82,6 +94,17 @@ class PlaybackService : MediaLibraryService() {
         super.onCreate()
         val player = buildPlayer()
         player.addListener(PlayerListener(player))
+        carAudioOnly =
+            CarAudioOnly(
+                isVideoDisabled = { C.TRACK_TYPE_VIDEO in player.trackSelectionParameters.disabledTrackTypes },
+                setVideoDisabled = { disabled ->
+                    player.trackSelectionParameters =
+                        player.trackSelectionParameters
+                            .buildUpon()
+                            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, disabled)
+                            .build()
+                },
+            )
         session =
             MediaLibrarySession
                 .Builder(this, player, SessionCallback())
@@ -172,10 +195,31 @@ class PlaybackService : MediaLibraryService() {
             mediaItem: MediaItem?,
             reason: Int,
         ) {
+            if (mediaItem?.mediaId == currentMediaId) return
+            currentMediaId = mediaItem?.mediaId
             recovery.onItemChanged()
+            programmeJob?.cancel()
             val id = mediaItem?.mediaId?.toLongOrNull() ?: return
             scope.launch { channels.getChannel(id)?.let { recents.record(it) } }
+            programmeJob = scope.launch { showProgrammes(player, id) }
         }
+    }
+
+    /** Pone en los metadatos del canal [channelId] el programa que se emite, y lo cambia cuando empieza otro. */
+    private suspend fun showProgrammes(
+        player: Player,
+        channelId: Long,
+    ) {
+        val channel = channels.getChannel(channelId) ?: return
+        epg
+            .observeNowNext(channel)
+            .map { it?.now?.title }
+            .distinctUntilChanged()
+            .collect { title ->
+                val item = player.currentMediaItem?.takeIf { it.mediaId == channelId.toString() } ?: return@collect
+                if (item.mediaMetadata.artist?.toString() == title) return@collect
+                player.replaceMediaItem(player.currentMediaItemIndex, ChannelMediaItems.withProgramme(item, title))
+            }
     }
 
     private inner class SessionCallback : MediaLibrarySession.Callback {
@@ -192,6 +236,21 @@ class PlaybackService : MediaLibraryService() {
             } else {
                 MediaSession.ConnectionResult.reject()
             }
+
+        /** Mientras el coche esté conectado no se dibuja vídeo (REQ-AUTO-03). */
+        override fun onPostConnect(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+        ) {
+            if (ControllerPolicy.isCar(controller.packageName)) carAudioOnly.onCarConnected(controller)
+        }
+
+        override fun onDisconnected(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+        ) {
+            if (ControllerPolicy.isCar(controller.packageName)) carAudioOnly.onCarDisconnected(controller)
+        }
 
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,

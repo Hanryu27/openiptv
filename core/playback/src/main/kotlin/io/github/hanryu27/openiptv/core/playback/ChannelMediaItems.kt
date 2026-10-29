@@ -110,6 +110,24 @@ object ChannelMediaItems {
             .build()
     }
 
+    /**
+     * El mismo elemento con el programa que se emite ahora como artista y subtítulo, que es lo que muestran Android
+     * Auto y la notificación bajo el nombre del canal (REQ-AUTO-03). `null` lo quita.
+     */
+    fun withProgramme(
+        item: MediaItem,
+        programme: String?,
+    ): MediaItem =
+        item
+            .buildUpon()
+            .setMediaMetadata(
+                item.mediaMetadata
+                    .buildUpon()
+                    .setArtist(programme)
+                    .setSubtitle(programme)
+                    .build(),
+            ).build()
+
     /** Las cabeceras del canal tienen prioridad sobre las de la fuente (REQ-SRC-05). */
     fun headersFor(
         channel: Channel,
