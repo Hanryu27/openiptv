@@ -12,8 +12,13 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.DefaultMediaNotificationProvider
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionError
+import com.google.common.collect.ImmutableList
+import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
@@ -25,6 +30,7 @@ import io.github.hanryu27.openiptv.core.model.CatchupWindow
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.VodRequest
+import io.github.hanryu27.openiptv.core.playback.auto.AutoLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,6 +55,8 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var recents: RecentsRepository
 
     @Inject lateinit var streamUrls: StreamUrlResolver
+
+    @Inject lateinit var autoLibrary: AutoLibrary
 
     private var session: MediaLibrarySession? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -185,50 +193,116 @@ class PlaybackService : MediaLibraryService() {
                 MediaSession.ConnectionResult.reject()
             }
 
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<MediaItem>> =
+            Futures.immediateFuture(LibraryResult.ofItem(autoLibrary.root(labels()), params))
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
+            scope.future {
+                val rootLimit =
+                    params?.extras?.getInt(MediaConstants.EXTRAS_KEY_ROOT_CHILDREN_LIMIT, 0)?.takeIf { it > 0 }
+                val children = autoLibrary.children(parentId, labels(), page, pageSize, rootLimit)
+                if (children == null) {
+                    LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+                } else {
+                    LibraryResult.ofItemList(children, params)
+                }
+            }
+
+        /**
+         * Un canal elegido en el coche se reproduce con su lista como cola, para que anterior y siguiente cambien de
+         * canal (como el zapping del móvil). El resto de peticiones se resuelven tal cual.
+         */
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
+            scope.future {
+                val single = mediaItems.singleOrNull()?.mediaId?.toLongOrNull()
+                val queue =
+                    single
+                        ?.takeIf {
+                            ControllerPolicy.isCar(
+                                controller.packageName,
+                            )
+                        }?.let(autoLibrary::queueFor)
+                if (queue != null) {
+                    val (channelsInList, index) = queue
+                    val resolved = resolve(channelsInList.map(ChannelMediaItems::request))
+                    val start = resolved.indexOfFirst { it.mediaId == single.toString() }.takeIf { it >= 0 } ?: index
+                    MediaSession.MediaItemsWithStartPosition(resolved, start, C.TIME_UNSET)
+                } else {
+                    MediaSession.MediaItemsWithStartPosition(resolve(mediaItems), startIndex, startPositionMs)
+                }
+            }
+
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
-        ): ListenableFuture<MutableList<MediaItem>> =
-            scope.future {
-                val channelIds =
-                    mediaItems.mapNotNull { item ->
-                        CatchupRequest.parse(item.mediaId)?.channelId
-                            ?: if (VodRequest.isVod(item.mediaId)) null else item.mediaId.toLongOrNull()
-                    }
-                val channelsById = channels.getChannels(channelIds).associateBy { it.id }
-                val sourceById = HashMap<Long, Source?>()
+        ): ListenableFuture<MutableList<MediaItem>> = scope.future { resolve(mediaItems) }
+    }
 
-                suspend fun source(id: Long) = sourceById.getOrPut(id) { sources.getSource(id) }
+    private fun labels() =
+        AutoLibrary.Labels(
+            root = getString(R.string.auto_root),
+            favorites = getString(R.string.auto_favorites),
+            recents = getString(R.string.auto_recents),
+            groups = getString(R.string.auto_groups),
+        )
 
-                val now = System.currentTimeMillis()
-                mediaItems
-                    .mapNotNull { item ->
-                        val vod = VodRequest.parse(item.mediaId)
-                        val catchup = CatchupRequest.parse(item.mediaId)
-                        when {
-                            // Sin contraseña o sin catch-up no hay URL: no se reproduce.
-                            vod != null -> {
-                                val src = source(vod.sourceId)
-                                streamUrls.resolveVod(vod, src)?.let { ChannelMediaItems.playable(item, it, src) }
-                            }
-                            catchup != null -> {
-                                val channel = channelsById[catchup.channelId] ?: return@mapNotNull null
-                                val src = source(channel.sourceId)
-                                val window = CatchupWindow(catchup.startMillis, catchup.stopMillis, now)
-                                streamUrls.resolveCatchup(channel, src, window)?.let {
-                                    ChannelMediaItems.playable(item, it, src, channel.headers)
-                                }
-                            }
-                            else -> {
-                                val channel = channelsById[item.mediaId.toLongOrNull()] ?: return@mapNotNull null
-                                val src = source(channel.sourceId)
-                                streamUrls.resolve(channel, src)?.let { url ->
-                                    ChannelMediaItems.playable(channel.copy(streamUrl = url), src)
-                                }
-                            }
-                        }
-                    }.toMutableList()
+    /** Completa los elementos que llegan solo con su `mediaId` con la URL real y las cabeceras. */
+    private suspend fun resolve(mediaItems: List<MediaItem>): MutableList<MediaItem> {
+        val channelIds =
+            mediaItems.mapNotNull { item ->
+                CatchupRequest.parse(item.mediaId)?.channelId
+                    ?: if (VodRequest.isVod(item.mediaId)) null else item.mediaId.toLongOrNull()
             }
+        val channelsById = channels.getChannels(channelIds).associateBy { it.id }
+        val sourceById = HashMap<Long, Source?>()
+
+        suspend fun source(id: Long) = sourceById.getOrPut(id) { sources.getSource(id) }
+
+        val now = System.currentTimeMillis()
+        return mediaItems
+            .mapNotNull { item ->
+                val vod = VodRequest.parse(item.mediaId)
+                val catchup = CatchupRequest.parse(item.mediaId)
+                when {
+                    // Sin contraseña o sin catch-up no hay URL: no se reproduce.
+                    vod != null -> {
+                        val src = source(vod.sourceId)
+                        streamUrls.resolveVod(vod, src)?.let { ChannelMediaItems.playable(item, it, src) }
+                    }
+                    catchup != null -> {
+                        val channel = channelsById[catchup.channelId] ?: return@mapNotNull null
+                        val src = source(channel.sourceId)
+                        val window = CatchupWindow(catchup.startMillis, catchup.stopMillis, now)
+                        streamUrls.resolveCatchup(channel, src, window)?.let {
+                            ChannelMediaItems.playable(item, it, src, channel.headers)
+                        }
+                    }
+                    else -> {
+                        val channel = channelsById[item.mediaId.toLongOrNull()] ?: return@mapNotNull null
+                        val src = source(channel.sourceId)
+                        streamUrls.resolve(channel, src)?.let { url ->
+                            ChannelMediaItems.playable(channel.copy(streamUrl = url), src)
+                        }
+                    }
+                }
+            }.toMutableList()
     }
 }

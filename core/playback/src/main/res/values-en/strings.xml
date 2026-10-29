@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="playback_channel_name">Playback</string>
+    <!-- Android Auto (F5) -->
+    <string name="auto_favorites">Favorites</string>
+    <string name="auto_recents">Recent</string>
+    <string name="auto_groups">Groups</string>
     <string name="track_unknown">Track %1$d</string>
     <string name="track_channels_mono">mono</string>
     <string name="track_channels_stereo">stereo</string>
