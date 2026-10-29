@@ -290,6 +290,16 @@ class PlaybackService : MediaLibraryService() {
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
             scope.future {
+                val search = mediaItems.singleOrNull()?.requestMetadata?.searchQuery
+                if (search != null) {
+                    // "Pon <canal> en OpenIPTV" (REQ-AUTO-04): el canal más parecido, con el resto como cola.
+                    val (found, index) =
+                        autoLibrary.bestMatch(search) ?: return@future noMatch(mediaSession, controller, search)
+                    val resolved = resolve(found.map(ChannelMediaItems::request))
+                    val wanted = found[index].id.toString()
+                    val start = resolved.indexOfFirst { it.mediaId == wanted }.takeIf { it >= 0 } ?: 0
+                    return@future MediaSession.MediaItemsWithStartPosition(resolved, start, C.TIME_UNSET)
+                }
                 val single = mediaItems.singleOrNull()?.mediaId?.toLongOrNull()
                 val queue =
                     single
@@ -308,11 +318,53 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
 
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<Void>> =
+            scope.future {
+                session.notifySearchResultChanged(browser, query, autoLibrary.search(query).size, params)
+                LibraryResult.ofVoid()
+            }
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
+            scope.future {
+                val all = autoLibrary.search(query)
+                val from = if (pageSize > 0 && page >= 0) page * pageSize else 0
+                val shown = if (pageSize > 0) all.drop(from).take(pageSize) else all
+                LibraryResult.ofItemList(shown, params)
+            }
+
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> = scope.future { resolve(mediaItems) }
+    }
+
+    /**
+     * Ningún canal se parece a lo que se ha pedido: se avisa al coche (lo muestra como mensaje) y la petición falla,
+     * así que lo que estuviera sonando sigue igual.
+     */
+    private fun noMatch(
+        session: MediaSession,
+        controller: MediaSession.ControllerInfo,
+        query: String,
+    ): MediaSession.MediaItemsWithStartPosition {
+        session.sendError(
+            controller,
+            SessionError(SessionError.ERROR_BAD_VALUE, getString(R.string.auto_no_match, query)),
+        )
+        throw UnsupportedOperationException("No channel matches the search")
     }
 
     private fun labels() =

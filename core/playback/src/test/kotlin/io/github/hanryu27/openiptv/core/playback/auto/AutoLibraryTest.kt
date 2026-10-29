@@ -34,6 +34,7 @@ class AutoLibraryTest {
         var groups: List<ChannelGroup> = emptyList(),
         var marked: Set<String> = emptySet(),
         var byGroup: Map<String, List<Channel>> = emptyMap(),
+        var found: List<Channel> = emptyList(),
     ) : AutoCatalog {
         override suspend fun favorites() = favorites
 
@@ -45,7 +46,7 @@ class AutoLibraryTest {
 
         override suspend fun channelsOf(group: String) = byGroup[group].orEmpty()
 
-        override suspend fun search(query: String) = emptyList<Channel>()
+        override suspend fun search(query: String) = found
     }
 
     private fun group(
@@ -125,5 +126,55 @@ class AutoLibraryTest {
             assertEquals(2, index)
             assertEquals(listOf(9L), library.queueFor(9)!!.first.map { it.id })
             assertNull(library.queueFor(42))
+        }
+
+    private fun named(
+        id: Long,
+        name: String,
+        url: String = "http://h/$id",
+    ) = channel(id).copy(name = name, streamUrl = url)
+
+    @Test
+    fun `a spoken channel picks the closest name and queues the other results`() =
+        runTest {
+            val found = listOf(named(1, "La 1 HD"), named(2, "La 1"), named(3, "Antena 3"))
+            val (queue, index) = AutoLibrary(FakeCatalog(found = found)).bestMatch("la 1")!!
+
+            assertEquals(listOf(1L, 2L, 3L), queue.map { it.id })
+            assertEquals(1, index, "the exact name wins over the HD variant")
+        }
+
+    @Test
+    fun `without an exact name the one that starts like it wins, then the first result`() =
+        runTest {
+            val found = listOf(named(1, "Canal Sur"), named(2, "Cuatro HD"))
+            assertEquals(1, AutoLibrary(FakeCatalog(found = found)).bestMatch("cuatro")!!.second)
+            assertEquals(0, AutoLibrary(FakeCatalog(found = found)).bestMatch("deportes")!!.second)
+        }
+
+    @Test
+    fun `movies and series are not played by voice and nothing found is null`() =
+        runTest {
+            val found = listOf(named(1, "Mujer S01 E01", "http://h/series/u/p/1.mp4"))
+            assertNull(AutoLibrary(FakeCatalog(found = found)).bestMatch("mujer"))
+        }
+
+    @Test
+    fun `an empty request resumes the last channel watched`() =
+        runTest {
+            val library = AutoLibrary(FakeCatalog(recents = listOf(named(4, "Radio"), named(5, "Otra"))))
+            val (queue, index) = library.bestMatch("")!!
+
+            assertEquals(4L, queue[index].id)
+            assertNull(AutoLibrary(FakeCatalog()).bestMatch(" "))
+        }
+
+    @Test
+    fun `search results in the car are playable channels`() =
+        runTest {
+            val found = listOf(named(1, "La 1"), named(2, "Peli", "http://h/movie/u/p/2.mkv"))
+            val results = AutoLibrary(FakeCatalog(found = found)).search("la")
+
+            assertEquals(listOf("1"), results.map { it.mediaId })
         }
 }

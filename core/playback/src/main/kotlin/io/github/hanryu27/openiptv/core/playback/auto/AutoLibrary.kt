@@ -6,6 +6,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.session.MediaConstants
 import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.catalogKindOfUrl
+import io.github.hanryu27.openiptv.core.model.normalizeForSearch
 import javax.inject.Inject
 
 /**
@@ -75,6 +77,32 @@ class AutoLibrary
             val to = (index + QUEUE_SIDE + 1).coerceAtMost(list.size)
             return list.subList(from, to) to index - from
         }
+
+        /** Resultados de una búsqueda escrita o dictada en el coche, como lista de canales reproducibles. */
+        suspend fun search(query: String): List<MediaItem> = listed(SEARCH, liveResults(query))
+
+        /**
+         * Lo que reproduce "Pon <canal> en OpenIPTV" (REQ-AUTO-04): el canal más parecido a [query], con el resto de
+         * resultados como cola. Sin consulta (solo "Pon OpenIPTV") se reanuda el último canal visto. `null` si no hay
+         * ninguno.
+         */
+        suspend fun bestMatch(query: String): Pair<List<Channel>, Int>? {
+            if (query.isBlank()) return catalog.recents().takeIf { it.isNotEmpty() }?.let { it.take(QUEUE_SIDE) to 0 }
+            val results = liveResults(query).take(QUEUE_SIDE)
+            if (results.isEmpty()) return null
+            val wanted = query.normalizeForSearch()
+            val names = results.map { it.name.normalizeForSearch() }
+            val index =
+                names.indexOf(wanted).takeIf { it >= 0 }
+                    ?: names.indexOfFirst { it.startsWith(wanted) }.takeIf { it >= 0 }
+                    ?: names.indexOfFirst { wanted in it }.takeIf { it >= 0 }
+                    ?: 0
+            return results to index
+        }
+
+        /** Canales en directo que encuentra la búsqueda; las películas y series de las listas (D40) se quedan fuera. */
+        private suspend fun liveResults(query: String): List<Channel> =
+            catalog.search(query).filter { catalogKindOfUrl(it.streamUrl) == null }
 
         private suspend fun liveGroups(): List<String> {
             val marked = catalog.markedVodTitles()
@@ -161,6 +189,7 @@ class AutoLibrary
             const val RECENTS = "auto:recents"
             const val GROUPS = "auto:groups"
             const val GROUP_PREFIX = "auto:group:"
+            private const val SEARCH = "auto:search"
 
             /** Tope de canales por lista: Auto pagina, pero una lista de miles no se recorre al volante. */
             const val MAX_CHANNELS = 500

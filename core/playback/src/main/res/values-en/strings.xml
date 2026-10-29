@@ -5,6 +5,7 @@
     <string name="auto_favorites">Favorites</string>
     <string name="auto_recents">Recent</string>
     <string name="auto_groups">Groups</string>
+    <string name="auto_no_match">No channel like “%1$s”</string>
     <string name="track_unknown">Track %1$d</string>
     <string name="track_channels_mono">mono</string>
     <string name="track_channels_stereo">stereo</string>
