@@ -177,4 +177,25 @@ class AutoLibraryTest {
 
             assertEquals(listOf("1"), results.map { it.mediaId })
         }
+
+    @Test
+    fun `favorites and recents leave out movies, episodes and marked vod groups`() =
+        runTest {
+            val catalog =
+                FakeCatalog(
+                    favorites =
+                        listOf(
+                            named(1, "La 1"),
+                            named(2, "Mujer S01 E01", "http://h/series/u/p/2.mp4"),
+                            channel(3, group = "Marcado"),
+                        ),
+                    recents = listOf(named(4, "Peli", "http://h/movie/u/p/4.mkv"), named(5, "Radio")),
+                    marked = setOf("Marcado"),
+                )
+            val library = AutoLibrary(catalog)
+
+            assertEquals(listOf("1"), library.children(AutoLibrary.FAVORITES, labels, 0, 50)!!.map { it.mediaId })
+            assertEquals(listOf("5"), library.children(AutoLibrary.RECENTS, labels, 0, 50)!!.map { it.mediaId })
+            assertEquals(5L, library.bestMatch("")!!.let { (queue, index) -> queue[index].id })
+        }
 }

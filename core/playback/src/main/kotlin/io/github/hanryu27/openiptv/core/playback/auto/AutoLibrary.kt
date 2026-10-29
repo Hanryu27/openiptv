@@ -55,8 +55,8 @@ class AutoLibrary
                             folder(RECENTS, labels.recents),
                             folder(GROUPS, labels.groups),
                         ).take(rootLimit?.coerceAtLeast(1) ?: Int.MAX_VALUE)
-                    parentId == FAVORITES -> listed(parentId, catalog.favorites())
-                    parentId == RECENTS -> listed(parentId, catalog.recents())
+                    parentId == FAVORITES -> listed(parentId, live(catalog.favorites()))
+                    parentId == RECENTS -> listed(parentId, live(catalog.recents()))
                     parentId == GROUPS -> liveGroups().map { folder(GROUP_PREFIX + it, it.trim().ifEmpty { "—" }) }
                     parentId.startsWith(GROUP_PREFIX) ->
                         listed(parentId, catalog.channelsOf(parentId.removePrefix(GROUP_PREFIX)))
@@ -87,7 +87,12 @@ class AutoLibrary
          * ninguno.
          */
         suspend fun bestMatch(query: String): Pair<List<Channel>, Int>? {
-            if (query.isBlank()) return catalog.recents().takeIf { it.isNotEmpty() }?.let { it.take(QUEUE_SIDE) to 0 }
+            if (query.isBlank()) {
+                return live(catalog.recents()).takeIf { it.isNotEmpty() }?.let {
+                    it.take(QUEUE_SIDE) to
+                        0
+                }
+            }
             val results = liveResults(query).take(QUEUE_SIDE)
             if (results.isEmpty()) return null
             val wanted = query.normalizeForSearch()
@@ -100,9 +105,16 @@ class AutoLibrary
             return results to index
         }
 
-        /** Canales en directo que encuentra la búsqueda; las películas y series de las listas (D40) se quedan fuera. */
-        private suspend fun liveResults(query: String): List<Channel> =
-            catalog.search(query).filter { catalogKindOfUrl(it.streamUrl) == null }
+        private suspend fun liveResults(query: String): List<Channel> = live(catalog.search(query))
+
+        /**
+         * Solo canales en directo: en el coche no hay películas ni series (D40), ni siquiera si están en favoritos o
+         * en recientes. Cuenta como VOD lo que tiene URL de película o de serie y lo que está en un grupo marcado.
+         */
+        private suspend fun live(channels: List<Channel>): List<Channel> {
+            val marked = catalog.markedVodTitles()
+            return channels.filter { catalogKindOfUrl(it.streamUrl) == null && it.groupTitle !in marked }
+        }
 
         private suspend fun liveGroups(): List<String> {
             val marked = catalog.markedVodTitles()
