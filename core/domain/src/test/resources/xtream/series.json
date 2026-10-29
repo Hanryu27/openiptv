@@ -1,0 +1,5 @@
+[
+  {"num":1,"name":"Serie Uno","series_id":9001,"cover":"https://example.com/s1.jpg","plot":"Trama.","cast":"A, B","director":"","genre":"Comedia","releaseDate":"2020-01-01","last_modified":"1700000000","rating":"8","category_id":"20","backdrop_path":[]},
+  {"name":"Serie Dos","series_id":"9002","cover":"","release_date":"2018-03-03","category_id":21},
+  {"name":"Sin id"}
+]

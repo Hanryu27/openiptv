@@ -41,3 +41,66 @@ data class XtreamLiveStream(
     val hasArchive: Boolean,
     val archiveDays: Int?,
 )
+
+/** Película de `get_vod_streams`. */
+data class XtreamVodStream(
+    val streamId: Long,
+    val name: String,
+    val posterUrl: String?,
+    val categoryId: String?,
+    val rating: String?,
+    /** Extensión del contenedor (`mp4`, `mkv`...), necesaria para construir la URL de reproducción. */
+    val extension: String?,
+)
+
+/** Película de `get_vod_info`: la ficha. */
+data class XtreamVodInfo(
+    val streamId: Long?,
+    val name: String?,
+    val posterUrl: String?,
+    val backdropUrl: String?,
+    val plot: String?,
+    val cast: String?,
+    val director: String?,
+    val genre: String?,
+    val releaseDate: String?,
+    val duration: String?,
+    val rating: String?,
+    val extension: String?,
+)
+
+/** Serie de `get_series`. */
+data class XtreamSeries(
+    val seriesId: Long,
+    val name: String,
+    val coverUrl: String?,
+    val categoryId: String?,
+    val plot: String?,
+    val rating: String?,
+    val genre: String?,
+    val releaseDate: String?,
+)
+
+/** Episodio de `get_series_info`. */
+data class XtreamEpisode(
+    val id: Long,
+    val season: Int,
+    val number: Int,
+    val title: String,
+    val plot: String?,
+    val duration: String?,
+    val imageUrl: String?,
+    val extension: String?,
+)
+
+/** Respuesta de `get_series_info`: la ficha de la serie y todos sus episodios. */
+data class XtreamSeriesInfo(
+    val name: String?,
+    val coverUrl: String?,
+    val plot: String?,
+    val cast: String?,
+    val genre: String?,
+    val releaseDate: String?,
+    val rating: String?,
+    val episodes: List<XtreamEpisode>,
+)

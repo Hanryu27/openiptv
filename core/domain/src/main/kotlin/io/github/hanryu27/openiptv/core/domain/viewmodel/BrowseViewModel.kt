@@ -3,6 +3,7 @@ package io.github.hanryu27.openiptv.core.domain.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.hanryu27.openiptv.core.domain.usecase.CinemaGroupsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupsUseCase
@@ -47,8 +48,11 @@ data class BrowseUiState(
     /** Resultados de la búsqueda, o `null` si no se está buscando. */
     val results: List<Channel>? = null,
     val favorites: Set<ChannelRef> = emptySet(),
+    /** Títulos de grupo marcados para verse en Cine. */
+    val cinemaTitles: Set<String> = emptySet(),
 )
 
+@Suppress("LongParameterList")
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class BrowseViewModel
@@ -61,6 +65,7 @@ class BrowseViewModel
         searchChannels: SearchChannelsUseCase,
         observeFavoriteRefs: ObserveFavoriteRefsUseCase,
         observeNowNext: ObserveNowNextUseCase,
+        private val cinemaGroups: CinemaGroupsUseCase,
         private val selectSource: SelectSourceUseCase,
         private val setGroupHidden: SetGroupHiddenUseCase,
         private val toggleFavorite: ToggleFavoriteUseCase,
@@ -83,8 +88,13 @@ class BrowseViewModel
         private val catalogue: Flow<BrowseUiState> =
             combine(observeSources(), selected) { sources, id -> sources to id }
                 .flatMapLatest { (sources, id) ->
-                    observeGroups(id).map { groups ->
-                        BrowseUiState(sources = sources, selectedSourceId = id, groups = groups)
+                    combine(observeGroups(id), cinemaGroups.observe()) { groups, marked ->
+                        BrowseUiState(
+                            sources = sources,
+                            selectedSourceId = id,
+                            groups = groups,
+                            cinemaTitles = marked.mapTo(HashSet()) { it.title },
+                        )
                     }
                 }
 
@@ -152,6 +162,15 @@ class BrowseViewModel
         ) {
             val sourceId = state.value.selectedSourceId
             viewModelScope.launch { setGroupHidden.invoke(sourceId, group.title, hidden) }
+        }
+
+        /** Muestra u oculta [group] en la pestaña Cine aunque sus URLs no sean de película (D40). */
+        fun setGroupInCinema(
+            group: ChannelGroup,
+            shown: Boolean,
+        ) {
+            val sourceId = state.value.selectedSourceId
+            viewModelScope.launch { cinemaGroups.set(sourceId, group.title, shown) }
         }
 
         fun toggleFavorite(channel: Channel) {

@@ -126,6 +126,30 @@ interface ChannelDao {
         limit: Int,
     ): Flow<List<ChannelEntity>>
 
+    /** Grupos visibles de [sourceId] con el número de canales de película y de serie (URL `/movie/` o `/series/`). */
+    @Query(
+        """
+        SELECT c.groupTitle AS title,
+               SUM(c.streamUrl LIKE '%/movie/%') AS movies,
+               SUM(c.streamUrl LIKE '%/series/%') AS series,
+               COUNT(*) AS total
+        FROM channels c
+        WHERE c.sourceId = :sourceId
+          AND NOT EXISTS (
+            SELECT 1 FROM groups g WHERE g.sourceId = c.sourceId AND g.title = c.groupTitle AND g.hidden = 1
+          )
+        GROUP BY c.groupTitle
+        ORDER BY MIN(c.sortIndex)
+        """,
+    )
+    suspend fun videoGroups(sourceId: Long): List<VideoGroupRow>
+
+    @Query("SELECT * FROM channels WHERE sourceId = :sourceId AND groupTitle IN (:groups) ORDER BY sortIndex")
+    suspend fun inGroups(
+        sourceId: Long,
+        groups: List<String>,
+    ): List<ChannelEntity>
+
     @Query("SELECT COUNT(*) FROM channels WHERE sourceId = :sourceId")
     suspend fun countBySource(sourceId: Long): Int
 
@@ -144,6 +168,9 @@ interface ChannelDao {
 
 @Dao
 interface GroupDao {
+    @Query("SELECT sourceId FROM groups WHERE title = :title")
+    suspend fun sourcesWithGroup(title: String): List<Long>
+
     @Query("SELECT title FROM groups WHERE sourceId = :sourceId AND hidden = 1")
     suspend fun hiddenTitles(sourceId: Long): List<String>
 
@@ -156,7 +183,9 @@ interface GroupDao {
     @Query(
         """
         SELECT g.sourceId, g.title, g.sortIndex, g.hidden,
-               (SELECT COUNT(*) FROM channels c WHERE c.sourceId = g.sourceId AND c.groupTitle = g.title) AS channelCount
+               (SELECT COUNT(*) FROM channels c WHERE c.sourceId = g.sourceId AND c.groupTitle = g.title) AS channelCount,
+               (SELECT COUNT(*) FROM channels c WHERE c.sourceId = g.sourceId AND c.groupTitle = g.title
+                  AND (c.streamUrl LIKE '%/movie/%' OR c.streamUrl LIKE '%/series/%')) AS videoCount
         FROM groups g
         WHERE (:sourceId IS NULL OR g.sourceId = :sourceId)
         ORDER BY g.sourceId, g.sortIndex

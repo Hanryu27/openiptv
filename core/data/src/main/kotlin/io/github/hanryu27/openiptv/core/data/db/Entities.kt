@@ -187,6 +187,14 @@ data class ProgrammeEntity(
     val category: String? = null,
 )
 
+/** Un grupo de una lista con cuántos de sus canales tienen URL de película o de serie. */
+data class VideoGroupRow(
+    val title: String,
+    val movies: Int,
+    val series: Int,
+    val total: Int,
+)
+
 /** Fila de grupo con su número de canales. */
 data class GroupRow(
     val sourceId: Long,
@@ -194,6 +202,7 @@ data class GroupRow(
     val sortIndex: Int,
     val hidden: Boolean,
     val channelCount: Int,
+    val videoCount: Int,
 )
 
 /** Lo que hace falta de un canal para emparejarlo con la guía. */

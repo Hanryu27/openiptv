@@ -13,14 +13,17 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.PlaybackState
+import io.github.hanryu27.openiptv.core.model.VodRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.guava.await
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -75,6 +78,7 @@ class MediaControllerPlaybackController
                 }
                 controller = connected
                 connected.addListener(listener)
+                startProgressTicker()
                 _player.value = connected
                 refresh()
             }
@@ -102,6 +106,39 @@ class MediaControllerPlaybackController
                 c.prepare()
                 c.play()
             }
+        }
+
+        override fun playVod(
+            requests: List<VodRequest>,
+            startIndex: Int,
+        ) {
+            if (requests.isEmpty()) return
+            window = null
+            _queue.value = emptyList()
+            withController { c ->
+                c.setMediaItems(
+                    requests.map(ChannelMediaItems::request),
+                    startIndex.coerceIn(requests.indices),
+                    C.TIME_UNSET,
+                )
+                c.prepare()
+                c.play()
+            }
+        }
+
+        override fun seekTo(positionMs: Long) = withController { c -> seek(c, positionMs) }
+
+        override fun seekBy(deltaMs: Long) = withController { c -> seek(c, c.currentPosition + deltaMs) }
+
+        /** Salta dentro de lo que suena sin pasarse del final (un salto justo al final cambia de episodio). */
+        private fun seek(
+            c: MediaController,
+            positionMs: Long,
+        ) {
+            if (!c.isCurrentMediaItemSeekable) return
+            val duration = c.duration
+            val limit = if (duration == C.TIME_UNSET) Long.MAX_VALUE else (duration - END_MARGIN_MS).coerceAtLeast(0)
+            c.seekTo(positionMs.coerceIn(0, limit))
         }
 
         override fun togglePlayPause() =
@@ -185,6 +222,11 @@ class MediaControllerPlaybackController
             }
         }
 
+        private companion object {
+            const val PROGRESS_MS = 500L
+            const val END_MARGIN_MS = 1_000L
+        }
+
         private fun clear() {
             future = null
             controller = null
@@ -222,7 +264,37 @@ class MediaControllerPlaybackController
                     audioTracks = c.currentTracks.options(context, C.TRACK_TYPE_AUDIO),
                     textTracks = c.currentTracks.options(context, C.TRACK_TYPE_TEXT),
                     textEnabled = C.TRACK_TYPE_TEXT !in disabled,
+                    isVod = VodRequest.isVod(c.currentMediaItem?.mediaId) || c.isFiniteVideo(),
+                    title =
+                        c.currentMediaItem
+                            ?.mediaMetadata
+                            ?.title
+                            ?.toString(),
+                    positionMs = c.currentPosition.coerceAtLeast(0),
+                    durationMs = c.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: 0,
                 )
+            }
+        }
+
+        /**
+         * Un canal de lista que es en realidad una película (D40): no es directo, se puede mover y tiene duración, así
+         * que se le ofrecen los controles de vídeo a la carta.
+         */
+        private fun MediaController.isFiniteVideo() =
+            currentMediaItem != null &&
+                !isCurrentMediaItemLive &&
+                isCurrentMediaItemSeekable &&
+                duration > 0 &&
+                duration != C.TIME_UNSET
+
+        /** Mientras suena un título con duración, la posición avanza sin eventos: se refresca cada medio segundo. */
+        private fun startProgressTicker() {
+            scope.launch {
+                while (isActive) {
+                    delay(PROGRESS_MS)
+                    val c = controller ?: continue
+                    if (_state.value.isVod && c.isPlaying) refresh()
+                }
             }
         }
     }

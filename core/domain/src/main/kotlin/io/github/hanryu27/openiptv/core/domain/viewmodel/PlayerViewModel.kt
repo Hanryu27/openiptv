@@ -40,6 +40,7 @@ data class PlayerUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("TooManyFunctions") // Un método por orden del reproductor: es su API hacia las pantallas.
 @HiltViewModel
 class PlayerViewModel
     @Inject
@@ -98,6 +99,11 @@ class PlayerViewModel
         }
 
         fun togglePlayPause() = playback.togglePlayPause()
+
+        /** Avanza o retrocede [deltaMs] en películas y episodios. */
+        fun seekBy(deltaMs: Long) = playback.seekBy(deltaMs)
+
+        fun seekTo(positionMs: Long) = playback.seekTo(positionMs)
 
         fun next() = playback.next()
 

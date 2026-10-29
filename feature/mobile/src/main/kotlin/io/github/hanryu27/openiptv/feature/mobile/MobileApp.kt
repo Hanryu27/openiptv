@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tv
@@ -26,8 +27,12 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogItem
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.ui.navigation.popKeepingRoot
+import io.github.hanryu27.openiptv.feature.mobile.catalog.CatalogTab
+import io.github.hanryu27.openiptv.feature.mobile.catalog.MovieDetailScreen
+import io.github.hanryu27.openiptv.feature.mobile.catalog.SeriesDetailScreen
 import io.github.hanryu27.openiptv.feature.mobile.channels.ChannelsTab
 import io.github.hanryu27.openiptv.feature.mobile.favorites.FavoritesTab
 import io.github.hanryu27.openiptv.feature.mobile.guide.GuideTab
@@ -52,12 +57,32 @@ private data class SourceEditor(
     val fileLabel: String? = null,
 ) : NavKey
 
+/** Ficha de una película o de una serie de un catálogo Xtream (F4b); lleva lo que la lista ya sabía. */
+@Serializable
+private data class MovieDetail(
+    val sourceId: Long,
+    val id: Long,
+    val title: String,
+    val imageUrl: String?,
+    val extension: String?,
+) : NavKey
+
+@Serializable
+private data class SeriesDetail(
+    val sourceId: Long,
+    val id: Long,
+    val title: String,
+    val imageUrl: String?,
+    val genre: String?,
+) : NavKey
+
 private enum class HomeTab(
     val icon: ImageVector,
     val label: Int,
 ) {
     CHANNELS(Icons.Filled.Tv, R.string.tab_channels),
     GUIDE(Icons.Filled.CalendarMonth, R.string.tab_guide),
+    CINEMA(Icons.Filled.Movie, R.string.tab_cinema),
     FAVORITES(Icons.Filled.Star, R.string.tab_favorites),
     RECENTS(Icons.Filled.History, R.string.tab_recents),
     SOURCES(Icons.Filled.Storage, R.string.tab_sources),
@@ -80,6 +105,12 @@ fun MobileApp() {
                 entry<Home> {
                     HomeScreen(
                         onOpenPlayer = { backStack.add(Player) },
+                        onOpenMovie = { sourceId, item ->
+                            backStack.add(MovieDetail(sourceId, item.id, item.title, item.imageUrl, item.extension))
+                        },
+                        onOpenSeries = { sourceId, item ->
+                            backStack.add(SeriesDetail(sourceId, item.id, item.title, item.imageUrl, item.subtitle))
+                        },
                         onAddUrl = { backStack.add(SourceEditor(null, SourceType.M3U_URL)) },
                         onAddXtream = { backStack.add(SourceEditor(null, SourceType.XTREAM)) },
                         onAddFile = {
@@ -100,6 +131,22 @@ fun MobileApp() {
                         onClose = { backStack.popKeepingRoot() },
                     )
                 }
+                entry<MovieDetail> { key ->
+                    MovieDetailScreen(
+                        sourceId = key.sourceId,
+                        item = CatalogItem(key.id, key.title, key.imageUrl, null, key.extension),
+                        onPlay = { backStack.add(Player) },
+                        onClose = { backStack.popKeepingRoot() },
+                    )
+                }
+                entry<SeriesDetail> { key ->
+                    SeriesDetailScreen(
+                        sourceId = key.sourceId,
+                        item = CatalogItem(key.id, key.title, key.imageUrl, key.genre),
+                        onPlay = { backStack.add(Player) },
+                        onClose = { backStack.popKeepingRoot() },
+                    )
+                }
                 entry<Player> {
                     PlayerScreen(onClose = { backStack.popKeepingRoot() })
                 }
@@ -110,6 +157,8 @@ fun MobileApp() {
 @Composable
 private fun HomeScreen(
     onOpenPlayer: () -> Unit,
+    onOpenMovie: (Long, CatalogItem) -> Unit,
+    onOpenSeries: (Long, CatalogItem) -> Unit,
     onAddUrl: () -> Unit,
     onAddXtream: () -> Unit,
     onAddFile: (String, String) -> Unit,
@@ -135,6 +184,12 @@ private fun HomeScreen(
             when (tab) {
                 HomeTab.CHANNELS -> ChannelsTab(onOpenPlayer = onOpenPlayer, onAddSource = { tab = HomeTab.SOURCES })
                 HomeTab.GUIDE -> GuideTab(onOpenPlayer = onOpenPlayer)
+                HomeTab.CINEMA ->
+                    CatalogTab(
+                        onOpenMovie = onOpenMovie,
+                        onOpenSeries = onOpenSeries,
+                        onOpenPlayer = onOpenPlayer,
+                    )
                 HomeTab.FAVORITES -> FavoritesTab(onOpenPlayer = onOpenPlayer)
                 HomeTab.RECENTS -> RecentsTab(onOpenPlayer = onOpenPlayer)
                 HomeTab.SOURCES ->

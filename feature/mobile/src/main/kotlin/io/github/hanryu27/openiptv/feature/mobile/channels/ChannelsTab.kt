@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Tv
@@ -187,6 +191,8 @@ fun ChannelsTab(
                         managing = managing,
                         onOpen = viewModel::openGroup,
                         onToggleHidden = viewModel::setGroupHidden,
+                        cinemaTitles = state.cinemaTitles,
+                        onToggleCinema = viewModel::setGroupInCinema,
                     )
             }
         }
@@ -257,6 +263,8 @@ private fun GroupList(
     managing: Boolean,
     onOpen: (String) -> Unit,
     onToggleHidden: (ChannelGroup, Boolean) -> Unit,
+    cinemaTitles: Set<String>,
+    onToggleCinema: (ChannelGroup, Boolean) -> Unit,
 ) {
     val visible = if (managing) groups else groups.filterNot { it.hidden }
     if (visible.isEmpty()) {
@@ -267,54 +275,109 @@ private fun GroupList(
         )
         return
     }
+    // Los grupos de vídeo a la carta van al final, plegados bajo «Canales VOD» (se despliegan solos al gestionarlos).
+    val (vod, live) = visible.partition { it.isVod(cinemaTitles) }
+    var vodOpen by rememberSaveable { mutableStateOf(false) }
+    val showVod = vodOpen || managing
     LazyColumn(Modifier.fillMaxSize()) {
-        items(visible, key = { "${it.sourceId}/${it.title}" }) { group ->
-            ListItem(
-                modifier = Modifier.clickable(enabled = !managing) { onOpen(group.title) },
-                headlineContent = {
-                    Text(
-                        groupDisplayName(group.title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                supportingContent = {
-                    Text(pluralStringResource(R.plurals.channels_group_count, group.channelCount, group.channelCount))
-                },
-                trailingContent =
-                    if (managing) {
-                        {
-                            IconButton(onClick = { onToggleHidden(group, !group.hidden) }) {
-                                Icon(
-                                    imageVector =
-                                        if (group.hidden) {
-                                            Icons.Filled.VisibilityOff
-                                        } else {
-                                            Icons.Outlined.Visibility
-                                        },
-                                    contentDescription =
-                                        stringResource(
-                                            if (group.hidden) {
-                                                R.string.channels_show_group
-                                            } else {
-                                                R.string.channels_hide_group
-                                            },
-                                        ),
-                                )
-                            }
-                        }
-                    } else {
-                        null
+        items(live, key = { "${it.sourceId}/${it.title}" }) { group ->
+            GroupRow(group, managing, cinemaTitles, onOpen, onToggleHidden, onToggleCinema)
+        }
+        if (vod.isNotEmpty()) {
+            item(key = "vod-header") {
+                ListItem(
+                    modifier = Modifier.clickable(enabled = !managing) { vodOpen = !vodOpen },
+                    headlineContent = { Text(stringResource(R.string.channels_vod_section)) },
+                    supportingContent = {
+                        Text(pluralStringResource(R.plurals.channels_vod_group_count, vod.size, vod.size))
                     },
-                colors =
-                    if (group.hidden) {
-                        ListItemDefaults.colors(headlineColor = MaterialTheme.colorScheme.outline)
-                    } else {
-                        ListItemDefaults.colors()
+                    trailingContent = {
+                        Icon(
+                            if (showVod) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                            contentDescription =
+                                stringResource(
+                                    if (showVod) R.string.channels_vod_collapse else R.string.channels_vod_expand,
+                                ),
+                        )
                     },
-            )
+                )
+            }
+            if (showVod) {
+                items(vod, key = { "${it.sourceId}/${it.title}" }) { group ->
+                    GroupRow(group, managing, cinemaTitles, onOpen, onToggleHidden, onToggleCinema)
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun GroupRow(
+    group: ChannelGroup,
+    managing: Boolean,
+    cinemaTitles: Set<String>,
+    onOpen: (String) -> Unit,
+    onToggleHidden: (ChannelGroup, Boolean) -> Unit,
+    onToggleCinema: (ChannelGroup, Boolean) -> Unit,
+) {
+    ListItem(
+        modifier = Modifier.clickable(enabled = !managing) { onOpen(group.title) },
+        headlineContent = {
+            Text(
+                groupDisplayName(group.title),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = {
+            Text(pluralStringResource(R.plurals.channels_group_count, group.channelCount, group.channelCount))
+        },
+        trailingContent =
+            if (managing) {
+                {
+                    Row {
+                        val inCinema = group.title in cinemaTitles
+                        IconButton(onClick = { onToggleCinema(group, !inCinema) }) {
+                            Icon(
+                                imageVector = Icons.Filled.Movie,
+                                contentDescription =
+                                    stringResource(
+                                        if (inCinema) R.string.channels_remove_cinema else R.string.channels_add_cinema,
+                                    ),
+                                tint =
+                                    if (inCinema || group.videoCount > 0) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.outline
+                                    },
+                            )
+                        }
+                        IconButton(onClick = { onToggleHidden(group, !group.hidden) }) {
+                            Icon(
+                                imageVector =
+                                    if (group.hidden) Icons.Filled.VisibilityOff else Icons.Outlined.Visibility,
+                                contentDescription =
+                                    stringResource(
+                                        if (group.hidden) {
+                                            R.string.channels_show_group
+                                        } else {
+                                            R.string.channels_hide_group
+                                        },
+                                    ),
+                            )
+                        }
+                    }
+                }
+            } else {
+                null
+            },
+        colors =
+            if (group.hidden) {
+                ListItemDefaults.colors(headlineColor = MaterialTheme.colorScheme.outline)
+            } else {
+                ListItemDefaults.colors()
+            },
+    )
 }
 
 @Composable

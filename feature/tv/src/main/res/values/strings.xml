@@ -60,6 +60,11 @@
     <string name="tv_recents_empty">Aquí aparecerán los últimos canales que veas.</string>
     <string name="tv_favorite_add">Añadir a favoritos</string>
     <string name="tv_favorite_remove">Quitar de favoritos</string>
+    <string name="tv_channels_vod_section">Canales VOD</string>
+    <plurals name="tv_channels_vod_group_count">
+        <item quantity="one">%1$d grupo</item>
+        <item quantity="other">%1$d grupos</item>
+    </plurals>
     <plurals name="tv_channels_group_count">
         <item quantity="one">%1$d canal</item>
         <item quantity="other">%1$d canales</item>
@@ -93,4 +98,29 @@
     <string name="tv_guide_no_programmes">Sin datos de guía</string>
     <string name="tv_guide_time_range">%1$s – %2$s</string>
     <string name="tv_player_next">A continuación, %1$s · %2$s</string>
+    <string name="tv_player_vod_hint">Izquierda y derecha: ±10 s · OK: pausa · Arriba y abajo: episodio siguiente o anterior</string>
+
+    <!-- Películas y series de Xtream (F4b) -->
+    <string name="tv_nav_movies">Películas</string>
+    <string name="tv_nav_series">Series</string>
+    <string name="tv_catalog_movies">Películas</string>
+    <string name="tv_catalog_series">Series</string>
+    <string name="tv_catalog_all">Todas</string>
+    <string name="tv_catalog_uncategorized">Sin categoría</string>
+    <string name="tv_catalog_search">Buscar</string>
+    <string name="tv_catalog_search_active">Búsqueda: %1$s</string>
+    <plurals name="tv_catalog_episode_count">
+        <item quantity="one">%d episodio</item>
+        <item quantity="other">%d episodios</item>
+    </plurals>
+    <string name="tv_catalog_no_account">Añade una cuenta Xtream Codes en Fuentes, o una lista con películas y series, para verlas aquí.</string>
+    <string name="tv_catalog_error">No se pudo cargar el catálogo: %1$s</string>
+    <string name="tv_catalog_empty">No hay títulos en esta categoría.</string>
+    <string name="tv_catalog_loading">Cargando…</string>
+    <string name="tv_retry">Reintentar</string>
+    <string name="tv_detail_play">Ver</string>
+    <string name="tv_detail_cast">Reparto: %1$s</string>
+    <string name="tv_detail_director">Dirección: %1$s</string>
+    <string name="tv_detail_season">Temporada %1$d</string>
+    <string name="tv_detail_episode">Episodio %1$d</string>
 </resources>

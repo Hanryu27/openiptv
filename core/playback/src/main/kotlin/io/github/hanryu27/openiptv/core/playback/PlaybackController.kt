@@ -3,6 +3,7 @@ package io.github.hanryu27.openiptv.core.playback
 import androidx.media3.common.Player
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.PlaybackState
+import io.github.hanryu27.openiptv.core.model.VodRequest
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -33,6 +34,21 @@ interface PlaybackController {
         channels: List<Channel>,
         startIndex: Int,
     )
+
+    /**
+     * Reproduce películas o episodios de un catálogo Xtream (F4b): [requests] es la cola (p. ej. los episodios de una
+     * serie) y se empieza por [startIndex]. La UI solo envía qué se quiere ver; el servicio construye la URL.
+     */
+    fun playVod(
+        requests: List<VodRequest>,
+        startIndex: Int,
+    )
+
+    /** Salta a [positionMs] dentro de lo que suena (películas y episodios). */
+    fun seekTo(positionMs: Long)
+
+    /** Avanza o retrocede [deltaMs] (negativo para retroceder) sin salirse del contenido. */
+    fun seekBy(deltaMs: Long)
 
     fun togglePlayPause()
 

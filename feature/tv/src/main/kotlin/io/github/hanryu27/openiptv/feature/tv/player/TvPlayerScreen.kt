@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,8 +55,10 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.EpgProgramme
 import io.github.hanryu27.openiptv.core.model.NowNext
+import io.github.hanryu27.openiptv.core.model.PlaybackState
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
 import io.github.hanryu27.openiptv.core.ui.components.formatClock
+import io.github.hanryu27.openiptv.core.ui.components.formatDuration
 import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.tv.R
@@ -89,6 +93,8 @@ fun TvPlayerScreen(
     var listOpen by remember { mutableStateOf(false) }
     var tracksOpen by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
+    // Se incrementa con cada tecla en una película o episodio: muestra la barra de posición unos segundos.
+    var vodActivity by remember { mutableLongStateOf(0L) }
     val failed = playback.failure != null
 
     fun leave() {
@@ -107,8 +113,9 @@ fun TvPlayerScreen(
     }
 
     // Sin canal en cola (p. ej. al restaurar tras cerrarse el proceso) no hay nada que mostrar.
-    LaunchedEffect(playback.connected, playback.channelId) {
-        if (!leaving && playback.connected && playback.channelId == null) {
+    LaunchedEffect(playback.connected, playback.channelId, playback.isVod) {
+        val nothingPlaying = playback.connected && playback.channelId == null && !playback.isVod
+        if (!leaving && nothingPlaying) {
             delay(NO_CHANNEL_GRACE_MS)
             if (!leaving) onClose()
         }
@@ -127,7 +134,12 @@ fun TvPlayerScreen(
                 .onPreviewKeyEvent { event ->
                     val overlayActive = listOpen || failed || tracksOpen
                     if (overlayActive || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    handleKey(event.key, viewModel, openList = { listOpen = true })
+                    if (playback.isVod) {
+                        vodActivity++
+                        handleVodKey(event.key, viewModel)
+                    } else {
+                        handleKey(event.key, viewModel, openList = { listOpen = true })
+                    }
                 },
     ) {
         player?.let {
@@ -138,6 +150,8 @@ fun TvPlayerScreen(
                 contentScale = ContentScale.Fit,
             )
         }
+
+        if (playback.isVod) VodOverlay(playback.title.orEmpty(), playback, vodActivity)
 
         ChannelBanner(
             state.channel,
@@ -172,6 +186,87 @@ fun TvPlayerScreen(
 }
 
 private const val NO_CHANNEL_GRACE_MS = 500L
+
+/** Cuánto se avanza o retrocede con las flechas en una película o un episodio. */
+private const val SEEK_MS = 10_000L
+
+/** Teclas con una película o un episodio: izquierda y derecha saltan, OK pausa, arriba y abajo cambian de episodio. */
+private fun handleVodKey(
+    key: Key,
+    viewModel: PlayerViewModel,
+): Boolean =
+    when (key) {
+        Key.DirectionLeft, Key.MediaRewind -> {
+            viewModel.seekBy(-SEEK_MS)
+            true
+        }
+        Key.DirectionRight, Key.MediaFastForward -> {
+            viewModel.seekBy(SEEK_MS)
+            true
+        }
+        Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.MediaPlayPause, Key.MediaPlay, Key.MediaPause -> {
+            viewModel.togglePlayPause()
+            true
+        }
+        Key.DirectionUp, Key.ChannelUp, Key.MediaNext -> {
+            viewModel.next()
+            true
+        }
+        Key.DirectionDown, Key.ChannelDown, Key.MediaPrevious -> {
+            viewModel.previous()
+            true
+        }
+        else -> false
+    }
+
+/** Título y barra de posición de una película o un episodio; se muestran al pulsar teclas o mientras está en pausa. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun VodOverlay(
+    title: String,
+    playback: PlaybackState,
+    activity: Long,
+) {
+    var recent by remember { mutableStateOf(true) }
+    LaunchedEffect(activity, title) {
+        recent = true
+        delay(BANNER_MILLIS)
+        recent = false
+    }
+    if (!recent && playback.isPlaying) return
+    Box(Modifier.fillMaxSize().padding(48.dp), contentAlignment = Alignment.BottomStart) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            colors = SurfaceDefaults.colors(containerColor = Color.Black.copy(alpha = 0.75f)),
+        ) {
+            Column(
+                Modifier.padding(horizontal = 24.dp, vertical = 16.dp).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                )
+                if (playback.durationMs > 0) {
+                    TvProgressBar(playback.positionMs.toFloat() / playback.durationMs)
+                    Text(
+                        "${formatDuration(playback.positionMs)} / ${formatDuration(playback.durationMs)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.8f),
+                    )
+                }
+                Text(
+                    stringResource(R.string.tv_player_vod_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.6f),
+                )
+            }
+        }
+    }
+}
 
 /** Teclas del mando con el reproductor a la vista; devuelve `true` si la tecla se ha consumido. */
 private fun handleKey(

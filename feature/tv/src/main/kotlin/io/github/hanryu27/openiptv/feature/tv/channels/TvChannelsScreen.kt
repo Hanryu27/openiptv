@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -117,7 +120,13 @@ fun TvChannelsScreen(
             }
             else ->
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    GroupList(groups, state.openGroup, onOpen = viewModel::openGroup, modifier = Modifier.width(360.dp))
+                    GroupList(
+                        groups,
+                        state.openGroup,
+                        state.cinemaTitles,
+                        onOpen = viewModel::openGroup,
+                        modifier = Modifier.width(360.dp),
+                    )
                     if (state.groupChannels.isEmpty()) {
                         Text(stringResource(R.string.tv_channels_empty), style = MaterialTheme.typography.bodyLarge)
                     } else {
@@ -193,38 +202,82 @@ private fun TopBar(
 private fun GroupList(
     groups: List<io.github.hanryu27.openiptv.core.model.ChannelGroup>,
     openGroup: String?,
+    cinemaTitles: Set<String>,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(groups.isEmpty()) { if (groups.isNotEmpty()) runCatching { firstFocus.requestFocus() } }
+    // Los grupos de vídeo a la carta van al final, plegados bajo «Canales VOD» (D40).
+    val (vod, live) = groups.partition { it.isVod(cinemaTitles) }
+    // Si el grupo abierto es de VOD la sección ya está desplegada.
+    var vodOpen by remember { mutableStateOf(false) }
+    val showVod = vodOpen || vod.any { it.title == openGroup }
     LazyColumn(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        itemsIndexed(groups, key = { _, group -> "${group.sourceId}/${group.title}" }) { index, group ->
-            ListItem(
-                selected = group.title == openGroup,
-                onClick = { focusManager.moveFocus(FocusDirection.Right) },
-                modifier =
-                    Modifier
-                        .let { if (index == 0) it.focusRequester(firstFocus) else it }
-                        // El grupo enfocado es el abierto: se ven sus canales sin tener que pulsar OK.
-                        .onFocusChanged { if (it.isFocused) onOpen(group.title) },
-                headlineContent = {
-                    Text(
-                        groupDisplayName(group.title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                supportingContent = {
-                    Text(
-                        pluralStringResource(R.plurals.tv_channels_group_count, group.channelCount, group.channelCount),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                },
-            )
+        itemsIndexed(live, key = { _, group -> "${group.sourceId}/${group.title}" }) { index, group ->
+            GroupItem(group, group.title == openGroup, onOpen, focusManager, if (index == 0) firstFocus else null)
+        }
+        if (vod.isNotEmpty()) {
+            item(key = "vod-header") {
+                ListItem(
+                    selected = false,
+                    onClick = { vodOpen = !vodOpen },
+                    modifier = if (live.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier,
+                    headlineContent = { Text(stringResource(R.string.tv_channels_vod_section)) },
+                    supportingContent = {
+                        Text(
+                            pluralStringResource(R.plurals.tv_channels_vod_group_count, vod.size, vod.size),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    },
+                    trailingContent = {
+                        Icon(
+                            if (showVod) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                            contentDescription = null,
+                        )
+                    },
+                )
+            }
+            if (showVod) {
+                itemsIndexed(vod, key = { _, group -> "${group.sourceId}/${group.title}" }) { _, group ->
+                    GroupItem(group, group.title == openGroup, onOpen, focusManager, null)
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun GroupItem(
+    group: io.github.hanryu27.openiptv.core.model.ChannelGroup,
+    selected: Boolean,
+    onOpen: (String) -> Unit,
+    focusManager: FocusManager,
+    firstFocus: FocusRequester?,
+) {
+    ListItem(
+        selected = selected,
+        onClick = { focusManager.moveFocus(FocusDirection.Right) },
+        modifier =
+            Modifier
+                .let { if (firstFocus != null) it.focusRequester(firstFocus) else it }
+                // El grupo enfocado es el abierto: se ven sus canales sin tener que pulsar OK.
+                .onFocusChanged { if (it.isFocused) onOpen(group.title) },
+        headlineContent = {
+            Text(
+                groupDisplayName(group.title),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = {
+            Text(
+                pluralStringResource(R.plurals.tv_channels_group_count, group.channelCount, group.channelCount),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+    )
 }
 
 @Composable

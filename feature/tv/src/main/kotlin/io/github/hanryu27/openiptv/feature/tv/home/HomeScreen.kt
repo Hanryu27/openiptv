@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +37,10 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.NavigationDrawer
 import androidx.tv.material3.NavigationDrawerItem
 import androidx.tv.material3.Text
+import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogItem
+import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.feature.tv.R
+import io.github.hanryu27.openiptv.feature.tv.catalog.TvCatalogScreen
 import io.github.hanryu27.openiptv.feature.tv.channels.TvChannelsScreen
 import io.github.hanryu27.openiptv.feature.tv.favorites.TvFavoritesScreen
 import io.github.hanryu27.openiptv.feature.tv.guide.TvGuideScreen
@@ -48,6 +53,8 @@ private enum class Section(
 ) {
     CHANNELS(Icons.Filled.Tv, R.string.tv_nav_channels),
     GUIDE(Icons.Filled.CalendarMonth, R.string.tv_nav_guide),
+    MOVIES(Icons.Filled.Movie, R.string.tv_nav_movies),
+    SERIES(Icons.Filled.VideoLibrary, R.string.tv_nav_series),
     FAVORITES(Icons.Filled.Star, R.string.tv_nav_favorites),
     RECENTS(Icons.Filled.History, R.string.tv_nav_recents),
     SOURCES(Icons.Filled.Storage, R.string.tv_nav_sources),
@@ -58,6 +65,8 @@ private enum class Section(
 @Composable
 fun HomeScreen(
     onOpenPlayer: () -> Unit,
+    onOpenMovie: (Long, CatalogItem) -> Unit,
+    onOpenSeries: (Long, CatalogItem) -> Unit,
     onAddUrl: () -> Unit,
     onAddXtream: () -> Unit,
     onAddFile: (uri: String, label: String) -> Unit,
@@ -99,6 +108,8 @@ fun HomeScreen(
             when (section) {
                 Section.CHANNELS -> TvChannelsScreen(onOpenPlayer = onOpenPlayer)
                 Section.GUIDE -> TvGuideScreen(onOpenPlayer = onOpenPlayer)
+                Section.MOVIES -> TvCatalogScreen(CatalogKind.MOVIES, onOpenMovie, onOpenSeries, onOpenPlayer)
+                Section.SERIES -> TvCatalogScreen(CatalogKind.SERIES, onOpenMovie, onOpenSeries, onOpenPlayer)
                 Section.FAVORITES -> TvFavoritesScreen(onOpenPlayer = onOpenPlayer)
                 Section.RECENTS -> TvRecentsScreen(onOpenPlayer = onOpenPlayer)
                 Section.SOURCES ->

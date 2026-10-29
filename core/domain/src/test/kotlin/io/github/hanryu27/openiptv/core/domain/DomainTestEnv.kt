@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.media3.common.Player
 import androidx.room.Room
 import io.github.hanryu27.openiptv.core.data.backup.BackupRepository
+import io.github.hanryu27.openiptv.core.data.catalog.ListVideosRepository
+import io.github.hanryu27.openiptv.core.data.catalog.XtreamCatalogRepository
 import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.EpgChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.GroupEntity
@@ -28,12 +30,15 @@ import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
 import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.CinemaGroupsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.DeleteSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ExportBackupUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.GetProgrammesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.GetSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.HasSourcePasswordUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ImportBackupUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.LoadCatalogUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.LoadListVideosUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveChannelUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoritesUseCase
@@ -45,6 +50,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.ObserveNowNextUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.PlayVodUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.RefreshGuideUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.RefreshSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ReorderFavoritesUseCase
@@ -54,9 +60,12 @@ import io.github.hanryu27.openiptv.core.domain.usecase.SelectSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.SetGroupHiddenUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ToggleFavoriteUseCase
 import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseViewModel
+import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.FavoritesViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideViewModel
+import io.github.hanryu27.openiptv.core.domain.viewmodel.MovieDetailViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
+import io.github.hanryu27.openiptv.core.domain.viewmodel.SeriesDetailViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
@@ -66,6 +75,7 @@ import io.github.hanryu27.openiptv.core.model.PlaybackState
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.model.VodRequest
 import io.github.hanryu27.openiptv.core.model.normalizeForSearch
 import io.github.hanryu27.openiptv.core.model.stableKeyOf
 import io.github.hanryu27.openiptv.core.playback.PlaybackController
@@ -99,6 +109,21 @@ class FakePlaybackController : PlaybackController {
         queue.value = channels
         calls +=
             "play:${channels.map { it.name }}:$startIndex"
+    }
+
+    override fun playVod(
+        requests: List<VodRequest>,
+        startIndex: Int,
+    ) {
+        calls += "vod:${requests.map { it.title }}:$startIndex"
+    }
+
+    override fun seekTo(positionMs: Long) {
+        calls += "seekTo:$positionMs"
+    }
+
+    override fun seekBy(deltaMs: Long) {
+        calls += "seekBy:$deltaMs"
     }
 
     override fun togglePlayPause() {
@@ -146,13 +171,21 @@ class FakeOpener : PlaylistOpener {
 }
 
 class FakeXtreamOpener : XtreamOpener {
+    /** Respuestas por acción; una clave `accion?param=valor` tiene prioridad para ese parámetro. */
     val api = mutableMapOf<String?, String>()
+    val requests = mutableListOf<String>()
 
     override suspend fun api(
         source: Source,
         password: String,
         action: String?,
-    ): InputStream = ByteArrayInputStream((api[action] ?: throw ImportException(ImportError.Unreachable)).toByteArray())
+        params: Map<String, String>,
+    ): InputStream {
+        val withParams = action + params.entries.joinToString("&", prefix = "?") { "${it.key}=${it.value}" }
+        requests += withParams
+        val text = api[withParams] ?: api[action] ?: throw ImportException(ImportError.Unreachable)
+        return ByteArrayInputStream(text.toByteArray())
+    }
 
     override suspend fun guide(
         source: Source,
@@ -213,6 +246,8 @@ class DomainTestEnv {
             },
         )
     val backupRepository = BackupRepository(database, sourceRepository, settings)
+    val catalogRepository = XtreamCatalogRepository(sourceRepository, xtreamOpener, secrets, clock)
+    val listVideosRepository = ListVideosRepository(database, settings)
 
     private val playChannels = PlayChannelsUseCase(playback, settings)
     private val toggleFavorite = ToggleFavoriteUseCase(favoritesRepository)
@@ -227,6 +262,7 @@ class DomainTestEnv {
             SearchChannelsUseCase(channelRepository),
             ObserveFavoriteRefsUseCase(favoritesRepository),
             ObserveNowNextUseCase(epgRepository),
+            CinemaGroupsUseCase(listVideosRepository),
             SelectSourceUseCase(settings),
             SetGroupHiddenUseCase(channelRepository),
             toggleFavorite,
@@ -261,6 +297,26 @@ class DomainTestEnv {
             ObserveFavoritesUseCase(favoritesRepository),
             ObserveGuideVersionUseCase(epgRepository),
             GetProgrammesUseCase(epgRepository),
+            playChannels,
+        )
+
+    fun catalogViewModel() =
+        CatalogViewModel(
+            ObserveSourcesUseCase(sourceRepository),
+            ObserveSelectedSourceUseCase(settings),
+            LoadCatalogUseCase(catalogRepository),
+            LoadListVideosUseCase(listVideosRepository),
+            CinemaGroupsUseCase(listVideosRepository),
+            playChannels,
+        )
+
+    fun movieDetailViewModel() = MovieDetailViewModel(LoadCatalogUseCase(catalogRepository), PlayVodUseCase(playback))
+
+    fun seriesDetailViewModel() =
+        SeriesDetailViewModel(
+            LoadCatalogUseCase(catalogRepository),
+            PlayVodUseCase(playback),
+            LoadListVideosUseCase(listVideosRepository),
             playChannels,
         )
 

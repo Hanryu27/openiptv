@@ -4,6 +4,7 @@ import io.github.hanryu27.openiptv.core.data.secret.SecretStore
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.model.VodRequest
 import io.github.hanryu27.openiptv.core.model.XtreamFormat
 import io.github.hanryu27.openiptv.core.model.XtreamUrls
 import javax.inject.Inject
@@ -30,5 +31,15 @@ class StreamUrlResolver
             val password = source.credentialRef?.let(secrets::get) ?: return null
             val format = XtreamFormat.choose(source.outputFormat, source.account?.allowedFormats.orEmpty())
             return XtreamUrls.live(source.location, source.username.orEmpty(), password, streamId, format)
+        }
+
+        /** La URL de una película o un episodio, o `null` si la fuente no es Xtream o no tiene contraseña. */
+        fun resolveVod(
+            request: VodRequest,
+            source: Source?,
+        ): String? {
+            if (source == null || source.type != SourceType.XTREAM) return null
+            val password = source.credentialRef?.let(secrets::get) ?: return null
+            return XtreamUrls.vod(source.location, source.username.orEmpty(), password, request)
         }
     }

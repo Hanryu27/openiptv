@@ -1,0 +1,6 @@
+[
+  {"num":1,"name":"Película Uno (2019)","stream_type":"movie","stream_id":501,"stream_icon":"https://example.com/p1.jpg","rating":"7.5","rating_5based":3.75,"added":"1700000000","category_id":"10","container_extension":"mkv","direct_source":""},
+  {"num":2,"name":"Película Dos","stream_type":"movie","stream_id":"502","stream_icon":"","rating":null,"category_id":11,"container_extension":"mp4"},
+  {"name":"Sin id","stream_icon":"x"},
+  {"stream_id":503,"name":" "}
+]

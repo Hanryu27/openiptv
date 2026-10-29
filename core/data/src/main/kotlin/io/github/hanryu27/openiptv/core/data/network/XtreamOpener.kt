@@ -20,6 +20,7 @@ interface XtreamOpener {
         source: Source,
         password: String,
         action: String? = null,
+        params: Map<String, String> = emptyMap(),
     ): InputStream
 
     /** `xmltv.php`: la guía completa de la cuenta. */
@@ -38,18 +39,20 @@ class DefaultXtreamOpener
             source: Source,
             password: String,
             action: String?,
-        ): InputStream = open(source, password, "player_api.php", action)
+            params: Map<String, String>,
+        ): InputStream = open(source, password, "player_api.php", action, params)
 
         override suspend fun guide(
             source: Source,
             password: String,
-        ): InputStream = open(source, password, "xmltv.php", null)
+        ): InputStream = open(source, password, "xmltv.php", null, emptyMap())
 
         private suspend fun open(
             source: Source,
             password: String,
             script: String,
             action: String?,
+            params: Map<String, String>,
         ): InputStream =
             withContext(Dispatchers.IO) {
                 val base = source.location.trim().toHttpUrlOrNull() ?: throw ImportException(ImportError.InvalidUrl)
@@ -62,6 +65,7 @@ class DefaultXtreamOpener
                         .addQueryParameter("username", source.username.orEmpty())
                         .addQueryParameter("password", password)
                         .apply { action?.let { addQueryParameter("action", it) } }
+                        .apply { params.forEach { (key, value) -> addQueryParameter(key, value) } }
                         .build()
                 client.fetch(url, source.userAgent, source.referer)
             }
