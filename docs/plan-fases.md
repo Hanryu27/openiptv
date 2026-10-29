@@ -135,7 +135,15 @@ Hecho cuando: un canal con audio AC3, E-AC3 o MP2 suena en un dispositivo que no
 
 Requisitos: REQ-AUTO-01 a 06.
 
-Probar primero con el Desktop Head Unit (DHU) y luego en el coche, activando "fuentes desconocidas" en los ajustes de desarrollador de Android Auto (la app no se distribuye por Google Play).
+- [x] 1. Android Auto ve la app: `automotive_app_desc.xml` y su `meta-data`; `PlaybackService` exportado con la misma política de conexión (`ControllerPolicy`: la propia app y los controladores de confianza del sistema). REQ-AUTO-01.
+- [x] 2. Árbol de navegación (`AutoLibrary`): raíz con Favoritos, Recientes y Grupos (de la fuente activa, sin ocultos ni VOD), listas de canales con logo, paginadas y con un tope de 500; el canal elegido se reproduce con su lista como cola. El coche se suscribe a las listas y se le avisa cuando cambian. REQ-AUTO-02, REQ-AUTO-06.
+- [x] 3. Solo audio mientras haya un coche conectado (`CarAudioOnly`) y el programa actual de la guía en los metadatos. REQ-AUTO-03.
+- [x] 4. "Pon <canal> en OpenIPTV": el canal en directo más parecido, con el resto de resultados como cola; sin canal, el último visto. Búsqueda también desde la pantalla del coche. REQ-AUTO-04.
+- [x] 5. Aviso único en la pantalla del coche la primera vez que se reproduce con datos móviles. REQ-AUTO-05.
+
+Probado con el Desktop Head Unit (DHU) contra el Pixel 2 XL: la app aparece en Auto; las tres pestañas, los grupos y los canales con logo; un canal en directo suena sin crear decodificador de vídeo; el programa actual aparece bajo el canal sin cortar la reproducción; al cambiar la fuente activa en el móvil, el coche actualiza los grupos solo; y al desconectar el coche el vídeo vuelve en el móvil. En el DHU los toques simulados no llegan a los botones de la pantalla de reproducción (pausa, siguiente, cola), así que esos botones, la voz y el aviso de datos móviles quedan por probar en el coche. Para la prueba hay que activar en Android Auto el modo desarrollador y "fuentes desconocidas" (la app no se distribuye por Google Play).
+
+Hecho cuando: en el coche se navega por favoritos, recientes y grupos y se escucha un canal sin tocar el móvil.
 
 ## Publicación en F-Droid (opcional)
 
