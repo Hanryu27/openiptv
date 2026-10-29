@@ -35,6 +35,7 @@ object XtreamParser {
             activeConnections = user["active_cons"].number()?.toInt(),
             maxConnections = user["max_connections"].number()?.toInt(),
             allowedFormats = user["allowed_output_formats"].list().map { it.lowercase() },
+            timezone = (root["server_info"] as? JsonObject)?.get("timezone").text(),
         )
     }
 

@@ -2,9 +2,11 @@ package io.github.hanryu27.openiptv.core.domain.usecase
 
 import io.github.hanryu27.openiptv.core.data.repo.EpgRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.EpgProgramme
 import io.github.hanryu27.openiptv.core.model.NowNext
+import io.github.hanryu27.openiptv.core.playback.PlaybackController
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
@@ -57,4 +59,24 @@ class ObserveGuideVersionUseCase
         private val epg: EpgRepository,
     ) {
         operator fun invoke(): Flow<Long?> = epg.observeGuideVersion()
+    }
+
+/** Reproduce desde el principio un programa pasado de la guía (REQ-PLAY-09); el servicio construye la URL. */
+class PlayCatchupUseCase
+    @Inject
+    constructor(
+        private val playback: PlaybackController,
+    ) {
+        operator fun invoke(
+            channel: Channel,
+            programme: EpgProgramme,
+        ) = playback.playCatchup(
+            CatchupRequest(
+                channelId = channel.id,
+                startMillis = programme.startMillis,
+                stopMillis = programme.stopMillis,
+                title = "${channel.name} · ${programme.title}",
+                artworkUrl = channel.logoUrl,
+            ),
+        )
     }

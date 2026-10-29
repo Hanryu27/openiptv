@@ -20,6 +20,8 @@ import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
 import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
 import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
 import io.github.hanryu27.openiptv.core.data.repo.StreamUrlResolver
+import io.github.hanryu27.openiptv.core.model.CatchupRequest
+import io.github.hanryu27.openiptv.core.model.CatchupWindow
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.VodRequest
@@ -190,34 +192,40 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<MutableList<MediaItem>> =
             scope.future {
                 val channelIds =
-                    mediaItems.mapNotNull {
-                        if (VodRequest.isVod(
-                                it.mediaId,
-                            )
-                        ) {
-                            null
-                        } else {
-                            it.mediaId.toLongOrNull()
-                        }
+                    mediaItems.mapNotNull { item ->
+                        CatchupRequest.parse(item.mediaId)?.channelId
+                            ?: if (VodRequest.isVod(item.mediaId)) null else item.mediaId.toLongOrNull()
                     }
                 val channelsById = channels.getChannels(channelIds).associateBy { it.id }
                 val sourceById = HashMap<Long, Source?>()
 
                 suspend fun source(id: Long) = sourceById.getOrPut(id) { sources.getSource(id) }
 
+                val now = System.currentTimeMillis()
                 mediaItems
                     .mapNotNull { item ->
                         val vod = VodRequest.parse(item.mediaId)
-                        if (vod != null) {
-                            // Una cuenta Xtream sin contraseña no tiene URL: el título no se puede reproducir.
-                            val src = source(vod.sourceId)
-                            streamUrls.resolveVod(vod, src)?.let { ChannelMediaItems.playable(item, it, src) }
-                        } else {
-                            val channel = channelsById[item.mediaId.toLongOrNull()] ?: return@mapNotNull null
-                            val src = source(channel.sourceId)
-                            // Una cuenta Xtream sin contraseña no tiene URL: el canal no se puede reproducir.
-                            streamUrls.resolve(channel, src)?.let { url ->
-                                ChannelMediaItems.playable(channel.copy(streamUrl = url), src)
+                        val catchup = CatchupRequest.parse(item.mediaId)
+                        when {
+                            // Sin contraseña o sin catch-up no hay URL: no se reproduce.
+                            vod != null -> {
+                                val src = source(vod.sourceId)
+                                streamUrls.resolveVod(vod, src)?.let { ChannelMediaItems.playable(item, it, src) }
+                            }
+                            catchup != null -> {
+                                val channel = channelsById[catchup.channelId] ?: return@mapNotNull null
+                                val src = source(channel.sourceId)
+                                val window = CatchupWindow(catchup.startMillis, catchup.stopMillis, now)
+                                streamUrls.resolveCatchup(channel, src, window)?.let {
+                                    ChannelMediaItems.playable(item, it, src, channel.headers)
+                                }
+                            }
+                            else -> {
+                                val channel = channelsById[item.mediaId.toLongOrNull()] ?: return@mapNotNull null
+                                val src = source(channel.sourceId)
+                                streamUrls.resolve(channel, src)?.let { url ->
+                                    ChannelMediaItems.playable(channel.copy(streamUrl = url), src)
+                                }
                             }
                         }
                     }.toMutableList()

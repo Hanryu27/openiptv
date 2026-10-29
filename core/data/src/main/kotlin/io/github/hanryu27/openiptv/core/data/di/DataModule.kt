@@ -15,6 +15,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.hanryu27.openiptv.core.data.db.MIGRATION_1_2
 import io.github.hanryu27.openiptv.core.data.db.MIGRATION_2_3
+import io.github.hanryu27.openiptv.core.data.db.MIGRATION_3_4
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.epg.EpgClock
 import io.github.hanryu27.openiptv.core.data.network.DefaultEpgOpener
@@ -44,7 +45,7 @@ object DataModule {
     ): OpenIptvDatabase =
         Room
             .databaseBuilder(context, OpenIptvDatabase::class.java, OpenIptvDatabase.NAME)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
 
     @Provides

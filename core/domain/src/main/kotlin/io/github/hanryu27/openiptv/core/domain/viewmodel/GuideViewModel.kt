@@ -10,6 +10,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGuideVersionUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.PlayCatchupUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ChannelGroup
@@ -66,6 +67,7 @@ class GuideViewModel
         observeGuideVersion: ObserveGuideVersionUseCase,
         private val getProgrammes: GetProgrammesUseCase,
         private val playChannels: PlayChannelsUseCase,
+        private val playCatchup: PlayCatchupUseCase,
     ) : ViewModel() {
         private val chosen = MutableStateFlow<GuideScope?>(null)
 
@@ -120,6 +122,12 @@ class GuideViewModel
             fromMillis: Long,
             toMillis: Long,
         ): List<EpgProgramme> = getProgrammes(channel, fromMillis, toMillis)
+
+        /** Reproduce desde el principio un programa pasado de [channel] (REQ-PLAY-09). */
+        fun playCatchup(
+            channel: Channel,
+            programme: EpgProgramme,
+        ) = playCatchup.invoke(channel, programme)
 
         /** Reproduce `channels[index]`; la lista de la rejilla pasa a ser la cola de zapping. */
         fun play(

@@ -54,6 +54,7 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideScope
 import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.EpgProgramme
+import io.github.hanryu27.openiptv.core.model.canCatchUp
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
 import io.github.hanryu27.openiptv.core.ui.components.formatClock
@@ -152,13 +153,24 @@ fun GuideTab(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    detail = null
-                    channels?.let {
-                        viewModel.play(it, index)
-                        onOpenPlayer()
+                val channel = channels?.getOrNull(index)
+                Row {
+                    // Un programa que ya empezó se puede ver desde el principio si el canal tiene catch-up.
+                    if (channel != null && channel.canCatchUp(programme.startMillis, nowMillis)) {
+                        TextButton(onClick = {
+                            detail = null
+                            viewModel.playCatchup(channel, programme)
+                            onOpenPlayer()
+                        }) { Text(stringResource(R.string.guide_catchup)) }
                     }
-                }) { Text(stringResource(R.string.guide_watch)) }
+                    TextButton(onClick = {
+                        detail = null
+                        channels?.let {
+                            viewModel.play(it, index)
+                            onOpenPlayer()
+                        }
+                    }) { Text(stringResource(R.string.guide_watch)) }
+                }
             },
             dismissButton = { TextButton(onClick = { detail = null }) { Text(stringResource(R.string.guide_close)) } },
         )

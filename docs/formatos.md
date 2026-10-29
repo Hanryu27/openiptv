@@ -109,3 +109,18 @@ Notas:
 ## 5. Copia de seguridad (F4a)
 
 Fichero JSON con `app` (`openiptv`), `version` (1), `exportedAt`, `sources`, `favorites` y `settings`. Los favoritos y la fuente activa se refieren a las fuentes por su posición en `sources`. Cada fuente lleva tipo, nombre, dirección, User-Agent, Referer, intervalo, usuario, formato Xtream, URL de guía y grupos ocultos; **no** lleva contraseñas. Los campos desconocidos y los tipos de fuente desconocidos se ignoran; una `version` mayor que la que conoce la app se rechaza.
+
+## 6. Catch-up (F4c)
+
+Atributos M3U (en cada `#EXTINF`, o como valor por defecto en `#EXTM3U`): `catchup` (tipo), `catchup-days` (días de archivo) y `catchup-source` (plantilla).
+
+| Tipo | URL del programa |
+| --- | --- |
+| `default` | La plantilla `catchup-source` completa. |
+| `append` | URL del canal + la plantilla. |
+| `shift` | URL del canal + `?utc={inicio}&lutc={ahora}` (`&` si ya hay `?`). |
+| `flussonic`, `fs` | HLS: `…/index-{inicio}-{duración}.m3u8`; MPEG-TS: `…/archive-{inicio}-{duración}.ts`. |
+| `xc` | `http://h/live/U/P/ID.ext` → `http://h/timeshift/U/P/{minutos}/{AAAA-MM-DD:HH-MM}/ID.ts` (UTC). |
+| `xtream` | Cuentas importadas: `{server}/timeshift/U/P/{minutos}/{AAAA-MM-DD:HH-MM}/{stream_id}.ts`, hora en la zona del servidor. |
+
+Plantillas: `{utc}` o `${start}` (inicio, segundos Unix), `{utcend}` o `${end}`, `{lutc}`, `${now}` o `${timestamp}` (ahora), `{duration}` o `${duration}` (segundos), `{duration:60}` (minutos), `${offset}` (ahora − inicio) y `{Y}{m}{d}{H}{M}{S}` (el inicio en UTC).

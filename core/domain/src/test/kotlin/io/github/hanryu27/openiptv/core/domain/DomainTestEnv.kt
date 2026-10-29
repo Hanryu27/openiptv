@@ -49,6 +49,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGuideVersionUseCas
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveNowNextUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.PlayCatchupUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.PlayVodUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.RefreshGuideUseCase
@@ -68,6 +69,7 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SeriesDetailViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
 import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
+import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
@@ -116,6 +118,10 @@ class FakePlaybackController : PlaybackController {
         startIndex: Int,
     ) {
         calls += "vod:${requests.map { it.title }}:$startIndex"
+    }
+
+    override fun playCatchup(request: CatchupRequest) {
+        calls += "catchup:${request.channelId}:${request.title}"
     }
 
     override fun seekTo(positionMs: Long) {
@@ -298,6 +304,7 @@ class DomainTestEnv {
             ObserveGuideVersionUseCase(epgRepository),
             GetProgrammesUseCase(epgRepository),
             playChannels,
+            PlayCatchupUseCase(playback),
         )
 
     fun catalogViewModel() =

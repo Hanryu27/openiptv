@@ -1,6 +1,7 @@
 package io.github.hanryu27.openiptv.core.model
 
 import java.net.URLEncoder
+import java.time.ZoneId
 
 /**
  * URLs de una cuenta Xtream (ver `docs/formatos.md`, sección 2). Los canales de Xtream guardan solo una URL
@@ -38,6 +39,16 @@ object XtreamUrls {
         val ext = request.extension?.takeIf { EXTENSION.matches(it) } ?: DEFAULT_EXTENSION
         return "${server.trim().trimEnd('/')}/$path/${segment(username)}/${segment(password)}/${request.id}.$ext"
     }
+
+    /** URL de catch-up de una cuenta Xtream (`/timeshift/`), con la hora de inicio en la zona del servidor. */
+    fun timeshift(
+        server: String,
+        login: Pair<String, String>,
+        streamId: Long,
+        window: CatchupWindow,
+        zone: ZoneId,
+    ): String =
+        CatchupUrls.xtreamTimeshift(server, segment(login.first) to segment(login.second), streamId, window, zone)
 
     private val EXTENSION = Regex("[A-Za-z0-9]{1,5}")
     private const val DEFAULT_EXTENSION = "mp4"

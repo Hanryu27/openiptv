@@ -5,6 +5,7 @@ import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
+import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.HEADER_REFERER
 import io.github.hanryu27.openiptv.core.model.HEADER_USER_AGENT
@@ -37,14 +38,31 @@ object ChannelMediaItems {
                     .build(),
             ).build()
 
-    /** Elemento reproducible de una película o un episodio, con la [url] ya resuelta y las cabeceras de [source]. */
+    /** Lo mismo para un programa pasado (catch-up): su `mediaId` y los datos que se muestran. */
+    fun request(catchup: CatchupRequest): MediaItem =
+        MediaItem
+            .Builder()
+            .setMediaId(catchup.mediaId)
+            .setMediaMetadata(
+                MediaMetadata
+                    .Builder()
+                    .setTitle(catchup.title)
+                    .setArtworkUri(catchup.artworkUrl?.toUri())
+                    .build(),
+            ).build()
+
+    /**
+     * Elemento reproducible de una película, un episodio o un programa pasado, con la [url] ya resuelta y las
+     * cabeceras de [source] (y las propias del canal, si las tiene, que mandan).
+     */
     fun playable(
         request: MediaItem,
         url: String,
         source: Source?,
+        channelHeaders: Map<String, String> = emptyMap(),
     ): MediaItem {
         val extras = Bundle()
-        HeaderExtras.put(extras, headersFor(source))
+        HeaderExtras.put(extras, headersFor(source) + channelHeaders)
         val metadata =
             request.mediaMetadata
                 .buildUpon()

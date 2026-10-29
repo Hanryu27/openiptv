@@ -1,6 +1,7 @@
 package io.github.hanryu27.openiptv.core.playback
 
 import androidx.media3.common.Player
+import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.PlaybackState
 import io.github.hanryu27.openiptv.core.model.VodRequest
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
  * Lo único que las pantallas conocen de la reproducción. Por debajo habla con `PlaybackService` mediante un
  * `MediaController`; nunca con ExoPlayer directamente.
  */
+@Suppress("TooManyFunctions") // Una orden por función: es la API de la reproducción hacia las pantallas.
 interface PlaybackController {
     val state: StateFlow<PlaybackState>
 
@@ -43,6 +45,9 @@ interface PlaybackController {
         requests: List<VodRequest>,
         startIndex: Int,
     )
+
+    /** Reproduce un programa pasado desde el principio (REQ-PLAY-09); el servicio construye la URL de catch-up. */
+    fun playCatchup(request: CatchupRequest)
 
     /** Salta a [positionMs] dentro de lo que suena (películas y episodios). */
     fun seekTo(positionMs: Long)

@@ -123,4 +123,5 @@
     <string name="tv_detail_director">Director: %1$s</string>
     <string name="tv_detail_season">Season %1$d</string>
     <string name="tv_detail_episode">Episode %1$d</string>
+    <string name="tv_guide_catchup_hint">OK: watch from the start</string>
 </resources>

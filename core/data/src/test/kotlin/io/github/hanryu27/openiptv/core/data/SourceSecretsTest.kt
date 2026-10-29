@@ -85,7 +85,9 @@ class SourceSecretsTest {
     fun `changing the server or the credentials forgets the old account status`() =
         runTest {
             val id = env.sources.add(xtream())
-            env.database.sourceDao().setAccount(AccountUpdate(id, "Active", 1_000L, false, 2, "m3u8,ts"))
+            env.database.sourceDao().setAccount(
+                AccountUpdate(id, "Active", 1_000L, false, 2, "m3u8,ts", "Europe/Madrid"),
+            )
             assertNotNull(env.sources.getSource(id)?.account)
 
             env.sources.update(id, xtream(password = null))

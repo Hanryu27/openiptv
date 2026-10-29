@@ -50,6 +50,7 @@ import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideScope
 import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.EpgProgramme
+import io.github.hanryu27.openiptv.core.model.canCatchUp
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
 import io.github.hanryu27.openiptv.core.ui.components.formatClock
 import io.github.hanryu27.openiptv.core.ui.components.groupDisplayName
@@ -129,10 +130,20 @@ fun TvGuideScreen(
                             viewModel.play(channels, index)
                             onOpenPlayer()
                         },
+                        // Terminado y con catch-up: desde el principio; si no, el canal.
+                        onPlayProgramme = { index, programme ->
+                            val channel = channels[index]
+                            if (isCatchUp(channel, programme, nowMillis)) {
+                                viewModel.playCatchup(channel, programme)
+                            } else {
+                                viewModel.play(channels, index)
+                            }
+                            onOpenPlayer()
+                        },
                         onFocus = { channel, programme -> focused = channel to programme },
                     )
                 }
-                Detail(focused)
+                Detail(focused, nowMillis)
             }
         }
     }
@@ -180,6 +191,7 @@ private fun Grid(
     version: Long?,
     viewModel: GuideViewModel,
     onPlay: (Int) -> Unit,
+    onPlayProgramme: (Int, EpgProgramme) -> Unit,
     onFocus: (Channel, EpgProgramme?) -> Unit,
 ) {
     val totalWidth = DP_PER_MINUTE * TimeUnit.MILLISECONDS.toMinutes(windowEnd - windowStart).toInt()
@@ -201,7 +213,7 @@ private fun Grid(
                             totalWidth = totalWidth,
                             version = version,
                             viewModel = viewModel,
-                            onPlay = { onPlay(index) },
+                            onPlay = { programme -> onPlayProgramme(index, programme) },
                             onFocus = { programme -> onFocus(channel, programme) },
                         )
                     }
@@ -283,7 +295,7 @@ private fun ProgrammeRow(
     totalWidth: Dp,
     version: Long?,
     viewModel: GuideViewModel,
-    onPlay: () -> Unit,
+    onPlay: (EpgProgramme) -> Unit,
     onFocus: (EpgProgramme) -> Unit,
 ) {
     val programmes by produceState<List<EpgProgramme>?>(null, channel.id, channel.epgChannelId, version, windowStart) {
@@ -315,7 +327,7 @@ private fun ProgrammeRow(
             val stop = minOf(programme.stopMillis, windowEnd)
             val onAir = programme.isOn(nowMillis)
             Surface(
-                onClick = onPlay,
+                onClick = { onPlay(programme) },
                 modifier =
                     Modifier
                         .offset(x = DP_PER_MINUTE * TimeUnit.MILLISECONDS.toMinutes(start - windowStart).toInt())
@@ -360,7 +372,10 @@ private fun ProgrammeRow(
 /** Detalle del programa enfocado (o del canal, si el foco está en su nombre). */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun Detail(focused: Pair<Channel, EpgProgramme?>?) {
+private fun Detail(
+    focused: Pair<Channel, EpgProgramme?>?,
+    nowMillis: Long,
+) {
     Column(Modifier.fillMaxWidth().height(DETAIL_HEIGHT), verticalArrangement = Arrangement.Top) {
         val (channel, programme) = focused ?: return@Column
         if (programme == null) {
@@ -388,8 +403,22 @@ private fun Detail(focused: Pair<Channel, EpgProgramme?>?) {
         programme.description?.let {
             Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
         }
+        if (isCatchUp(channel, programme, nowMillis)) {
+            Text(
+                stringResource(R.string.tv_guide_catchup_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
+
+/** `true` si el programa ya terminó y el canal permite verlo desde el principio (REQ-PLAY-09). */
+private fun isCatchUp(
+    channel: Channel,
+    programme: EpgProgramme,
+    nowMillis: Long,
+): Boolean = programme.stopMillis <= nowMillis && channel.canCatchUp(programme.startMillis, nowMillis)
 
 private fun rowColor(
     onAir: Boolean,

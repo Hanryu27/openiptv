@@ -8,6 +8,7 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import io.github.hanryu27.openiptv.core.data.db.EpgChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.MIGRATION_1_2
 import io.github.hanryu27.openiptv.core.data.db.MIGRATION_2_3
+import io.github.hanryu27.openiptv.core.data.db.MIGRATION_3_4
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.db.ProgrammeEntity
 import kotlinx.coroutines.flow.first
@@ -128,7 +129,7 @@ class MigrationTest {
             createVersion(1, file, ::seedVersion1)
 
             // Room valida el esquema final contra 3.json, así que se aplica la cadena completa.
-            val database = open(file, MIGRATION_1_2, MIGRATION_2_3)
+            val database = open(file, MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             try {
                 val source = database.sourceDao().get(1)
                 assertEquals("S", source?.name)
@@ -156,7 +157,7 @@ class MigrationTest {
             val file = File.createTempFile("migration", ".db", context.cacheDir)
             createVersion(2, file, ::seedVersion2)
 
-            val database = open(file, MIGRATION_2_3)
+            val database = open(file, MIGRATION_2_3, MIGRATION_3_4)
             try {
                 val source = checkNotNull(database.sourceDao().get(1))
                 assertEquals("S", source.name)
@@ -186,6 +187,29 @@ class MigrationTest {
                     listOf(ProgrammeEntity(epgChannelId = epgId, start = 0, stop = 10, title = "T")),
                 )
                 assertEquals(1, database.epgDao().countProgrammes(1))
+            } finally {
+                database.close()
+                file.delete()
+            }
+        }
+
+    @Test
+    fun `migrating from 3 to 4 keeps the data and adds the server time zone`() =
+        runTest {
+            val file = File.createTempFile("migration", ".db", context.cacheDir)
+            createVersion(3, file) { db ->
+                seedVersion2(db)
+                db.execSQL("UPDATE sources SET accountStatus = 'Active', accountMaxConnections = 2 WHERE id = 1")
+            }
+
+            val database = open(file, MIGRATION_3_4)
+            try {
+                val source = checkNotNull(database.sourceDao().get(1))
+                assertEquals("S", source.name)
+                assertEquals("Active", source.accountStatus)
+                assertEquals(2, source.accountMaxConnections)
+                assertNull(source.accountTimezone)
+                assertEquals(1, database.favoriteDao().getAll().size)
             } finally {
                 database.close()
                 file.delete()

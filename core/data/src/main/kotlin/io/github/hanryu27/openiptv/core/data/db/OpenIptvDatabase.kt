@@ -14,7 +14,7 @@ import androidx.room.RoomDatabase
         EpgChannelEntity::class,
         ProgrammeEntity::class,
     ],
-    version = 3,
+    version = 4,
 )
 abstract class OpenIptvDatabase : RoomDatabase() {
     abstract fun sourceDao(): SourceDao

@@ -85,6 +85,7 @@ class XtreamImporter
                     accountTrial = account.isTrial,
                     accountMaxConnections = account.maxConnections,
                     accountFormats = account.allowedFormats.joinToString(","),
+                    accountTimezone = account.timezone,
                 ),
             )
             if (!account.isActive) throw ImportException(ImportError.AccountInactive(account.status))

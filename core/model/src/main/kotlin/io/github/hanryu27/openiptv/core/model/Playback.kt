@@ -42,7 +42,7 @@ data class PlaybackState(
     val textTracks: List<TrackOption> = emptyList(),
     /** `true` si se están mostrando subtítulos. */
     val textEnabled: Boolean = false,
-    /** `true` si suena una película o un episodio (F4b): tiene duración y se puede avanzar y retroceder. */
+    /** `true` si suena una película, un episodio o un programa en diferido (F4b, F4c): no es un directo. */
     val isVod: Boolean = false,
     /** Título de lo que suena si no es un canal (películas y episodios). */
     val title: String? = null,

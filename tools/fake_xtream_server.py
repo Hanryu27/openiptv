@@ -4,7 +4,7 @@ Uso: python3 tools/fake_xtream_server.py [puerto=8780] [canales=400]
 
 Cuenta ficticia demo / demo-pass. Sirve player_api.php (login, categorías y canales en directo), xmltv.php (una guía
 generada al arrancar, de -24 h a +60 h) y /live/<usuario>/<contraseña>/<id>.<ext>, que redirige a streams HLS públicos
-de prueba (los tres primeros canales devuelven 404 para probar el error de reproducción). También sirve un catálogo de
+de prueba (los pares tienen archivo de catch-up: /timeshift/ imprime lo que se le pide y redirige a un MP4; los tres primeros canales devuelven 404 para probar el error de reproducción). También sirve un catálogo de
 películas y series de prueba (get_vod_*, get_series*) con /movie/ y /series/ redirigiendo a vídeos MP4 públicos. Desde el emulador, el PC es
 10.0.2.2. No es una réplica de ningún servicio real ni incluye contenido.
 """
@@ -34,7 +34,7 @@ def streams():
     for i in range(1, N + 1):
         out.append({"num": i, "name": f"Canal Xtream {i:04d}" + (" HD" if i % 3 == 0 else ""), "stream_type": "live",
                     "stream_id": i, "stream_icon": "", "epg_channel_id": f"x{i}.test" if i % 10 else "",
-                    "added": "1700000000", "category_id": CATS[i % 4][0], "tv_archive": 0})
+                    "added": "1700000000", "category_id": CATS[i % 4][0], "tv_archive": 1 if i % 2 == 0 else 0, "tv_archive_duration": 1 if i % 2 == 0 else 0})
     return out
 
 def xmltv():
@@ -99,7 +99,7 @@ class H(BaseHTTPRequestHandler):
                 exp = int((datetime.now(timezone.utc) + timedelta(days=200)).timestamp())
                 return self.send(200, json.dumps({"user_info": {"username": USER, "auth": 1, "status": "Active", "exp_date": str(exp),
                     "is_trial": "0", "active_cons": "0", "max_connections": "2", "allowed_output_formats": ["m3u8", "ts"]},
-                    "server_info": {"url": "10.0.2.2", "port": str(PORT)}}).encode())
+                    "server_info": {"url": "10.0.2.2", "port": str(PORT), "timezone": "Europe/Madrid"}}).encode())
             if a == "get_live_categories": return self.send(200, CATS_JSON)
             if a == "get_live_streams": return self.send(200, STREAMS_JSON)
             if a == "get_vod_categories":
@@ -124,6 +124,10 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/xmltv.php":
             if q.get("username") != USER or q.get("password") != PASS: return self.send(403, b"")
             return self.send(200, XML, "application/gzip")
+        if u.path.startswith("/timeshift/"):
+            # /timeshift/<usuario>/<contraseña>/<minutos>/<AAAA-MM-DD:HH-MM>/<id>.ts (catch-up de Xtream)
+            print("timeshift", u.path.split("/", 3)[-1].split("/", 1)[-1], flush=True)
+            return self.send(302, b"", extra={"Location": MOVIE_FILE})
         if u.path.startswith("/movie/") or u.path.startswith("/series/"):
             kind, user, pw, name = u.path.strip("/").split("/", 3)
             if user != USER or pw != PASS: return self.send(403, b"")
