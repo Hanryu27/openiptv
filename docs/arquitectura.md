@@ -19,7 +19,7 @@ Una sola APK con dos interfaces (móvil y TV) sobre la misma lógica, y un servi
 
 | Módulo | Tipo | Contiene | Depende de |
 | --- | --- | --- | --- |
-| `:app` | Android app | `Application`, Hilt, `MainActivity` (móvil) y `TvActivity` (TV), manifiesto con Leanback y Auto | todos los `:feature` y `:core` |
+| `:app` | Android app | `Application`, Hilt, `MainActivity` (móvil) y `TvActivity` (TV), manifiesto con Leanback y Auto, informes de fallos (ACRA) | todos los `:feature` y `:core` |
 | `:feature:mobile` | Android lib | Pantallas Compose de móvil | `:core:ui`, `:core:presentation` |
 | `:feature:tv` | Android lib | Pantallas Compose for TV | `:core:ui`, `:core:presentation` |
 | `:core:ui` | Android lib | Tema, componentes comunes, carga de logos | `:core:model` |
@@ -86,6 +86,13 @@ Detalles de la implementación de F1:
 - Solo audio (`CarAudioOnly`): `onPostConnect` y `onDisconnected` de un controlador del coche (`ControllerPolicy.isCar`) desactivan la pista de vídeo y, al irse el último, la dejan como estaba.
 - Programa actual: al cambiar de canal, el servicio sigue `EpgRepository.observeNowNext` y sustituye el `MediaItem` actual (`replaceMediaItem`, misma URL) con el programa como artista y subtítulo; una sustitución del mismo `mediaId` no cuenta como cambio de canal.
 - Aviso de datos (`CarDataWarning`): la primera vez que el coche pide reproducir con una red de pago (`ConnectivityManager.isActiveNetworkMetered`), `sendError` muestra el aviso y se anota en DataStore (`car_data_warning_shown`, distinto del aviso del móvil) (D44).
+
+## Informes de fallos
+
+`OpenIptvApp.attachBaseContext` arranca ACRA (`crash/CrashReports`) si la build lleva `BuildConfig.CRASH_REPORT_EMAIL` (D46). Tras un cierre inesperado, ACRA guarda el informe y, la próxima vez, enseña su diálogo en un proceso aparte (`:acra`), en el que `OpenIptvApp.onCreate` no arranca nada más. Si el usuario acepta, abre la app de correo con el informe en el cuerpo.
+
+- Contenido limitado a versión, Android, marca, modelo, fecha, traza y comentario: sin logcat, preferencias, ajustes ni identificadores.
+- `RedactingAdministrator` (registrado en `META-INF/services` para el `ServiceLoader` de ACRA) pasa la traza por `CrashReportRedactor` antes de guardarla: quita URLs, parámetros de credenciales, rutas de Xtream (`/live/<user>/<pass>/`), servidores e IPs. Así ni el fichero pendiente ni el correo los llevan.
 
 ## Refresco en segundo plano
 
