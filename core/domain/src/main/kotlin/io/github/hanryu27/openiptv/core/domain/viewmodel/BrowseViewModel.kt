@@ -74,19 +74,20 @@ class BrowseViewModel
         private val query = MutableStateFlow("")
         private val openGroup = MutableStateFlow<String?>(null)
 
-        /** La fuente elegida, o `null` si ya no existe. */
-        private val selected: Flow<Long?> =
+        /**
+         * Las fuentes y la elegida (`null` si ya no existe), calculadas de la misma lista: con dos suscripciones a
+         * las fuentes, al borrar una podía salir un estado con la selección ya vacía y la fuente borrada aún en la
+         * lista.
+         */
+        private val sourcesAndSelected: Flow<Pair<List<Source>, Long?>> =
             combine(observeSources(), observeSelectedSource()) { sources, id ->
-                id?.takeIf { wanted ->
-                    sources.any {
-                        it.id ==
-                            wanted
-                    }
-                }
+                sources to id?.takeIf { wanted -> sources.any { it.id == wanted } }
             }.distinctUntilChanged()
 
+        private val selected: Flow<Long?> = sourcesAndSelected.map { it.second }.distinctUntilChanged()
+
         private val catalogue: Flow<BrowseUiState> =
-            combine(observeSources(), selected) { sources, id -> sources to id }
+            sourcesAndSelected
                 .flatMapLatest { (sources, id) ->
                     combine(observeGroups(id), cinemaGroups.observe()) { groups, marked ->
                         BrowseUiState(
