@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">OpenIPTV</string>
+
+    <!-- Informe de fallos (D46) -->
+    <string name="crash_dialog_title">OpenIPTV se ha cerrado</string>
+    <string name="crash_dialog_text">La app se cerró inesperadamente. ¿Quieres enviar un informe por correo? Solo lleva la versión, el modelo del dispositivo y el error; nunca tus listas, URLs ni contraseñas. Podrás leerlo antes de enviarlo.</string>
+    <string name="crash_dialog_comment">¿Qué estabas haciendo? (opcional)</string>
+    <string name="crash_dialog_send">Enviar por correo</string>
+    <string name="crash_dialog_discard">No enviar</string>
+    <string name="crash_mail_subject">OpenIPTV %1$s: informe de fallo</string>
 </resources>
