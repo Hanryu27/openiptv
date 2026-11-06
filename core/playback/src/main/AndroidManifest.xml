@@ -1,16 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Saber si la red es de pago (datos móviles) para el aviso del coche (REQ-AUTO-05). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application>
-        <!-- No exportado en F1: solo la propia app lo usa. En F5 se exportará para Android Auto. -->
+        <!-- Android Auto ve la app como app multimedia (REQ-AUTO-01). -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <!--
+            Exportado para que Android Auto (y la notificación del sistema) puedan conectarse. PlaybackService.onConnect
+            solo acepta a la propia app y a controladores de confianza del sistema; el resto se rechaza. No puede pedir
+            un permiso propio: Android Auto no lo tendría (ExportedService).
+        -->
         <service
             android:name=".PlaybackService"
-            android:exported="false"
+            android:exported="true"
+            tools:ignore="ExportedService"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaLibraryService" />

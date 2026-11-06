@@ -64,16 +64,20 @@ Detalles de la implementación de F1:
 - Las cabeceras (User-Agent, Referer, `#EXTVLCOPT`) se aplican por canal con una `MediaSource.Factory` propia (`HeaderAwareMediaSourceFactory`), de modo que llegan también a los segmentos HLS. Las del canal tienen prioridad sobre las de la fuente.
 - La cola es el grupo de donde se eligió el canal, limitada a 100 canales a cada lado del actual para no cargar miles de elementos en el reproductor.
 - La reconexión (`ConnectionRecovery`) reintenta solo los fallos de red; el estado (intento en curso, fallo definitivo) viaja a las UIs en los extras de la sesión. Los canales reproducidos se anotan en Recientes desde el servicio.
-- El servicio no está exportado en F1 (solo lo usa la propia app) y solo acepta controladores de la app o de confianza del sistema; en F5 se exportará para Android Auto.
+- El servicio solo acepta controladores de la app o de confianza del sistema. En F1 no estaba exportado; desde F5 lo está, para Android Auto (ver más abajo).
 - La cola de zapping (`QueueWindow`) es una ventana deslizante de 201 canales sobre la lista completa: al acercarse el canal actual a un extremo se añaden los siguientes 100 por ese lado y se descartan los más lejanos del otro. `PlaybackController.queue` expone la lista completa para que las pantallas la muestren y elijan cualquier canal.
 - El refresco periódico usa un trabajo único de WorkManager por fuente (`refresh-source-<id>`); la app lo reprograma al arrancar.
 
 ## Android Auto (fase 5)
 
-- Manifiesto: `<meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>`. Es solo metadatos; no añade dependencias de Google.
-- `onGetLibraryRoot` devuelve la raíz; hijos: Favoritos, Recientes, Grupos (navegables), con `MediaMetadata.isBrowsable`/`isPlayable`.
-- Cuando el controlador conectado es Android Auto (`controllerInfo.packageName`), forzar modo solo audio.
-- `onSearch`/`onGetSearchResult` para búsqueda por voz.
+- Manifiesto (de `:core:playback`): `<meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>`. Es solo metadatos; no añade dependencias de Google.
+- `PlaybackService` está exportado. `ControllerPolicy.accepts` solo deja conectarse a la propia app y a los controladores de confianza del sistema (`ControllerInfo.isTrusted`: Android Auto en el móvil es app de sistema); no puede pedir un permiso propio porque Auto no lo tendría (D45).
+- `AutoLibrary` (`:core:playback/auto`) construye el árbol a partir de `AutoCatalog` (`RepositoryAutoCatalog`, una foto de los repositorios): raíz `auto:root` con `auto:favorites`, `auto:recents` y `auto:groups`; cada grupo es `auto:group:<título>`. Los canales usan su id como `mediaId`, igual que en el móvil y la TV, así que `onAddMediaItems` los resuelve como siempre y el coche nunca ve una URL. Los grupos son los de la fuente activa (o todos), sin ocultos ni VOD (D42, D43); favoritos, recientes y búsqueda tampoco muestran VOD.
+- `onGetChildren` pagina como pide Auto y respeta `EXTRAS_KEY_ROOT_CHILDREN_LIMIT`. `onSubscribe` acepta las suscripciones a los nodos del árbol (el de Media3 por defecto exige `onGetItem` y las anulaba) y el servicio llama a `notifyChildrenChanged` cuando `AutoCatalog.changes()` emite (favoritos, recientes, fuente activa, grupos marcados para VOD o grupos).
+- `onSetMediaItems`: un canal elegido en el coche se pone en cola con la lista de donde salió (`AutoLibrary.queueFor`, hasta 100 a cada lado), para que anterior y siguiente cambien de canal. Una petición con `requestMetadata.searchQuery` (voz) se resuelve con `AutoLibrary.bestMatch`: nombre exacto, luego que empiece igual, luego que lo contenga, luego el primer resultado de la búsqueda FTS; sin texto, el último canal visto. Si no hay nada, `sendError` muestra un mensaje en el coche y la petición falla sin tocar lo que suena. `onSearch`/`onGetSearchResult` sirven la búsqueda de la pantalla del coche.
+- Solo audio (`CarAudioOnly`): `onPostConnect` y `onDisconnected` de un controlador del coche (`ControllerPolicy.isCar`) desactivan la pista de vídeo y, al irse el último, la dejan como estaba.
+- Programa actual: al cambiar de canal, el servicio sigue `EpgRepository.observeNowNext` y sustituye el `MediaItem` actual (`replaceMediaItem`, misma URL) con el programa como artista y subtítulo; una sustitución del mismo `mediaId` no cuenta como cambio de canal.
+- Aviso de datos (`CarDataWarning`): la primera vez que el coche pide reproducir con una red de pago (`ConnectivityManager.isActiveNetworkMetered`), `sendError` muestra el aviso y se anota en DataStore (`car_data_warning_shown`, distinto del aviso del móvil) (D44).
 
 ## Refresco en segundo plano
 
