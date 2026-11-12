@@ -1,10 +1,10 @@
 package io.github.hanryu27.openiptv.core.playback.auto
 
-import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
-import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
-import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
-import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultChannelRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultFavoritesRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultRecentsRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultSourceRepository
+import io.github.hanryu27.openiptv.core.data.settings.DefaultSettingsRepository
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ChannelGroup
 import kotlinx.coroutines.flow.Flow
@@ -41,11 +41,11 @@ interface AutoCatalog {
 class RepositoryAutoCatalog
     @Inject
     constructor(
-        private val favorites: FavoritesRepository,
-        private val recents: RecentsRepository,
-        private val channels: ChannelRepository,
-        private val settings: SettingsRepository,
-        private val sources: SourceRepository,
+        private val favorites: DefaultFavoritesRepository,
+        private val recents: DefaultRecentsRepository,
+        private val channels: DefaultChannelRepository,
+        private val settings: DefaultSettingsRepository,
+        private val sources: DefaultSourceRepository,
     ) : AutoCatalog {
         override suspend fun favorites(): List<Channel> = favorites.observe().first()
 

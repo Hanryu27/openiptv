@@ -74,10 +74,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
-import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerUiState
-import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.TrackOption
+import io.github.hanryu27.openiptv.core.presentation.PlayerUiState
+import io.github.hanryu27.openiptv.core.presentation.PlayerViewModel
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R

@@ -1,6 +1,6 @@
 package io.github.hanryu27.openiptv.core.data
 
-import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultRecentsRepository
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
 import io.github.hanryu27.openiptv.core.model.NO_GROUP
@@ -408,7 +408,7 @@ class ImportAndRepositoryTest {
             env.recents.record(all[25], playedAt = 100)
 
             val recents = env.recents.observe().first()
-            assertEquals(RecentsRepository.MAX_RECENTS, recents.size)
+            assertEquals(DefaultRecentsRepository.MAX_RECENTS, recents.size)
             assertEquals("Canal 25", recents.first().name)
             assertEquals(1, recents.count { it.name == "Canal 25" })
         }

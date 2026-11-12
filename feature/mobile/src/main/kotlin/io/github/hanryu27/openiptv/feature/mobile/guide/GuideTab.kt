@@ -50,11 +50,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideScope
-import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.EpgProgramme
 import io.github.hanryu27.openiptv.core.model.canCatchUp
+import io.github.hanryu27.openiptv.core.presentation.GuideScope
+import io.github.hanryu27.openiptv.core.presentation.GuideViewModel
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
 import io.github.hanryu27.openiptv.core.ui.components.formatClock

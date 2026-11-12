@@ -29,10 +29,10 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
-import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.model.XtreamFormat
+import io.github.hanryu27.openiptv.core.presentation.SourceEditorViewModel
 import io.github.hanryu27.openiptv.core.ui.text.label
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.tv.R

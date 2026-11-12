@@ -57,12 +57,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseUiState
-import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ChannelGroup
 import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.model.ref
+import io.github.hanryu27.openiptv.core.presentation.BrowseUiState
+import io.github.hanryu27.openiptv.core.presentation.BrowseViewModel
 import io.github.hanryu27.openiptv.core.ui.components.ChannelRow
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
 import io.github.hanryu27.openiptv.core.ui.components.groupDisplayName

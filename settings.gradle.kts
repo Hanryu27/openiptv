@@ -33,6 +33,7 @@ include(
     ":feature:mobile",
     ":feature:tv",
     ":core:ui",
+    ":core:presentation",
     ":core:domain",
     ":core:playback",
     ":core:data",

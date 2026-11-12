@@ -21,7 +21,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.IconButton
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import io.github.hanryu27.openiptv.core.domain.viewmodel.FavoritesViewModel
+import io.github.hanryu27.openiptv.core.presentation.FavoritesViewModel
 import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.components.TvChannelRow

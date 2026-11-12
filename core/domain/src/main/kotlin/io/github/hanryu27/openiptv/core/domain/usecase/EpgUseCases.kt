@@ -1,12 +1,12 @@
 package io.github.hanryu27.openiptv.core.domain.usecase
 
-import io.github.hanryu27.openiptv.core.data.repo.EpgRepository
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.domain.playback.PlaybackController
+import io.github.hanryu27.openiptv.core.domain.repository.EpgRepository
+import io.github.hanryu27.openiptv.core.domain.repository.SourceRepository
 import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.EpgProgramme
 import io.github.hanryu27.openiptv.core.model.NowNext
-import io.github.hanryu27.openiptv.core.playback.PlaybackController
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 

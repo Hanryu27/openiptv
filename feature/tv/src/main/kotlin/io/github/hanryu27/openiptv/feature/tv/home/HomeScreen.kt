@@ -37,8 +37,8 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.NavigationDrawer
 import androidx.tv.material3.NavigationDrawerItem
 import androidx.tv.material3.Text
-import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogItem
 import io.github.hanryu27.openiptv.core.model.CatalogKind
+import io.github.hanryu27.openiptv.core.presentation.CatalogItem
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.catalog.TvCatalogScreen
 import io.github.hanryu27.openiptv.feature.tv.channels.TvChannelsScreen

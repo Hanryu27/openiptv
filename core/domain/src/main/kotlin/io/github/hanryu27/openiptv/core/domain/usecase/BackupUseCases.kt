@@ -1,7 +1,7 @@
 package io.github.hanryu27.openiptv.core.domain.usecase
 
-import io.github.hanryu27.openiptv.core.data.backup.BackupRepository
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.domain.repository.BackupRepository
+import io.github.hanryu27.openiptv.core.domain.repository.SourceRepository
 import io.github.hanryu27.openiptv.core.model.BackupSummary
 import java.io.InputStream
 import java.io.OutputStream

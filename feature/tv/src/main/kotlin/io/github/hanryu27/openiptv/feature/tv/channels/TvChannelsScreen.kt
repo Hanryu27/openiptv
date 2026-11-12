@@ -44,11 +44,11 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseUiState
-import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.model.ref
+import io.github.hanryu27.openiptv.core.presentation.BrowseUiState
+import io.github.hanryu27.openiptv.core.presentation.BrowseViewModel
 import io.github.hanryu27.openiptv.core.ui.components.groupDisplayName
 import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.feature.tv.R

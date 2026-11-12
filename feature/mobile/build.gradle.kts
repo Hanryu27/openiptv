@@ -13,7 +13,7 @@ android {
 
 dependencies {
     api(project(":core:ui"))
-    api(project(":core:domain"))
+    api(project(":core:presentation"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

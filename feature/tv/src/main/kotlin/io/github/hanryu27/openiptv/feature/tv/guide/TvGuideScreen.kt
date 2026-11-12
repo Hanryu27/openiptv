@@ -46,11 +46,11 @@ import androidx.tv.material3.FilterChip
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
-import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideScope
-import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.EpgProgramme
 import io.github.hanryu27.openiptv.core.model.canCatchUp
+import io.github.hanryu27.openiptv.core.presentation.GuideScope
+import io.github.hanryu27.openiptv.core.presentation.GuideViewModel
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
 import io.github.hanryu27.openiptv.core.ui.components.formatClock
 import io.github.hanryu27.openiptv.core.ui.components.groupDisplayName

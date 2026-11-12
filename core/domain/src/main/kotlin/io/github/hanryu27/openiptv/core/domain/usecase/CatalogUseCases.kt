@@ -1,11 +1,12 @@
 package io.github.hanryu27.openiptv.core.domain.usecase
 
-import io.github.hanryu27.openiptv.core.data.catalog.ListVideosRepository
-import io.github.hanryu27.openiptv.core.data.catalog.XtreamCatalogRepository
-import io.github.hanryu27.openiptv.core.data.settings.CinemaGroup
+import io.github.hanryu27.openiptv.core.domain.playback.PlaybackController
+import io.github.hanryu27.openiptv.core.domain.repository.ListVideosRepository
+import io.github.hanryu27.openiptv.core.domain.repository.XtreamCatalogRepository
 import io.github.hanryu27.openiptv.core.model.CatalogCategory
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.CinemaGroup
 import io.github.hanryu27.openiptv.core.model.ListEpisode
 import io.github.hanryu27.openiptv.core.model.ListSeries
 import io.github.hanryu27.openiptv.core.model.Movie
@@ -13,7 +14,6 @@ import io.github.hanryu27.openiptv.core.model.MovieDetail
 import io.github.hanryu27.openiptv.core.model.SeriesDetail
 import io.github.hanryu27.openiptv.core.model.SeriesSummary
 import io.github.hanryu27.openiptv.core.model.VodRequest
-import io.github.hanryu27.openiptv.core.playback.PlaybackController
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 

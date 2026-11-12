@@ -41,9 +41,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogItem
-import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogViewModel
 import io.github.hanryu27.openiptv.core.model.CatalogKind
+import io.github.hanryu27.openiptv.core.presentation.CatalogItem
+import io.github.hanryu27.openiptv.core.presentation.CatalogViewModel
 import io.github.hanryu27.openiptv.core.ui.components.EmptyState
 import io.github.hanryu27.openiptv.core.ui.components.Poster
 import io.github.hanryu27.openiptv.core.ui.text.message

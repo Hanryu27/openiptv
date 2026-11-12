@@ -1,6 +1,6 @@
 package io.github.hanryu27.openiptv.core.data
 
-import io.github.hanryu27.openiptv.core.data.catalog.XtreamCatalogRepository
+import io.github.hanryu27.openiptv.core.data.catalog.DefaultXtreamCatalogRepository
 import io.github.hanryu27.openiptv.core.data.repo.StreamUrlResolver
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.model.ImportError
@@ -26,12 +26,12 @@ import kotlin.test.assertNull
 @RunWith(RobolectricTestRunner::class)
 class CatalogTest {
     private lateinit var env: TestEnv
-    private lateinit var catalog: XtreamCatalogRepository
+    private lateinit var catalog: DefaultXtreamCatalogRepository
 
     @Before
     fun setUp() {
         env = TestEnv()
-        catalog = XtreamCatalogRepository(env.sources, env.xtreamOpener, env.secrets, env.clock)
+        catalog = DefaultXtreamCatalogRepository(env.sources, env.xtreamOpener, env.secrets, env.clock)
     }
 
     @After
