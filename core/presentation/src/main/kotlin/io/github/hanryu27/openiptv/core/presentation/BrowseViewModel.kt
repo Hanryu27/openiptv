@@ -1,4 +1,4 @@
-package io.github.hanryu27.openiptv.core.domain.viewmodel
+package io.github.hanryu27.openiptv.core.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

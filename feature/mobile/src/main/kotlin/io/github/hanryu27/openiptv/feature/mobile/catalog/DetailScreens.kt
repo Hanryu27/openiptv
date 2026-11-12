@@ -37,12 +37,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogItem
-import io.github.hanryu27.openiptv.core.domain.viewmodel.MovieDetailViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.SeriesDetailViewModel
 import io.github.hanryu27.openiptv.core.model.Episode
 import io.github.hanryu27.openiptv.core.model.Movie
 import io.github.hanryu27.openiptv.core.model.SeriesSummary
+import io.github.hanryu27.openiptv.core.presentation.CatalogItem
+import io.github.hanryu27.openiptv.core.presentation.MovieDetailViewModel
+import io.github.hanryu27.openiptv.core.presentation.SeriesDetailViewModel
 import io.github.hanryu27.openiptv.core.ui.components.Poster
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R

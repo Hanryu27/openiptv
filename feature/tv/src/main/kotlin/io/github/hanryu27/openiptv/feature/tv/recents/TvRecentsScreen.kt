@@ -16,8 +16,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import io.github.hanryu27.openiptv.core.domain.viewmodel.RecentsViewModel
 import io.github.hanryu27.openiptv.core.model.ref
+import io.github.hanryu27.openiptv.core.presentation.RecentsViewModel
 import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.components.TvChannelRow

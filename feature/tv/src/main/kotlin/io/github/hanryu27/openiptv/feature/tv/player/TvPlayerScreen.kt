@@ -50,12 +50,12 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
-import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerUiState
-import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.EpgProgramme
 import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.model.PlaybackState
+import io.github.hanryu27.openiptv.core.presentation.PlayerUiState
+import io.github.hanryu27.openiptv.core.presentation.PlayerViewModel
 import io.github.hanryu27.openiptv.core.ui.components.ChannelLogo
 import io.github.hanryu27.openiptv.core.ui.components.formatClock
 import io.github.hanryu27.openiptv.core.ui.components.formatDuration

@@ -40,9 +40,9 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
+import io.github.hanryu27.openiptv.core.presentation.SourcesViewModel
 import io.github.hanryu27.openiptv.core.ui.text.guideStatus
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.core.ui.text.relativeTime

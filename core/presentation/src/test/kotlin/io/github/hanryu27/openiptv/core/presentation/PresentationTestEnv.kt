@@ -1,4 +1,4 @@
-package io.github.hanryu27.openiptv.core.domain
+package io.github.hanryu27.openiptv.core.presentation
 
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -60,15 +60,6 @@ import io.github.hanryu27.openiptv.core.domain.usecase.SearchChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.SelectSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.SetGroupHiddenUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ToggleFavoriteUseCase
-import io.github.hanryu27.openiptv.core.domain.viewmodel.BrowseViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.FavoritesViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.MovieDetailViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.PlayerViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.SeriesDetailViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.SourceEditorViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.SourcesViewModel
 import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ImportError
@@ -216,7 +207,7 @@ class FakeEpgScheduler : EpgScheduler {
     override fun observeBusy(): Flow<Set<Long>> = busy
 }
 
-class DomainTestEnv {
+class PresentationTestEnv {
     private val context: Context = RuntimeEnvironment.getApplication()
     val database: OpenIptvDatabase =
         Room.inMemoryDatabaseBuilder(context, OpenIptvDatabase::class.java).allowMainThreadQueries().build()

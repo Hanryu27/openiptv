@@ -31,12 +31,12 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogItem
-import io.github.hanryu27.openiptv.core.domain.viewmodel.MovieDetailViewModel
-import io.github.hanryu27.openiptv.core.domain.viewmodel.SeriesDetailViewModel
 import io.github.hanryu27.openiptv.core.model.Episode
 import io.github.hanryu27.openiptv.core.model.Movie
 import io.github.hanryu27.openiptv.core.model.SeriesSummary
+import io.github.hanryu27.openiptv.core.presentation.CatalogItem
+import io.github.hanryu27.openiptv.core.presentation.MovieDetailViewModel
+import io.github.hanryu27.openiptv.core.presentation.SeriesDetailViewModel
 import io.github.hanryu27.openiptv.core.ui.components.Poster
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.tv.R

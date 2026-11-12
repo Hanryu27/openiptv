@@ -1,6 +1,5 @@
-package io.github.hanryu27.openiptv.core.domain
+package io.github.hanryu27.openiptv.core.presentation
 
-import io.github.hanryu27.openiptv.core.domain.viewmodel.episodeTitle
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.model.Episode
 import io.github.hanryu27.openiptv.core.model.ImportError
@@ -29,12 +28,12 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class CatalogViewModelTest {
-    private lateinit var env: DomainTestEnv
+    private lateinit var env: PresentationTestEnv
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        env = DomainTestEnv()
+        env = PresentationTestEnv()
     }
 
     @After

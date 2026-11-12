@@ -1,6 +1,5 @@
-package io.github.hanryu27.openiptv.core.domain
+package io.github.hanryu27.openiptv.core.presentation
 
-import io.github.hanryu27.openiptv.core.domain.viewmodel.GuideScope
 import io.github.hanryu27.openiptv.core.model.BackupError
 import io.github.hanryu27.openiptv.core.model.BackupMessage
 import io.github.hanryu27.openiptv.core.model.PlaybackState
@@ -31,7 +30,7 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class EpgViewModelTest {
-    private lateinit var env: DomainTestEnv
+    private lateinit var env: PresentationTestEnv
 
     private val now get() = env.clock.millis
     private val hour = TimeUnit.HOURS.toMillis(1)
@@ -39,7 +38,7 @@ class EpgViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        env = DomainTestEnv()
+        env = PresentationTestEnv()
     }
 
     @After

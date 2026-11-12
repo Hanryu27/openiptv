@@ -42,9 +42,9 @@ import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
-import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogItem
-import io.github.hanryu27.openiptv.core.domain.viewmodel.CatalogViewModel
 import io.github.hanryu27.openiptv.core.model.CatalogKind
+import io.github.hanryu27.openiptv.core.presentation.CatalogItem
+import io.github.hanryu27.openiptv.core.presentation.CatalogViewModel
 import io.github.hanryu27.openiptv.core.ui.components.Poster
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.tv.R
