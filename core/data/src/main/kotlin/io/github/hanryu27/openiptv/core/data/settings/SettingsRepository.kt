@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import io.github.hanryu27.openiptv.core.model.CinemaGroup
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -66,18 +67,3 @@ class SettingsRepository
             val CAR_DATA_WARNING_SHOWN = booleanPreferencesKey("car_data_warning_shown")
         }
     }
-
-/** Un grupo de una fuente marcado para Cine. */
-data class CinemaGroup(
-    val sourceId: Long,
-    val title: String,
-) {
-    fun encoded() = "$sourceId|$title"
-
-    companion object {
-        fun parse(text: String): CinemaGroup? {
-            val id = text.substringBefore('|').toLongOrNull() ?: return null
-            return if ('|' in text) CinemaGroup(id, text.substringAfter('|')) else null
-        }
-    }
-}

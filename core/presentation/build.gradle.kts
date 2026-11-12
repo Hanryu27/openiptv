@@ -12,8 +12,6 @@ android {
 
 dependencies {
     api(project(":core:domain"))
-    // Temporal: `CinemaGroup` sigue en :core:data y aparece en firmas de casos de uso.
-    implementation(project(":core:data"))
 
     api(libs.androidx.lifecycle.viewmodel)
     implementation(libs.kotlinx.coroutines.android)

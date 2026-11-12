@@ -2,10 +2,10 @@ package io.github.hanryu27.openiptv.core.domain.usecase
 
 import io.github.hanryu27.openiptv.core.data.catalog.ListVideosRepository
 import io.github.hanryu27.openiptv.core.data.catalog.XtreamCatalogRepository
-import io.github.hanryu27.openiptv.core.data.settings.CinemaGroup
 import io.github.hanryu27.openiptv.core.model.CatalogCategory
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.CinemaGroup
 import io.github.hanryu27.openiptv.core.model.ListEpisode
 import io.github.hanryu27.openiptv.core.model.ListSeries
 import io.github.hanryu27.openiptv.core.model.Movie
