@@ -2,8 +2,9 @@ package io.github.hanryu27.openiptv.core.data.catalog
 
 import io.github.hanryu27.openiptv.core.data.epg.EpgClock
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultSourceRepository
 import io.github.hanryu27.openiptv.core.data.secret.SecretStore
+import io.github.hanryu27.openiptv.core.domain.repository.XtreamCatalogRepository
 import io.github.hanryu27.openiptv.core.model.CatalogCategory
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.model.Episode
@@ -30,14 +31,14 @@ import javax.inject.Singleton
  * memoria unos minutos. Lanza [ImportException] con el motivo si no se puede obtener.
  */
 @Singleton
-class XtreamCatalogRepository
+class DefaultXtreamCatalogRepository
     @Inject
     constructor(
-        private val sources: SourceRepository,
+        private val sources: DefaultSourceRepository,
         private val opener: XtreamOpener,
         private val secrets: SecretStore,
         private val clock: EpgClock,
-    ) {
+    ) : XtreamCatalogRepository {
         private data class Cached(
             val at: Long,
             val value: Any,
@@ -45,7 +46,7 @@ class XtreamCatalogRepository
 
         private val cache = ConcurrentHashMap<String, Cached>()
 
-        suspend fun categories(
+        override suspend fun categories(
             sourceId: Long,
             kind: CatalogKind,
         ): List<CatalogCategory> {
@@ -56,7 +57,7 @@ class XtreamCatalogRepository
         }
 
         /** Películas de [categoryId], o todas si es `null`. */
-        suspend fun movies(
+        override suspend fun movies(
             sourceId: Long,
             categoryId: String?,
         ): List<Movie> =
@@ -69,7 +70,7 @@ class XtreamCatalogRepository
                 }
             }
 
-        suspend fun series(
+        override suspend fun series(
             sourceId: Long,
             categoryId: String?,
         ): List<SeriesSummary> =
@@ -93,7 +94,7 @@ class XtreamCatalogRepository
             }
 
         /** La ficha de [movie]; si el servidor no la da, una con lo que ya se sabe. */
-        suspend fun movieDetail(
+        override suspend fun movieDetail(
             sourceId: Long,
             movie: Movie,
         ): MovieDetail =
@@ -118,7 +119,7 @@ class XtreamCatalogRepository
                 )
             }
 
-        suspend fun seriesDetail(
+        override suspend fun seriesDetail(
             sourceId: Long,
             series: SeriesSummary,
         ): SeriesDetail =
@@ -155,7 +156,7 @@ class XtreamCatalogRepository
             }
 
         /** Olvida lo recordado (p. ej. tras cambiar de cuenta o para forzar una recarga). */
-        fun clearCache() = cache.clear()
+        override fun clearCache() = cache.clear()
 
         private fun categoryParams(categoryId: String?) = categoryId?.let { mapOf("category_id" to it) }.orEmpty()
 

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import io.github.hanryu27.openiptv.core.domain.repository.SettingsRepository
 import io.github.hanryu27.openiptv.core.model.CinemaGroup
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -13,18 +14,18 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SettingsRepository
+class DefaultSettingsRepository
     @Inject
     constructor(
         private val store: DataStore<Preferences>,
-    ) {
+    ) : SettingsRepository {
         /** Fuente seleccionada como filtro; `null` = todas. */
-        val activeSourceId: Flow<Long?> = store.data.map { it[ACTIVE_SOURCE] }
+        override val activeSourceId: Flow<Long?> = store.data.map { it[ACTIVE_SOURCE] }
 
-        val audioOnlyByDefault: Flow<Boolean> = store.data.map { it[AUDIO_ONLY] ?: false }
+        override val audioOnlyByDefault: Flow<Boolean> = store.data.map { it[AUDIO_ONLY] ?: false }
 
         /** `true` si ya se mostró el aviso de que el modo solo audio sigue descargando el vídeo. */
-        val dataWarningShown: Flow<Boolean> = store.data.map { it[DATA_WARNING_SHOWN] ?: false }
+        override val dataWarningShown: Flow<Boolean> = store.data.map { it[DATA_WARNING_SHOWN] ?: false }
 
         /** Grupos que el usuario ha marcado para verse en Cine aunque sus URLs no sean de película (D40). */
         val cinemaGroups: Flow<Set<CinemaGroup>> =
@@ -40,11 +41,11 @@ class SettingsRepository
             }
         }
 
-        suspend fun setActiveSourceId(id: Long?) {
+        override suspend fun setActiveSourceId(id: Long?) {
             store.edit { if (id == null) it.remove(ACTIVE_SOURCE) else it[ACTIVE_SOURCE] = id }
         }
 
-        suspend fun setAudioOnlyByDefault(value: Boolean) {
+        override suspend fun setAudioOnlyByDefault(value: Boolean) {
             store.edit { it[AUDIO_ONLY] = value }
         }
 
@@ -55,7 +56,7 @@ class SettingsRepository
             store.edit { it[CAR_DATA_WARNING_SHOWN] = value }
         }
 
-        suspend fun setDataWarningShown(value: Boolean) {
+        override suspend fun setDataWarningShown(value: Boolean) {
             store.edit { it[DATA_WARNING_SHOWN] = value }
         }
 

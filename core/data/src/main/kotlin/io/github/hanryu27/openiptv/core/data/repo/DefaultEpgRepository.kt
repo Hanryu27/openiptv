@@ -3,6 +3,7 @@ package io.github.hanryu27.openiptv.core.data.repo
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.db.ProgrammeEntity
 import io.github.hanryu27.openiptv.core.data.epg.EpgClock
+import io.github.hanryu27.openiptv.core.domain.repository.EpgRepository
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.EpgProgramme
 import io.github.hanryu27.openiptv.core.model.NowNext
@@ -23,12 +24,12 @@ import javax.inject.Singleton
 
 /** Consultas a la guía: qué dan ahora y a continuación los canales, y la programación de un canal (REQ-EPG-05, 06). */
 @Singleton
-class EpgRepository
+class DefaultEpgRepository
     @Inject
     constructor(
         private val database: OpenIptvDatabase,
         private val clock: EpgClock,
-    ) {
+    ) : EpgRepository {
         private val dao get() = database.epgDao()
 
         /**
@@ -36,7 +37,7 @@ class EpgRepository
          * minuto y cuando se importa una guía nueva.
          */
         @OptIn(ExperimentalCoroutinesApi::class)
-        fun observeNowNext(channels: List<Channel>): Flow<Map<Long, NowNext>> {
+        override fun observeNowNext(channels: List<Channel>): Flow<Map<Long, NowNext>> {
             val linked = channels.filter { it.epgChannelId != null }
             if (linked.isEmpty()) return flowOf(emptyMap())
             return combine(minuteTicks(), imports()) { _, _ -> }
@@ -46,7 +47,7 @@ class EpgRepository
 
         /** Lo mismo para un solo canal; `null` si no tiene guía. */
         @OptIn(ExperimentalCoroutinesApi::class)
-        fun observeNowNext(channel: Channel): Flow<NowNext?> {
+        override fun observeNowNext(channel: Channel): Flow<NowNext?> {
             val linked = channel.epgChannelId?.let { listOf(channel) } ?: return flowOf(null)
             return combine(minuteTicks(), imports()) { _, _ -> }
                 .mapLatest { nowNext(linked)[channel.id] }
@@ -54,10 +55,10 @@ class EpgRepository
         }
 
         /** Cambia al importarse una guía (con un respiro entre avisos); las pantallas la usan para recargar. */
-        fun observeGuideVersion(): Flow<Long?> = imports()
+        override fun observeGuideVersion(): Flow<Long?> = imports()
 
         /** Programas de [channel] que tocan `[fromMillis, toMillis)`, con el `tvg-shift` del canal aplicado. */
-        suspend fun programmes(
+        override suspend fun programmes(
             channel: Channel,
             fromMillis: Long,
             toMillis: Long,

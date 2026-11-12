@@ -4,6 +4,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import io.github.hanryu27.openiptv.core.domain.playback.PlaybackController
 import io.github.hanryu27.openiptv.core.playback.auto.AutoCatalog
 import io.github.hanryu27.openiptv.core.playback.auto.RepositoryAutoCatalog
 

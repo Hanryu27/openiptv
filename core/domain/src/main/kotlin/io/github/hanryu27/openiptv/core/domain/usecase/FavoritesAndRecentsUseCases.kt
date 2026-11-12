@@ -1,7 +1,7 @@
 package io.github.hanryu27.openiptv.core.domain.usecase
 
-import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
-import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
+import io.github.hanryu27.openiptv.core.domain.repository.FavoritesRepository
+import io.github.hanryu27.openiptv.core.domain.repository.RecentsRepository
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.ChannelRef
 import kotlinx.coroutines.flow.Flow

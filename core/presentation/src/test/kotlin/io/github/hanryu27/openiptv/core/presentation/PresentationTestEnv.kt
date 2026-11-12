@@ -4,9 +4,9 @@ import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.media3.common.Player
 import androidx.room.Room
-import io.github.hanryu27.openiptv.core.data.backup.BackupRepository
-import io.github.hanryu27.openiptv.core.data.catalog.ListVideosRepository
-import io.github.hanryu27.openiptv.core.data.catalog.XtreamCatalogRepository
+import io.github.hanryu27.openiptv.core.data.backup.DefaultBackupRepository
+import io.github.hanryu27.openiptv.core.data.catalog.DefaultListVideosRepository
+import io.github.hanryu27.openiptv.core.data.catalog.DefaultXtreamCatalogRepository
 import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.EpgChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.GroupEntity
@@ -20,15 +20,16 @@ import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
 import io.github.hanryu27.openiptv.core.data.importer.XtreamImporter
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
-import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
-import io.github.hanryu27.openiptv.core.data.repo.EpgRepository
-import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
-import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultChannelRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultEpgRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultFavoritesRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultRecentsRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultSourceRepository
 import io.github.hanryu27.openiptv.core.data.secret.InMemorySecretStore
-import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
+import io.github.hanryu27.openiptv.core.data.settings.DefaultSettingsRepository
 import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
+import io.github.hanryu27.openiptv.core.domain.playback.PlaybackController
 import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.CinemaGroupsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.DeleteSourceUseCase
@@ -71,7 +72,6 @@ import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.model.VodRequest
 import io.github.hanryu27.openiptv.core.model.normalizeForSearch
 import io.github.hanryu27.openiptv.core.model.stableKeyOf
-import io.github.hanryu27.openiptv.core.playback.PlaybackController
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -230,21 +230,22 @@ class PresentationTestEnv {
     private val xtreamImporter = XtreamImporter(context, database, xtreamOpener, secrets, writer, linker)
     private val importer = PlaylistImporter(context, database, opener, writer, xtreamImporter, linker)
     val guides = FakeEpgScheduler()
-    val sourceRepository = SourceRepository(database, importer, scheduler, context.contentResolver, secrets, guides)
+    val sourceRepository =
+        DefaultSourceRepository(database, importer, scheduler, context.contentResolver, secrets, guides)
     val clock = TestClock()
-    val epgRepository = EpgRepository(database, clock)
-    val channelRepository = ChannelRepository(database)
-    val favoritesRepository = FavoritesRepository(database)
-    val recentsRepository = RecentsRepository(database)
+    val epgRepository = DefaultEpgRepository(database, clock)
+    val channelRepository = DefaultChannelRepository(database)
+    val favoritesRepository = DefaultFavoritesRepository(database)
+    val recentsRepository = DefaultRecentsRepository(database)
     val settings =
-        SettingsRepository(
+        DefaultSettingsRepository(
             PreferenceDataStoreFactory.create {
                 File.createTempFile("settings", ".preferences_pb", context.cacheDir).also { it.delete() }
             },
         )
-    val backupRepository = BackupRepository(database, sourceRepository, settings)
-    val catalogRepository = XtreamCatalogRepository(sourceRepository, xtreamOpener, secrets, clock)
-    val listVideosRepository = ListVideosRepository(database, settings)
+    val backupRepository = DefaultBackupRepository(database, sourceRepository, settings)
+    val catalogRepository = DefaultXtreamCatalogRepository(sourceRepository, xtreamOpener, secrets, clock)
+    val listVideosRepository = DefaultListVideosRepository(database, settings)
 
     private val playChannels = PlayChannelsUseCase(playback, settings)
     private val toggleFavorite = ToggleFavoriteUseCase(favoritesRepository)

@@ -3,8 +3,9 @@ package io.github.hanryu27.openiptv.core.data.backup
 import io.github.hanryu27.openiptv.core.data.db.GroupEntity
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.db.toModel
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
-import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultSourceRepository
+import io.github.hanryu27.openiptv.core.data.settings.DefaultSettingsRepository
+import io.github.hanryu27.openiptv.core.domain.repository.BackupRepository
 import io.github.hanryu27.openiptv.core.model.BackupError
 import io.github.hanryu27.openiptv.core.model.BackupException
 import io.github.hanryu27.openiptv.core.model.BackupSummary
@@ -29,13 +30,13 @@ import javax.inject.Singleton
  * vuelven a descargar de cada fuente.
  */
 @Singleton
-class BackupRepository
+class DefaultBackupRepository
     @Inject
     constructor(
         private val database: OpenIptvDatabase,
-        private val sources: SourceRepository,
-        private val settings: SettingsRepository,
-    ) {
+        private val sources: DefaultSourceRepository,
+        private val settings: DefaultSettingsRepository,
+    ) : BackupRepository {
         private val json =
             Json {
                 prettyPrint = true
@@ -44,9 +45,9 @@ class BackupRepository
                 encodeDefaults = true
             }
 
-        suspend fun export(
+        override suspend fun export(
             out: OutputStream,
-            now: Long = System.currentTimeMillis(),
+            now: Long,
         ) {
             val entities = database.sourceDao().getAll()
             val indexById = entities.withIndex().associate { (index, entity) -> entity.id to index }
@@ -84,10 +85,10 @@ class BackupRepository
 
         /**
          * Lee una copia y la **añade** a lo que ya hay: las fuentes que ya existen (mismo tipo, dirección y usuario) se
-         * conservan y las nuevas se crean, sin canales (usar [SourceRepository.refresh]). Los favoritos que ya estaban
-         * no se duplican. Lanza [BackupException] si el fichero no vale.
+         * conservan y las nuevas se crean, sin canales (usar [DefaultSourceRepository.refresh]). Los favoritos que ya
+         * estaban no se duplican. Lanza [BackupException] si el fichero no vale.
          */
-        suspend fun import(input: InputStream): BackupSummary {
+        override suspend fun import(input: InputStream): BackupSummary {
             val file = parse(input)
             val existing = database.sourceDao().getAll().map { it.toModel() }
             val idByIndex = HashMap<Int, Long>()

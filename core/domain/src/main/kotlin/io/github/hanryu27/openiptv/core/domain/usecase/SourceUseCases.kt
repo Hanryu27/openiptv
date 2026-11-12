@@ -1,6 +1,6 @@
 package io.github.hanryu27.openiptv.core.domain.usecase
 
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.domain.repository.SourceRepository
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
 import io.github.hanryu27.openiptv.core.model.Source

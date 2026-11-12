@@ -2,7 +2,8 @@ package io.github.hanryu27.openiptv.core.data.catalog
 
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.db.toModel
-import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
+import io.github.hanryu27.openiptv.core.data.settings.DefaultSettingsRepository
+import io.github.hanryu27.openiptv.core.domain.repository.ListVideosRepository
 import io.github.hanryu27.openiptv.core.model.CatalogCategory
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.model.Channel
@@ -22,12 +23,12 @@ import javax.inject.Singleton
  * se reproducen como tales, sin ficha ni temporadas.
  */
 @Singleton
-class ListVideosRepository
+class DefaultListVideosRepository
     @Inject
     constructor(
         private val database: OpenIptvDatabase,
-        private val settings: SettingsRepository,
-    ) {
+        private val settings: DefaultSettingsRepository,
+    ) : ListVideosRepository {
         /** Tipo de cada grupo de [sourceId] que debe verse en Cine, en el orden de la lista. */
         private suspend fun videoGroups(sourceId: Long): Map<String, CatalogKind> {
             val forced =
@@ -52,7 +53,7 @@ class ListVideosRepository
         }
 
         /** Las fuentes de lista con algún grupo para Cine. Las cuentas Xtream no cuentan: tienen su propio catálogo. */
-        suspend fun sourcesWithVideos(): Set<Long> =
+        override suspend fun sourcesWithVideos(): Set<Long> =
             database
                 .sourceDao()
                 .getAll()
@@ -60,14 +61,14 @@ class ListVideosRepository
                 .map { it.id }
                 .toSet()
 
-        suspend fun categories(
+        override suspend fun categories(
             sourceId: Long,
             kind: CatalogKind,
         ): List<CatalogCategory> =
             videoGroups(sourceId).filterValues { it == kind }.keys.map { CatalogCategory(it, it.trim()) }
 
         /** Los canales de [groupTitle], o los de todos los grupos de ese [kind] si es `null`. */
-        suspend fun channels(
+        override suspend fun channels(
             sourceId: Long,
             kind: CatalogKind,
             groupTitle: String?,
@@ -79,14 +80,14 @@ class ListVideosRepository
         }
 
         /** Los grupos marcados para Cine por el usuario. */
-        fun markedGroups(): Flow<Set<CinemaGroup>> = settings.cinemaGroups
+        override fun markedGroups(): Flow<Set<CinemaGroup>> = settings.cinemaGroups
 
         /**
          * Las series de [groupTitle] (o de todos los grupos de serie si es `null`): los episodios con el mismo nombre
          * de serie, dentro de un grupo, se agrupan en una. Un canal con otro formato cuenta como una serie de un
          * episodio. Respeta el orden de la lista.
          */
-        suspend fun series(
+        override suspend fun series(
             sourceId: Long,
             groupTitle: String?,
         ): List<ListSeries> {
@@ -107,7 +108,7 @@ class ListVideosRepository
         }
 
         /** Los episodios de la serie a la que pertenece [channelId], por temporada y número. */
-        suspend fun episodes(
+        override suspend fun episodes(
             sourceId: Long,
             channelId: Long,
         ): List<ListEpisode> {
@@ -123,11 +124,11 @@ class ListVideosRepository
         }
 
         /** `true` si [sourceId] es una lista (no una cuenta Xtream). */
-        suspend fun isList(sourceId: Long): Boolean =
+        override suspend fun isList(sourceId: Long): Boolean =
             database.sourceDao().get(sourceId)?.let { it.type != SourceType.XTREAM.name } ?: false
 
         /** Marca o desmarca [title] para Cine en [sourceId], o en todas las fuentes que lo tengan si es `null`. */
-        suspend fun setShownInCinema(
+        override suspend fun setShownInCinema(
             sourceId: Long?,
             title: String,
             shown: Boolean,

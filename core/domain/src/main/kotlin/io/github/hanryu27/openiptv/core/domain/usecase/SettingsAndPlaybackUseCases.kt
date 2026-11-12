@@ -1,8 +1,8 @@
 package io.github.hanryu27.openiptv.core.domain.usecase
 
-import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
+import io.github.hanryu27.openiptv.core.domain.playback.PlaybackController
+import io.github.hanryu27.openiptv.core.domain.repository.SettingsRepository
 import io.github.hanryu27.openiptv.core.model.Channel
-import io.github.hanryu27.openiptv.core.playback.PlaybackController
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject

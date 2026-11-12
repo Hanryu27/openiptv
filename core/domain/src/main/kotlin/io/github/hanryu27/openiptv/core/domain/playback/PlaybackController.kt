@@ -1,4 +1,4 @@
-package io.github.hanryu27.openiptv.core.playback
+package io.github.hanryu27.openiptv.core.domain.playback
 
 import androidx.media3.common.Player
 import io.github.hanryu27.openiptv.core.model.CatchupRequest

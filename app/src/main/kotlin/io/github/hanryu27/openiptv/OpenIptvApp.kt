@@ -8,7 +8,7 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import dagger.hilt.android.HiltAndroidApp
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultSourceRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,7 +28,7 @@ class OpenIptvApp :
     lateinit var okHttpClient: OkHttpClient
 
     @Inject
-    lateinit var sources: SourceRepository
+    lateinit var sources: DefaultSourceRepository
 
     override fun onCreate() {
         super.onCreate()

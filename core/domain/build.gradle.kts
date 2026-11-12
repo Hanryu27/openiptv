@@ -10,8 +10,8 @@ android {
 
 dependencies {
     api(project(":core:model"))
-    api(project(":core:playback"))
-    implementation(project(":core:data"))
+    // `PlaybackController.player` expone el `Player` de Media3 para pintar el vídeo.
+    api(libs.androidx.media3.common)
 
     implementation(libs.kotlinx.coroutines.android)
 

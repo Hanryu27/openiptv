@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.hanryu27.openiptv.core.domain.playback.PlaybackController
 import io.github.hanryu27.openiptv.core.domain.usecase.AudioOnlySettingsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveChannelUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
@@ -13,7 +14,6 @@ import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.NowNext
 import io.github.hanryu27.openiptv.core.model.PlaybackState
 import io.github.hanryu27.openiptv.core.model.ref
-import io.github.hanryu27.openiptv.core.playback.PlaybackController
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

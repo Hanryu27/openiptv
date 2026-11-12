@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.hanryu27.openiptv.core.playback.PlaybackController
+import io.github.hanryu27.openiptv.core.domain.playback.PlaybackController
 import io.github.hanryu27.openiptv.feature.tv.TvApp
 import io.github.hanryu27.openiptv.feature.tv.TvTheme
 import javax.inject.Inject

@@ -3,7 +3,7 @@ package io.github.hanryu27.openiptv.core.data
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
-import io.github.hanryu27.openiptv.core.data.backup.BackupRepository
+import io.github.hanryu27.openiptv.core.data.backup.DefaultBackupRepository
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.epg.EpgClock
 import io.github.hanryu27.openiptv.core.data.epg.EpgImporter
@@ -14,13 +14,13 @@ import io.github.hanryu27.openiptv.core.data.importer.XtreamImporter
 import io.github.hanryu27.openiptv.core.data.network.EpgOpener
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
-import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
-import io.github.hanryu27.openiptv.core.data.repo.EpgRepository
-import io.github.hanryu27.openiptv.core.data.repo.FavoritesRepository
-import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultChannelRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultEpgRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultFavoritesRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultRecentsRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultSourceRepository
 import io.github.hanryu27.openiptv.core.data.secret.InMemorySecretStore
-import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
+import io.github.hanryu27.openiptv.core.data.settings.DefaultSettingsRepository
 import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.model.ImportError
@@ -154,18 +154,18 @@ class TestEnv {
     val clock = FakeClock()
     val epgOpener = FakeEpgOpener()
     val epgImporter = EpgImporter(context, database, epgOpener, xtreamOpener, secrets, linker, clock)
-    val epg = EpgRepository(database, clock)
+    val epg = DefaultEpgRepository(database, clock)
     val settings =
-        SettingsRepository(
+        DefaultSettingsRepository(
             PreferenceDataStoreFactory.create {
                 File.createTempFile("settings", ".preferences_pb", context.cacheDir).also { it.delete() }
             },
         )
-    val backup get() = BackupRepository(database, sources, settings)
-    val sources = SourceRepository(database, importer, scheduler, context.contentResolver, secrets, guides)
-    val channels = ChannelRepository(database)
-    val favorites = FavoritesRepository(database)
-    val recents = RecentsRepository(database)
+    val backup get() = DefaultBackupRepository(database, sources, settings)
+    val sources = DefaultSourceRepository(database, importer, scheduler, context.contentResolver, secrets, guides)
+    val channels = DefaultChannelRepository(database)
+    val favorites = DefaultFavoritesRepository(database)
+    val recents = DefaultRecentsRepository(database)
 
     suspend fun addUrlSource(
         name: String = "Test",

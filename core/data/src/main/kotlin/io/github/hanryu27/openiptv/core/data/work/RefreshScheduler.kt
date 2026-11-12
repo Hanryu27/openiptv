@@ -13,7 +13,7 @@ import androidx.work.workDataOf
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultSourceRepository
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -68,7 +68,7 @@ class SourceRefreshWorker
     constructor(
         @Assisted context: Context,
         @Assisted params: WorkerParameters,
-        private val sources: SourceRepository,
+        private val sources: DefaultSourceRepository,
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
             val sourceId = inputData.getLong(KEY_SOURCE_ID, -1)

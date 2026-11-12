@@ -10,6 +10,7 @@ import io.github.hanryu27.openiptv.core.data.importer.PlaylistImporter
 import io.github.hanryu27.openiptv.core.data.secret.SecretStore
 import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
+import io.github.hanryu27.openiptv.core.domain.repository.SourceRepository
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceDraft
@@ -21,7 +22,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SourceRepository
+class DefaultSourceRepository
     @Inject
     constructor(
         private val database: OpenIptvDatabase,
@@ -30,15 +31,15 @@ class SourceRepository
         private val contentResolver: ContentResolver,
         private val secrets: SecretStore,
         private val guides: EpgScheduler,
-    ) {
+    ) : SourceRepository {
         private val dao get() = database.sourceDao()
 
-        fun observeSources(): Flow<List<Source>> = dao.observeAll().map { rows -> rows.map { it.toModel() } }
+        override fun observeSources(): Flow<List<Source>> = dao.observeAll().map { rows -> rows.map { it.toModel() } }
 
-        suspend fun getSource(id: Long): Source? = dao.get(id)?.toModel()
+        override suspend fun getSource(id: Long): Source? = dao.get(id)?.toModel()
 
         /** Guarda la fuente y programa su refresco; no descarga la lista (usar [refresh]). */
-        suspend fun add(draft: SourceDraft): Long {
+        override suspend fun add(draft: SourceDraft): Long {
             if (draft.type == SourceType.M3U_FILE) keepAccess(draft.location)
             val ref = if (draft.type == SourceType.XTREAM) newCredentialRef() else null
             if (ref != null) draft.password?.let { secrets.put(ref, it) }
@@ -47,7 +48,7 @@ class SourceRepository
             return id
         }
 
-        suspend fun update(
+        override suspend fun update(
             id: Long,
             draft: SourceDraft,
         ) {
@@ -86,7 +87,7 @@ class SourceRepository
          * Borra la fuente; la base de datos elimina en cascada sus canales, grupos, favoritos, recientes y guía, y
          * su contraseña cifrada se descarta.
          */
-        suspend fun delete(id: Long) {
+        override suspend fun delete(id: Long) {
             val entity = dao.get(id) ?: return
             scheduler.cancel(id)
             dao.delete(entity)
@@ -95,25 +96,25 @@ class SourceRepository
         }
 
         /** `true` si la fuente tiene su contraseña guardada y se puede descifrar. */
-        fun hasPassword(source: Source): Boolean = source.credentialRef?.let(secrets::get) != null
+        override fun hasPassword(source: Source): Boolean = source.credentialRef?.let(secrets::get) != null
 
         /**
          * Descarga la lista de la fuente y, si lo consigue y la fuente tiene guía, programa su importación en segundo
          * plano. Una guía que falla no hace fallar la lista.
          */
-        suspend fun refresh(id: Long): Result<Int> {
+        override suspend fun refresh(id: Long): Result<Int> {
             val result = importer.import(id)
             if (result.isSuccess) refreshGuide(id)
             return result
         }
 
         /** Importa la guía de la fuente en segundo plano, si tiene alguna (botón «Actualizar guía»). */
-        suspend fun refreshGuide(id: Long) {
+        override suspend fun refreshGuide(id: Long) {
             if (dao.get(id)?.toModel()?.hasEpg == true) guides.enqueue(id)
         }
 
         /** Fuentes cuya guía se está importando. */
-        fun observeGuideBusy(): Flow<Set<Long>> = guides.observeBusy()
+        override fun observeGuideBusy(): Flow<Set<Long>> = guides.observeBusy()
 
         /**
          * Vuelve a programar el refresco de todas las fuentes según su intervalo. Se llama al arrancar la app para

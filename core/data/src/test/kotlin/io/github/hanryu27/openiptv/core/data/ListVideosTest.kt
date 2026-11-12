@@ -1,6 +1,6 @@
 package io.github.hanryu27.openiptv.core.data
 
-import io.github.hanryu27.openiptv.core.data.catalog.ListVideosRepository
+import io.github.hanryu27.openiptv.core.data.catalog.DefaultListVideosRepository
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.model.catalogKindOfUrl
 import io.github.hanryu27.openiptv.core.model.parseEpisodeName
@@ -19,12 +19,12 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 class ListVideosTest {
     private lateinit var env: TestEnv
-    private lateinit var videos: ListVideosRepository
+    private lateinit var videos: DefaultListVideosRepository
 
     @Before
     fun setUp() {
         env = TestEnv()
-        videos = ListVideosRepository(env.database, env.settings)
+        videos = DefaultListVideosRepository(env.database, env.settings)
     }
 
     @After

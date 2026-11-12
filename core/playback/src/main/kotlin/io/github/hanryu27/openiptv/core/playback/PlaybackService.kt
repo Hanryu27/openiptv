@@ -22,12 +22,12 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.hanryu27.openiptv.core.data.repo.ChannelRepository
-import io.github.hanryu27.openiptv.core.data.repo.EpgRepository
-import io.github.hanryu27.openiptv.core.data.repo.RecentsRepository
-import io.github.hanryu27.openiptv.core.data.repo.SourceRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultChannelRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultEpgRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultRecentsRepository
+import io.github.hanryu27.openiptv.core.data.repo.DefaultSourceRepository
 import io.github.hanryu27.openiptv.core.data.repo.StreamUrlResolver
-import io.github.hanryu27.openiptv.core.data.settings.SettingsRepository
+import io.github.hanryu27.openiptv.core.data.settings.DefaultSettingsRepository
 import io.github.hanryu27.openiptv.core.model.CatchupRequest
 import io.github.hanryu27.openiptv.core.model.CatchupWindow
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
@@ -57,19 +57,19 @@ import javax.inject.Inject
 class PlaybackService : MediaLibraryService() {
     @Inject lateinit var client: OkHttpClient
 
-    @Inject lateinit var channels: ChannelRepository
+    @Inject lateinit var channels: DefaultChannelRepository
 
-    @Inject lateinit var sources: SourceRepository
+    @Inject lateinit var sources: DefaultSourceRepository
 
-    @Inject lateinit var recents: RecentsRepository
+    @Inject lateinit var recents: DefaultRecentsRepository
 
     @Inject lateinit var streamUrls: StreamUrlResolver
 
     @Inject lateinit var autoLibrary: AutoLibrary
 
-    @Inject lateinit var epg: EpgRepository
+    @Inject lateinit var epg: DefaultEpgRepository
 
-    @Inject lateinit var settings: SettingsRepository
+    @Inject lateinit var settings: DefaultSettingsRepository
 
     private var session: MediaLibrarySession? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

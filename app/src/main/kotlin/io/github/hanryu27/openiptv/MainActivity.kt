@@ -14,7 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.hanryu27.openiptv.core.playback.PlaybackController
+import io.github.hanryu27.openiptv.core.domain.playback.PlaybackController
 import io.github.hanryu27.openiptv.core.ui.theme.OpenIptvTheme
 import io.github.hanryu27.openiptv.feature.mobile.MobileApp
 import io.github.hanryu27.openiptv.feature.mobile.player.LocalInPictureInPicture
