@@ -36,3 +36,6 @@ google-services.json
 
 # FFmpeg compilado para :decoder-ffmpeg (tools/build-ffmpeg.sh)
 decoder-ffmpeg/src/main/jni/ffmpeg/
+
+# Prompts personales del autor (no forman parte del proyecto)
+docs/prompts.md
