@@ -101,7 +101,7 @@ Si `adb connect` da "connection refused", comprueba que la depuración USB sigue
 
 ## Módulos
 
-`:app` · `:feature:mobile` · `:feature:tv` · `:core:ui` · `:core:domain` · `:core:playback` · `:core:data` · `:core:parser` · `:core:model`. Ver `docs/arquitectura.md`.
+`:app` · `:feature:mobile` · `:feature:tv` · `:core:ui` · `:core:presentation` · `:core:domain` · `:core:playback` · `:core:data` · `:core:parser` · `:core:model`. Ver `docs/arquitectura.md`.
 
 ## Licencia
 

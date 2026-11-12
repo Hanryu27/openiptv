@@ -20,14 +20,22 @@ Una sola APK con dos interfaces (móvil y TV) sobre la misma lógica, y un servi
 | Módulo | Tipo | Contiene | Depende de |
 | --- | --- | --- | --- |
 | `:app` | Android app | `Application`, Hilt, `MainActivity` (móvil) y `TvActivity` (TV), manifiesto con Leanback y Auto | todos los `:feature` y `:core` |
-| `:feature:mobile` | Android lib | Pantallas Compose de móvil | `:core:ui`, `:core:domain` |
-| `:feature:tv` | Android lib | Pantallas Compose for TV | `:core:ui`, `:core:domain` |
+| `:feature:mobile` | Android lib | Pantallas Compose de móvil | `:core:ui`, `:core:presentation` |
+| `:feature:tv` | Android lib | Pantallas Compose for TV | `:core:ui`, `:core:presentation` |
 | `:core:ui` | Android lib | Tema, componentes comunes, carga de logos | `:core:model` |
-| `:core:domain` | Android lib | Casos de uso, ViewModels compartidos | `:core:data`, `:core:playback`, `:core:model` |
-| `:core:playback` | Android lib | `PlaybackService`, configuración de ExoPlayer, `PlaybackController` (cliente `MediaController` que usan los ViewModels), árbol de navegación para Auto | `:core:data`, `:core:model` |
-| `:core:data` | Android lib | Repositorios, Room, DataStore, red, workers | `:core:parser`, `:core:model` |
+| `:core:presentation` | Android lib | ViewModels compartidos por móvil y TV | `:core:domain` |
+| `:core:domain` | Android lib | Casos de uso, interfaces de los repositorios y de `PlaybackController` | `:core:model`, Media3 `common` |
+| `:core:playback` | Android lib | `PlaybackService`, configuración de ExoPlayer, `MediaControllerPlaybackController` (implementa `PlaybackController` con un `MediaController`), árbol de navegación para Auto | `:core:domain`, `:core:data`, `:core:model` |
+| `:core:data` | Android lib | Implementaciones de los repositorios, Room, DataStore, red, workers | `:core:domain`, `:core:parser`, `:core:model` |
 | `:core:parser` | Kotlin/JVM | Parsers M3U, XMLTV, modelos de la API Xtream | `:core:model` |
 | `:core:model` | Kotlin/JVM | Modelos de dominio puros | nada |
+
+Las dependencias siguen la regla de Clean Architecture (D47): `:feature:*` → `:core:presentation` → `:core:domain` ← `:core:data`, y `:core:model` lo usan todos.
+
+- `:core:domain` declara una interfaz por repositorio (`core.domain.repository`) con solo los métodos que usan sus casos de uso, y la interfaz `PlaybackController` (`core.domain.playback`).
+- `:core:data` las implementa con `Default<Nombre>Repository` y las une en `RepositoryModule` con `@Binds`. Las implementaciones son `@Singleton`: `:core:playback` y `:app`, que usan métodos fuera de las interfaces (p. ej. `rescheduleAll` o `cinemaGroups`), inyectan la clase concreta y reciben la misma instancia.
+- `:core:presentation` solo ve los casos de uso. Sus tests son de integración y montan Room y los repositorios reales, así que dependen de `:core:data` solo en `testImplementation`.
+- `:core:domain` sigue siendo librería Android y no Kotlin/JVM puro: `PlaybackController.player` expone el `Player` de Media3 (un AAR) para pintar el vídeo. Sacarlo de esa interfaz queda pendiente.
 
 Selección de interfaz: el manifiesto declara `MainActivity` con `LAUNCHER` y `TvActivity` con `LEANBACK_LAUNCHER`. Cada lanzador abre la suya; no se decide en tiempo de ejecución.
 
@@ -59,7 +67,7 @@ Ajustes en DataStore: tema, fuente activa, modo solo audio por defecto, aviso de
 
 Detalles de la implementación de F1:
 
-- Los ViewModels solo conocen la interfaz `PlaybackController` (`:core:playback`): órdenes de reproducción y un `StateFlow<PlaybackState>`. Su implementación `MediaControllerPlaybackController` es la única que toca el `MediaController`; el `Player` conectado se expone solo para pintar el vídeo.
+- Los ViewModels solo conocen la interfaz `PlaybackController` (`:core:domain`, implementada en `:core:playback`): órdenes de reproducción y un `StateFlow<PlaybackState>`. Su implementación `MediaControllerPlaybackController` es la única que toca el `MediaController`; el `Player` conectado se expone solo para pintar el vídeo.
 - La UI envía únicamente ids de canal. El servicio los resuelve a URL y cabeceras (`MediaSession.Callback.onAddMediaItems`), así que las URLs de stream, que pueden llevar credenciales, no viajan por la UI.
 - Las cabeceras (User-Agent, Referer, `#EXTVLCOPT`) se aplican por canal con una `MediaSource.Factory` propia (`HeaderAwareMediaSourceFactory`), de modo que llegan también a los segmentos HLS. Las del canal tienen prioridad sobre las de la fuente.
 - La cola es el grupo de donde se eligió el canal, limitada a 100 canales a cada lado del actual para no cargar miles de elementos en el reproductor.
