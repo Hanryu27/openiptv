@@ -6,29 +6,23 @@ import io.github.hanryu27.openiptv.R
 import org.acra.ACRA
 import org.acra.ReportField
 import org.acra.config.dialog
-import org.acra.config.mailSender
 import org.acra.data.StringFormat
 import org.acra.ktx.initAcra
 
 /**
- * Informes de fallos (D46): tras un cierre inesperado, la próxima vez la app pregunta si se envía el informe y, si
- * el usuario acepta, abre su app de correo con el texto ya escrito. No hay servidor ni se envía nada sin preguntar.
- * Solo se activa si la build lleva una dirección (`openiptv.crashReportEmail`).
+ * Informes de fallos (D46): justo después de un cierre inesperado, la app pregunta si se informa del fallo y, si el
+ * usuario acepta, abre en el navegador una incidencia de GitHub con el informe ya escrito ([GitHubIssueSender]). No
+ * hay servidor ni se publica nada sin que el usuario lo decida. Activo en las builds release; en debug, solo con
+ * `openiptv.crashReports=true`.
  */
 object CrashReports {
     fun install(app: Application) {
-        val mailTo = BuildConfig.CRASH_REPORT_EMAIL
-        if (mailTo.isBlank()) return
+        if (!BuildConfig.CRASH_REPORTS) return
         app.initAcra {
             buildConfigClass = BuildConfig::class.java
             reportFormat = StringFormat.KEY_VALUE_LIST
             // Solo lo necesario para entender el fallo: nada de logcat, preferencias, ajustes ni identificadores.
             reportContent = reportFields
-            mailSender {
-                this.mailTo = mailTo
-                reportAsFile = false
-                subject = app.getString(R.string.crash_mail_subject, BuildConfig.VERSION_NAME)
-            }
             dialog {
                 title = app.getString(R.string.crash_dialog_title)
                 text = app.getString(R.string.crash_dialog_text)

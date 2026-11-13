@@ -15,8 +15,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        // Dirección a la que van los informes de fallos (D46). Sin ella, la app no los ofrece.
-        buildConfigField("String", "CRASH_REPORT_EMAIL", "\"${crashReportEmail()}\"")
+        // Informes de fallos como incidencias de GitHub (D46). En debug solo si se piden, para no abrirlas al desarrollar.
+        buildConfigField("boolean", "CRASH_REPORTS", crashReportsInDebug().toString())
     }
 
     buildFeatures {
@@ -29,6 +29,7 @@ android {
 
     buildTypes {
         release {
+            buildConfigField("boolean", "CRASH_REPORTS", "true")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -50,7 +51,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
 
     implementation(libs.coil.network.okhttp)
-    implementation(libs.acra.mail)
+    implementation(libs.acra.core)
     implementation(libs.acra.dialog)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.hilt.work)
@@ -62,18 +63,14 @@ dependencies {
     testImplementation(libs.kotlin.test)
 }
 
-/**
- * `openiptv.crashReportEmail` de `-P`, de `~/.gradle/gradle.properties` o de `local.properties`: nunca del
- * repositorio. Vacío si no está.
- */
-fun crashReportEmail(): String {
-    val key = "openiptv.crashReportEmail"
+/** `openiptv.crashReports=true` en `-P`, en `~/.gradle/gradle.properties` o en `local.properties`. */
+fun crashReportsInDebug(): Boolean {
+    val key = "openiptv.crashReports"
     val local = rootProject.file("local.properties")
     val value =
         providers.gradleProperty(key).orNull
             ?: local
                 .takeIf { it.isFile }
                 ?.let { file -> Properties().apply { file.inputStream().use(::load) }.getProperty(key) }
-    // Va dentro de un literal de BuildConfig: fuera comillas y barras.
-    return value.orEmpty().trim().filterNot { it == '"' || it == '\\' }
+    return value?.trim().toBoolean()
 }

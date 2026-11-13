@@ -89,10 +89,10 @@ Detalles de la implementación de F1:
 
 ## Informes de fallos
 
-`OpenIptvApp.attachBaseContext` arranca ACRA (`crash/CrashReports`) si la build lleva `BuildConfig.CRASH_REPORT_EMAIL` (D46). Tras un cierre inesperado, ACRA guarda el informe y enseña su diálogo en el momento, en un proceso aparte (`:acra`), en el que `OpenIptvApp.onCreate` no arranca nada más. Si el usuario acepta, abre la app de correo con el informe en el cuerpo.
+`OpenIptvApp.attachBaseContext` arranca ACRA (`crash/CrashReports`) si `BuildConfig.CRASH_REPORTS` es cierto: siempre en release y en debug solo con `openiptv.crashReports=true` (D46). Tras un cierre inesperado, ACRA guarda el informe y enseña su diálogo en el momento, en un proceso aparte (`:acra`), en el que `OpenIptvApp.onCreate` no arranca nada más. Si el usuario acepta, `GitHubIssueSender` (registrado en `META-INF/services` como `ReportSenderFactory`) abre en el navegador `github.com/Hanryu27/openiptv/issues/new` con el título y el cuerpo en la URL (`GitHubIssueReport`); una traza que no cabe en unos 7,5 KB de URL se recorta por el final.
 
 - Contenido limitado a versión, Android, marca, modelo, fecha, traza y comentario: sin logcat, preferencias, ajustes ni identificadores.
-- `RedactingAdministrator` (registrado en `META-INF/services` para el `ServiceLoader` de ACRA) pasa la traza por `CrashReportRedactor` antes de guardarla: quita URLs, parámetros de credenciales, rutas de Xtream (`/live/<user>/<pass>/`), servidores e IPs. Así ni el fichero pendiente ni el correo los llevan.
+- `RedactingAdministrator` (registrado en `META-INF/services` para el `ServiceLoader` de ACRA) pasa la traza por `CrashReportRedactor` antes de guardarla: quita URLs, parámetros de credenciales, rutas de Xtream (`/live/<user>/<pass>/`), servidores e IPs. El comentario del usuario pasa por el mismo filtro al montar la incidencia. Así ni el fichero pendiente ni la incidencia los llevan.
 
 ## Refresco en segundo plano
 

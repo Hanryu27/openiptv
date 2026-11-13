@@ -8,7 +8,7 @@ import org.acra.data.CrashReportData
 
 /**
  * Limpia la traza con [CrashReportRedactor] antes de que ACRA guarde el informe en disco y lo ofrezca: ni el fichero
- * pendiente ni el correo llevan URLs ni credenciales. ACRA lo carga por `ServiceLoader`
+ * pendiente ni la incidencia de GitHub llevan URLs ni credenciales. ACRA lo carga por `ServiceLoader`
  * (`META-INF/services/org.acra.config.ReportingAdministrator`).
  */
 class RedactingAdministrator : ReportingAdministrator {

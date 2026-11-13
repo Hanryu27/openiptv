@@ -4,9 +4,8 @@
 
     <!-- Informe de fallos (D46) -->
     <string name="crash_dialog_title">OpenIPTV se ha cerrado</string>
-    <string name="crash_dialog_text">La app se cerró inesperadamente. ¿Quieres enviar un informe por correo? Solo lleva la versión, el modelo del dispositivo y el error; nunca tus listas, URLs ni contraseñas. Podrás leerlo antes de enviarlo.</string>
+    <string name="crash_dialog_text">La app se cerró inesperadamente. ¿Quieres informar del fallo? Se abrirá en el navegador una incidencia pública en GitHub (necesitas una cuenta) con la versión, el modelo del dispositivo y el error; nunca tus listas, URLs ni contraseñas. Podrás revisarla antes de publicarla.</string>
     <string name="crash_dialog_comment">¿Qué estabas haciendo? (opcional)</string>
-    <string name="crash_dialog_send">Enviar por correo</string>
+    <string name="crash_dialog_send">Abrir en GitHub</string>
     <string name="crash_dialog_discard">No enviar</string>
-    <string name="crash_mail_subject">OpenIPTV %1$s: informe de fallo</string>
 </resources>
