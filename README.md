@@ -64,7 +64,7 @@ Si tu dispositivo no decodifica esos formatos, compila la extensión FFmpeg ante
 
 ## Informes de fallos (opcional)
 
-Si la app se cierra de forma inesperada, al volver a abrirla pregunta si quieres enviar un informe por correo. El informe solo lleva la versión, el modelo, Android y el error, sin URLs ni credenciales, y lo puedes leer antes de enviarlo. Nada se envía sin tu permiso (D46).
+Si la app se cierra de forma inesperada, en ese momento aparece un aviso que pregunta si quieres enviar un informe por correo. El informe solo lleva la versión, el modelo, Android y el error, sin URLs ni credenciales, y lo puedes leer antes de enviarlo. Nada se envía sin tu permiso (D46).
 
 Solo se activa si la build lleva una dirección de destino, que nunca se sube al repositorio. Añade a `local.properties` o a `~/.gradle/gradle.properties`:
 

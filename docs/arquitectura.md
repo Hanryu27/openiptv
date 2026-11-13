@@ -89,7 +89,7 @@ Detalles de la implementación de F1:
 
 ## Informes de fallos
 
-`OpenIptvApp.attachBaseContext` arranca ACRA (`crash/CrashReports`) si la build lleva `BuildConfig.CRASH_REPORT_EMAIL` (D46). Tras un cierre inesperado, ACRA guarda el informe y, la próxima vez, enseña su diálogo en un proceso aparte (`:acra`), en el que `OpenIptvApp.onCreate` no arranca nada más. Si el usuario acepta, abre la app de correo con el informe en el cuerpo.
+`OpenIptvApp.attachBaseContext` arranca ACRA (`crash/CrashReports`) si la build lleva `BuildConfig.CRASH_REPORT_EMAIL` (D46). Tras un cierre inesperado, ACRA guarda el informe y enseña su diálogo en el momento, en un proceso aparte (`:acra`), en el que `OpenIptvApp.onCreate` no arranca nada más. Si el usuario acepta, abre la app de correo con el informe en el cuerpo.
 
 - Contenido limitado a versión, Android, marca, modelo, fecha, traza y comentario: sin logcat, preferencias, ajustes ni identificadores.
 - `RedactingAdministrator` (registrado en `META-INF/services` para el `ServiceLoader` de ACRA) pasa la traza por `CrashReportRedactor` antes de guardarla: quita URLs, parámetros de credenciales, rutas de Xtream (`/live/<user>/<pass>/`), servidores e IPs. Así ni el fichero pendiente ni el correo los llevan.
