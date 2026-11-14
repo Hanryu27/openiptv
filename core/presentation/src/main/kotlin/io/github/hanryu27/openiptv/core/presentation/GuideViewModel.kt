@@ -49,6 +49,12 @@ data class GuideUiState(
     val channels: List<Channel>? = null,
 )
 
+private data class Selection(
+    val groups: List<ChannelGroup>,
+    val favorites: List<Channel>,
+    val scope: GuideScope?,
+)
+
 /**
  * Rejilla de la guía (REQ-EPG-06): un ámbito (favoritos o un grupo) de la fuente activa y, por canal, sus programas
  * en el intervalo que la pantalla pida. Sin ámbito elegido, empieza por los favoritos si los hay y si no por el
@@ -83,15 +89,23 @@ class GuideViewModel
         private val favorites: Flow<List<Channel>> =
             combine(observeFavorites(), selected) { all, id -> all.filter { id == null || it.sourceId == id } }
 
-        private val scope: Flow<GuideScope?> =
+        /**
+         * Grupos, favoritos y ámbito salen de la misma emisión: si el estado los combinara por separado, al ocultar el
+         * grupo elegido podría salir un instante la lista sin ese grupo y el ámbito todavía en él.
+         */
+        private val selection: Flow<Selection> =
             combine(chosen, groups, favorites) { choice, visible, favs ->
-                when {
-                    choice is GuideScope.Group && visible.any { it.title == choice.title } -> choice
-                    choice is GuideScope.Favorites && favs.isNotEmpty() -> choice
-                    favs.isNotEmpty() -> GuideScope.Favorites
-                    else -> visible.firstOrNull()?.let { GuideScope.Group(it.title) }
-                }
-            }.distinctUntilChanged()
+                val current =
+                    when {
+                        choice is GuideScope.Group && visible.any { it.title == choice.title } -> choice
+                        choice is GuideScope.Favorites && favs.isNotEmpty() -> choice
+                        favs.isNotEmpty() -> GuideScope.Favorites
+                        else -> visible.firstOrNull()?.let { GuideScope.Group(it.title) }
+                    }
+                Selection(visible, favs, current)
+            }
+
+        private val scope: Flow<GuideScope?> = selection.map { it.scope }.distinctUntilChanged()
 
         private val channels: Flow<List<Channel>?> =
             combine(scope, selected) { current, id -> current to id }
@@ -104,8 +118,8 @@ class GuideViewModel
                 }
 
         val state: StateFlow<GuideUiState> =
-            combine(groups, favorites, scope, channels) { visible, favs, current, list ->
-                GuideUiState(visible, favs.isNotEmpty(), current, list)
+            combine(selection, channels) { current, list ->
+                GuideUiState(current.groups, current.favorites.isNotEmpty(), current.scope, list)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GuideUiState())
 
         /** Cambia cuando llega una guía nueva; las filas que ya cargaron sus programas deben volver a pedirlos. */
