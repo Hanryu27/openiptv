@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -12,6 +14,13 @@ android {
         applicationId = "io.github.hanryu27.openiptv"
         versionCode = 1
         versionName = "0.1.0"
+
+        // Informes de fallos como incidencias de GitHub (D46). En debug solo si se piden, para no abrirlas al desarrollar.
+        buildConfigField("boolean", "CRASH_REPORTS", crashReportsInDebug().toString())
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     androidResources {
@@ -20,6 +29,7 @@ android {
 
     buildTypes {
         release {
+            buildConfigField("boolean", "CRASH_REPORTS", "true")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -41,6 +51,8 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
 
     implementation(libs.coil.network.okhttp)
+    implementation(libs.acra.core)
+    implementation(libs.acra.dialog)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
@@ -49,4 +61,16 @@ dependencies {
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlin.test)
+}
+
+/** `openiptv.crashReports=true` en `-P`, en `~/.gradle/gradle.properties` o en `local.properties`. */
+fun crashReportsInDebug(): Boolean {
+    val key = "openiptv.crashReports"
+    val local = rootProject.file("local.properties")
+    val value =
+        providers.gradleProperty(key).orNull
+            ?: local
+                .takeIf { it.isFile }
+                ?.let { file -> Properties().apply { file.inputStream().use(::load) }.getProperty(key) }
+    return value?.trim().toBoolean()
 }

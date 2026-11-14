@@ -19,7 +19,7 @@ Una sola APK con dos interfaces (móvil y TV) sobre la misma lógica, y un servi
 
 | Módulo | Tipo | Contiene | Depende de |
 | --- | --- | --- | --- |
-| `:app` | Android app | `Application`, Hilt, `MainActivity` (móvil) y `TvActivity` (TV), manifiesto con Leanback y Auto | todos los `:feature` y `:core` |
+| `:app` | Android app | `Application`, Hilt, `MainActivity` (móvil) y `TvActivity` (TV), manifiesto con Leanback y Auto, informes de fallos (ACRA) | todos los `:feature` y `:core` |
 | `:feature:mobile` | Android lib | Pantallas Compose de móvil | `:core:ui`, `:core:presentation` |
 | `:feature:tv` | Android lib | Pantallas Compose for TV | `:core:ui`, `:core:presentation` |
 | `:core:ui` | Android lib | Tema, componentes comunes, carga de logos | `:core:model` |
@@ -88,6 +88,13 @@ Detalles de la implementación de F1:
 - Solo audio (`CarAudioOnly`): `onPostConnect` y `onDisconnected` de un controlador del coche (`ControllerPolicy.isCar`) desactivan la pista de vídeo y, al irse el último, la dejan como estaba.
 - Programa actual: al cambiar de canal, el servicio sigue `EpgRepository.observeNowNext` y sustituye el `MediaItem` actual (`replaceMediaItem`, misma URL) con el programa como artista y subtítulo; una sustitución del mismo `mediaId` no cuenta como cambio de canal.
 - Aviso de datos (`CarDataWarning`): la primera vez que el coche pide reproducir con una red de pago (`ConnectivityManager.isActiveNetworkMetered`), `sendError` muestra el aviso y se anota en DataStore (`car_data_warning_shown`, distinto del aviso del móvil) (D44).
+
+## Informes de fallos
+
+`OpenIptvApp.attachBaseContext` arranca ACRA (`crash/CrashReports`) si `BuildConfig.CRASH_REPORTS` es cierto: siempre en release y en debug solo con `openiptv.crashReports=true` (D46). Tras un cierre inesperado, ACRA guarda el informe y enseña su diálogo en el momento, en un proceso aparte (`:acra`), en el que `OpenIptvApp.onCreate` no arranca nada más. Si el usuario acepta, `GitHubIssueSender` (registrado en `META-INF/services` como `ReportSenderFactory`) abre en el navegador `github.com/Hanryu27/openiptv/issues/new` con el título y el cuerpo en la URL (`GitHubIssueReport`); una traza que no cabe en unos 7,5 KB de URL se recorta por el final.
+
+- Contenido limitado a versión, Android, marca, modelo, fecha, traza y comentario: sin logcat, preferencias, ajustes ni identificadores.
+- `RedactingAdministrator` (registrado en `META-INF/services` para el `ServiceLoader` de ACRA) pasa la traza por `CrashReportRedactor` antes de guardarla: quita URLs, parámetros de credenciales, rutas de Xtream (`/live/<user>/<pass>/`), servidores e IPs. El comentario del usuario pasa por el mismo filtro al montar la incidencia. Así ni el fichero pendiente ni la incidencia los llevan.
 
 ## Refresco en segundo plano
 
