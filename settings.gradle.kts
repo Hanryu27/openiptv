@@ -40,4 +40,5 @@ include(
     ":core:parser",
     ":core:model",
     ":decoder-ffmpeg",
+    ":rtmp-client",
 )
