@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
@@ -32,6 +32,10 @@ jobs:
       # `assembleRelease` ejecuta R8: los fallos de minimización solo aparecen en esa variante.
       - name: Build, test and lint
         run: ./gradlew assembleDebug assembleRelease test lint ktlintCheck detekt --console=plain
+
+      # Android 15+ con páginas de 16 KB no carga librerías nativas alineadas a 4 KB (D48).
+      - name: Check 16 KB page alignment
+        run: tools/check-16kb.sh app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release-unsigned.apk
 
       - uses: actions/upload-artifact@v7
         if: always()

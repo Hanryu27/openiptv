@@ -29,6 +29,8 @@ Una sola APK con dos interfaces (móvil y TV) sobre la misma lógica, y un servi
 | `:core:data` | Android lib | Implementaciones de los repositorios, Room, DataStore, red, workers | `:core:domain`, `:core:parser`, `:core:model` |
 | `:core:parser` | Kotlin/JVM | Parsers M3U, XMLTV, modelos de la API Xtream | `:core:model` |
 | `:core:model` | Kotlin/JVM | Modelos de dominio puros | nada |
+| `:decoder-ffmpeg` | Android lib (opcional, nativo) | Extensión FFmpeg de Media3 (`docs/ffmpeg.md`) | Media3 |
+| `:rtmp-client` | Android lib (nativo) | Cliente RTMP de Media3 (`librtmp-jni`) compilado a 16 KB, sin cambios en el código (D48, `rtmp-client/README.md`) | nada |
 
 Las dependencias siguen la regla de Clean Architecture (D47): `:feature:*` → `:core:presentation` → `:core:domain` ← `:core:data`, y `:core:model` lo usan todos.
 
