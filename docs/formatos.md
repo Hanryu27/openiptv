@@ -103,7 +103,7 @@ Notas:
 | MP3 / AAC (Icecast, Shoutcast) | F1 | Media3 nativo; metadatos ICY con `IcyHeaders` |
 | DASH | F4a | `media3-exoplayer-dash` |
 | RTSP | F4a | `media3-exoplayer-rtsp` (prueba UDP y pasa a TCP si el servidor no lo admite) |
-| RTMP | F4a | `media3-datasource-rtmp` |
+| RTMP | F4a | `media3-datasource-rtmp`, con su cliente nativo compilado en `:rtmp-client` (D48) |
 | UDP/RTP multicast | Sin fase | Fuera de alcance salvo petición expresa |
 
 ## 5. Copia de seguridad (F4a)

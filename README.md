@@ -22,6 +22,7 @@ La app no incluye contenido: cada usuario aporta sus listas. Las URLs de las lis
 
 - JDK 17 (el build usa toolchain 17; con otro JDK, Gradle solo lo necesita para arrancar).
 - Android SDK con la plataforma `android-37.0` (compileSdk 37). Indica su ruta con `ANDROID_HOME` o con `sdk.dir` en `local.properties` (no se sube al repositorio).
+- NDK `26.3.11579264` y CMake `3.22.1`: el módulo `:rtmp-client` compila código C (D48). Si no están instalados, Gradle los descarga la primera vez si has aceptado las licencias del SDK (`sdkmanager --licenses`).
 - No hace falta instalar Gradle: usa el wrapper (`./gradlew`).
 - Los tests de datos usan Robolectric, que descarga la imagen de Android que necesita la primera vez (hace falta red).
 
@@ -33,6 +34,7 @@ La app no incluye contenido: cada usuario aporta sus listas. Las URLs de las lis
 ./gradlew test                           # tests JVM (parser M3U)
 ./gradlew lint ktlintCheck detekt        # análisis estático
 ./gradlew ktlintFormat                   # corrige el formato automáticamente
+tools/check-16kb.sh app/build/outputs/apk/release/app-release-unsigned.apk  # librerías nativas a 16 KB
 ```
 
 Antes de dar algo por terminado: `./gradlew assembleDebug test lint ktlintCheck detekt`. El mismo comando se ejecuta en GitHub Actions en cada pull request.
