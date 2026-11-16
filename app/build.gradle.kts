@@ -1,5 +1,8 @@
 import java.util.Properties
 
+// Versión de la app (D53): SemVer `X.Y.Z`. El versionCode se calcula a partir de ella.
+val appVersion = "0.1.0"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -13,8 +16,8 @@ android {
 
     defaultConfig {
         applicationId = "io.github.hanryu27.openiptv"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionCodeOf(appVersion)
+        versionName = appVersion
 
         // Informes de fallos como incidencias de GitHub (D46). En debug solo si se piden, para no abrirlas al desarrollar.
         buildConfigField("boolean", "CRASH_REPORTS", crashReportsInDebug().toString())
@@ -148,3 +151,15 @@ fun releaseSigning(): Map<String, String>? {
 
 fun signingProperty(key: String): String? =
     providers.gradleProperty("openiptv.signing.$key").orNull?.takeIf(String::isNotBlank)
+
+/**
+ * `X.Y.Z` → `X * 10000 + Y * 100 + Z` (D53): cada versión publicada tiene un versionCode mayor que la anterior sin
+ * depender de git. `Y` y `Z` van de 0 a 99.
+ */
+fun versionCodeOf(version: String): Int {
+    val match = Regex("""(\d+)\.(\d+)\.(\d+)""").matchEntire(version)
+    require(match != null) { "La versión debe ser X.Y.Z: $version" }
+    val (major, minor, patch) = match.destructured.toList().map(String::toInt)
+    require(minor in 0..99 && patch in 0..99) { "Y y Z deben estar entre 0 y 99: $version" }
+    return major * 10000 + minor * 100 + patch
+}
