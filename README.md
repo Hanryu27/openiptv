@@ -113,4 +113,4 @@ Si `adb connect` da "connection refused", comprueba que la depuración USB sigue
 
 ## Licencia
 
-Pendiente de decidir (ver `docs/decisiones.md`, P3). Hasta entonces no se concede ninguna licencia de uso.
+Apache License 2.0: ver `LICENSE` y, para el código de terceros incluido (Media3, el cliente RTMP, librtmp y FFmpeg), `NOTICE`. librtmp y FFmpeg son LGPL 2.1 (`docs/ffmpeg.md`, `rtmp-client/README.md`). Decisión D49.

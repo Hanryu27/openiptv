@@ -1,0 +1,19 @@
+OpenIPTV
+Copyright 2026 The OpenIPTV authors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party code:
+
+- decoder-ffmpeg/: Java and JNI code of the Media3 FFmpeg decoder extension.
+  Copyright The Android Open Source Project. Apache License 2.0.
+
+- rtmp-client/: LibRtmp-Client-for-Android by Ant Media (Java and JNI wrapper).
+  Apache License 2.0, see rtmp-client/LICENSE.
+
+- rtmp-client/src/main/cpp/librtmp/: librtmp from RTMPDump.
+  GNU Lesser General Public License 2.1, see rtmp-client/src/main/cpp/librtmp/COPYING.
+
+APKs built with the optional FFmpeg extension (tools/build-ffmpeg.sh) also
+contain FFmpeg (https://ffmpeg.org), built with LGPL 2.1 decoders only and
+linked into libffmpegJNI.so. Its source code is obtained by that script.
