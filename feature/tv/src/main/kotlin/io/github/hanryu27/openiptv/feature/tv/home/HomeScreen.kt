@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
@@ -40,12 +41,14 @@ import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.core.model.CatalogKind
 import io.github.hanryu27.openiptv.core.presentation.CatalogItem
 import io.github.hanryu27.openiptv.feature.tv.R
+import io.github.hanryu27.openiptv.feature.tv.about.TvAboutScreen
 import io.github.hanryu27.openiptv.feature.tv.catalog.TvCatalogScreen
 import io.github.hanryu27.openiptv.feature.tv.channels.TvChannelsScreen
 import io.github.hanryu27.openiptv.feature.tv.favorites.TvFavoritesScreen
 import io.github.hanryu27.openiptv.feature.tv.guide.TvGuideScreen
 import io.github.hanryu27.openiptv.feature.tv.recents.TvRecentsScreen
 import io.github.hanryu27.openiptv.feature.tv.sources.TvSourcesScreen
+import io.github.hanryu27.openiptv.core.ui.R as UiR
 
 private enum class Section(
     val icon: ImageVector,
@@ -58,6 +61,7 @@ private enum class Section(
     FAVORITES(Icons.Filled.Star, R.string.tv_nav_favorites),
     RECENTS(Icons.Filled.History, R.string.tv_nav_recents),
     SOURCES(Icons.Filled.Storage, R.string.tv_nav_sources),
+    ABOUT(Icons.Filled.Info, UiR.string.about_title),
 }
 
 /** Pantalla principal: panel lateral plegable (se abre con la flecha izquierda) y la sección elegida. */
@@ -119,6 +123,7 @@ fun HomeScreen(
                         onAddFile = onAddFile,
                         onEdit = onEditSource,
                     )
+                Section.ABOUT -> TvAboutScreen()
             }
         }
     }

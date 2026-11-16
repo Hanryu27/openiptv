@@ -30,6 +30,7 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.presentation.CatalogItem
 import io.github.hanryu27.openiptv.core.ui.navigation.popKeepingRoot
+import io.github.hanryu27.openiptv.feature.mobile.about.AboutScreen
 import io.github.hanryu27.openiptv.feature.mobile.catalog.CatalogTab
 import io.github.hanryu27.openiptv.feature.mobile.catalog.MovieDetailScreen
 import io.github.hanryu27.openiptv.feature.mobile.catalog.SeriesDetailScreen
@@ -47,6 +48,9 @@ private data object Home : NavKey
 
 @Serializable
 private data object Player : NavKey
+
+@Serializable
+private data object About : NavKey
 
 /** [sourceId] `null` = fuente nueva. Si el fichero ya se eligió en la lista, vienen [fileUri] y [fileLabel]. */
 @Serializable
@@ -120,6 +124,7 @@ fun MobileApp() {
                             backStack.add(SourceEditor(null, SourceType.M3U_FILE, uri, label))
                         },
                         onEditSource = { id -> backStack.add(SourceEditor(id, SourceType.M3U_URL)) },
+                        onOpenAbout = { backStack.add(About) },
                     )
                 }
                 entry<SourceEditor> { key ->
@@ -147,6 +152,9 @@ fun MobileApp() {
                         onClose = { backStack.popKeepingRoot() },
                     )
                 }
+                entry<About> {
+                    AboutScreen(onClose = { backStack.popKeepingRoot() })
+                }
                 entry<Player> {
                     PlayerScreen(onClose = { backStack.popKeepingRoot() })
                 }
@@ -163,6 +171,7 @@ private fun HomeScreen(
     onAddXtream: () -> Unit,
     onAddFile: (String, String) -> Unit,
     onEditSource: (Long) -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(HomeTab.CHANNELS) }
     Scaffold(
@@ -198,6 +207,7 @@ private fun HomeScreen(
                         onAddXtream = onAddXtream,
                         onAddFile = onAddFile,
                         onEdit = onEditSource,
+                        onOpenAbout = onOpenAbout,
                     )
             }
         }

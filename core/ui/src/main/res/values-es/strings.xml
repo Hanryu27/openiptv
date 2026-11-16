@@ -65,4 +65,15 @@
     <string name="backup_error_version">La copia es de una versión más nueva de OpenIPTV. Actualiza la app para poder leerla.</string>
     <string name="backup_error_io">No se pudo leer o escribir el fichero.</string>
     <string name="backup_ok">Aceptar</string>
+
+    <!-- Acerca de (D51) -->
+    <string name="about_title">Acerca de</string>
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_description">Reproductor IPTV nativo para móviles y televisores Android. No incluye contenido: tú aportas tus listas.</string>
+    <string name="about_source_code">Código fuente</string>
+    <string name="about_license">Licencia</string>
+    <string name="about_notice">Avisos de terceros</string>
+    <string name="about_libraries">Librerías de código abierto</string>
+    <string name="about_full_text_at">Texto completo: %1$s</string>
+    <string name="about_close">Cerrar</string>
 </resources>

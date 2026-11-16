@@ -71,6 +71,7 @@ fun SourcesTab(
     onAddXtream: () -> Unit,
     onAddFile: (uri: String, label: String) -> Unit,
     onEdit: (sourceId: Long) -> Unit,
+    onOpenAbout: () -> Unit,
     viewModel: SourcesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -121,6 +122,13 @@ fun SourcesTab(
                                 onClick = {
                                     menu = false
                                     importer.launch(arrayOf("application/json", "*/*"))
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(UiR.string.about_title)) },
+                                onClick = {
+                                    menu = false
+                                    onOpenAbout()
                                 },
                             )
                         }
