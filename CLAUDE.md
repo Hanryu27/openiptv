@@ -23,12 +23,12 @@ Kotlin, Coroutines/Flow, Jetpack Compose + Material 3 (móvil), Compose for TV (
 
 ## Convenciones
 
-- Código, identificadores y commits en inglés; documentación en español.
+- Código, identificadores y commits en inglés; documentación en español. Excepción: `README.md` está en inglés y `README.es.md` es su traducción; los cambios van en los dos (D50).
 - Arquitectura por capas: UI (Compose) → ViewModel → casos de uso → repositorios → fuentes de datos. Las pantallas nunca hablan con ExoPlayer directamente: siempre vía `MediaController` contra el servicio de reproducción.
 - Los parsers (`:core:parser`) son Kotlin puro sin dependencias de Android, con tests JVM.
 - Todo parser lleva tests con ficheros de ejemplo en `src/test/resources/`. Nunca subas listas reales con credenciales o URLs privadas: anonimízalas.
 - Nada de credenciales en logs. Las contraseñas de Xtream se guardan cifradas (Android Keystore).
-- Strings de UI en `strings.xml` (español por defecto, inglés como segunda locale).
+- Strings de UI en `strings.xml`: inglés por defecto (`values/`) y español en `values-es/` (D50). Cada texto nuevo va en los dos.
 
 ## Comandos
 

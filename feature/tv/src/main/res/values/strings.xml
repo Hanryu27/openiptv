@@ -1,127 +1,127 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Navegación -->
-    <string name="tv_nav_channels">Canales</string>
-    <string name="tv_nav_favorites">Favoritos</string>
-    <string name="tv_nav_recents">Recientes</string>
-    <string name="tv_nav_sources">Fuentes</string>
-    <string name="tv_cancel">Cancelar</string>
-    <string name="tv_delete">Eliminar</string>
-    <string name="tv_accept">Aceptar</string>
-    <string name="tv_save">Guardar</string>
-    <string name="tv_back">Atrás</string>
+    <!-- Navigation -->
+    <string name="tv_nav_channels">Channels</string>
+    <string name="tv_nav_favorites">Favorites</string>
+    <string name="tv_nav_recents">Recent</string>
+    <string name="tv_nav_sources">Sources</string>
+    <string name="tv_cancel">Cancel</string>
+    <string name="tv_delete">Delete</string>
+    <string name="tv_accept">OK</string>
+    <string name="tv_save">Save</string>
+    <string name="tv_back">Back</string>
 
-    <!-- Fuentes -->
-    <string name="tv_sources_title">Fuentes</string>
-    <string name="tv_sources_add">Añadir fuente</string>
-    <string name="tv_sources_add_url">Desde una URL</string>
-    <string name="tv_sources_add_file">Desde un fichero</string>
-    <string name="tv_sources_refresh_all">Actualizar todas</string>
-    <string name="tv_sources_refresh">Actualizar</string>
-    <string name="tv_sources_edit">Editar</string>
-    <string name="tv_sources_empty">Aún no tienes fuentes. Añade una lista M3U para ver tus canales.</string>
-    <string name="tv_sources_refreshing">Actualizando…</string>
-    <string name="tv_sources_never_refreshed">Sin descargar todavía</string>
-    <string name="tv_sources_updated">Actualizada %1$s</string>
-    <string name="tv_sources_failed_prefix">No se pudo actualizar: %1$s</string>
-    <string name="tv_sources_delete_title">¿Eliminar «%1$s»?</string>
-    <string name="tv_sources_delete_message">Se borrarán también sus canales, favoritos y recientes.</string>
+    <!-- Sources -->
+    <string name="tv_sources_title">Sources</string>
+    <string name="tv_sources_add">Add source</string>
+    <string name="tv_sources_add_url">From a URL</string>
+    <string name="tv_sources_add_file">From a file</string>
+    <string name="tv_sources_refresh_all">Refresh all</string>
+    <string name="tv_sources_refresh">Refresh</string>
+    <string name="tv_sources_edit">Edit</string>
+    <string name="tv_sources_empty">You have no sources yet. Add an M3U playlist to see your channels.</string>
+    <string name="tv_sources_refreshing">Refreshing…</string>
+    <string name="tv_sources_never_refreshed">Not downloaded yet</string>
+    <string name="tv_sources_updated">Updated %1$s</string>
+    <string name="tv_sources_failed_prefix">Could not refresh: %1$s</string>
+    <string name="tv_sources_delete_title">Delete “%1$s”?</string>
+    <string name="tv_sources_delete_message">Its channels, favorites and recents will be deleted too.</string>
 
-    <!-- Editor de fuentes -->
-    <string name="tv_editor_title_new">Nueva fuente</string>
-    <string name="tv_editor_title_edit">Editar fuente</string>
-    <string name="tv_editor_name">Nombre</string>
-    <string name="tv_editor_url">URL de la lista</string>
-    <string name="tv_editor_file">Fichero</string>
-    <string name="tv_editor_choose_file">Elegir fichero</string>
-    <string name="tv_editor_change_file">Cambiar fichero</string>
-    <string name="tv_editor_no_file">Ningún fichero elegido</string>
-    <string name="tv_editor_user_agent">User-Agent (opcional)</string>
-    <string name="tv_editor_referer">Referer (opcional)</string>
-    <string name="tv_editor_interval">Actualización automática: %1$s</string>
-    <string name="tv_editor_saving">Descargando la lista…</string>
-    <string name="tv_editor_import_failed">La fuente se ha guardado, pero no se pudo descargar la lista.</string>
-    <string name="tv_editor_keyboard_hint">Pulsa OK sobre un campo para escribirlo con el teclado en pantalla.</string>
+    <!-- Source editor -->
+    <string name="tv_editor_title_new">New source</string>
+    <string name="tv_editor_title_edit">Edit source</string>
+    <string name="tv_editor_name">Name</string>
+    <string name="tv_editor_url">Playlist URL</string>
+    <string name="tv_editor_file">File</string>
+    <string name="tv_editor_choose_file">Choose file</string>
+    <string name="tv_editor_change_file">Change file</string>
+    <string name="tv_editor_no_file">No file chosen</string>
+    <string name="tv_editor_user_agent">User-Agent (optional)</string>
+    <string name="tv_editor_referer">Referer (optional)</string>
+    <string name="tv_editor_interval">Automatic refresh: %1$s</string>
+    <string name="tv_editor_saving">Downloading the playlist…</string>
+    <string name="tv_editor_import_failed">The source was saved, but the playlist could not be downloaded.</string>
+    <string name="tv_editor_keyboard_hint">Press OK on a field to type with the on-screen keyboard.</string>
 
-    <!-- Canales, favoritos y recientes -->
-    <string name="tv_channels_title">Canales</string>
-    <string name="tv_channels_search">Buscar</string>
-    <string name="tv_channels_search_hint">Buscar canales</string>
-    <string name="tv_channels_search_clear">Quitar búsqueda: «%1$s»</string>
-    <string name="tv_channels_no_results">Ningún canal coincide con «%1$s».</string>
-    <string name="tv_channels_no_sources">Aún no tienes listas. Añade una en Fuentes.</string>
-    <string name="tv_channels_all_sources">Todas</string>
-    <string name="tv_channels_empty">Esta lista no tiene canales</string>
-    <string name="tv_favorites_title">Favoritos</string>
-    <string name="tv_favorites_empty">Sin favoritos. Marca la estrella de un canal para añadirlo aquí.</string>
-    <string name="tv_favorites_move_up">Subir</string>
-    <string name="tv_favorites_move_down">Bajar</string>
-    <string name="tv_recents_title">Recientes</string>
-    <string name="tv_recents_empty">Aquí aparecerán los últimos canales que veas.</string>
-    <string name="tv_favorite_add">Añadir a favoritos</string>
-    <string name="tv_favorite_remove">Quitar de favoritos</string>
-    <string name="tv_channels_vod_section">Canales VOD</string>
+    <!-- Channels, favorites and recents -->
+    <string name="tv_channels_title">Channels</string>
+    <string name="tv_channels_search">Search</string>
+    <string name="tv_channels_search_hint">Search channels</string>
+    <string name="tv_channels_search_clear">Clear search: “%1$s”</string>
+    <string name="tv_channels_no_results">No channel matches “%1$s”.</string>
+    <string name="tv_channels_no_sources">You have no playlists yet. Add one in Sources.</string>
+    <string name="tv_channels_all_sources">All</string>
+    <string name="tv_channels_empty">This playlist has no channels</string>
+    <string name="tv_favorites_title">Favorites</string>
+    <string name="tv_favorites_empty">No favorites. Tap a channel\'s star to add it here.</string>
+    <string name="tv_favorites_move_up">Move up</string>
+    <string name="tv_favorites_move_down">Move down</string>
+    <string name="tv_recents_title">Recent</string>
+    <string name="tv_recents_empty">The last channels you watch will show up here.</string>
+    <string name="tv_favorite_add">Add to favorites</string>
+    <string name="tv_favorite_remove">Remove from favorites</string>
+    <string name="tv_channels_vod_section">VOD channels</string>
     <plurals name="tv_channels_vod_group_count">
-        <item quantity="one">%1$d grupo</item>
-        <item quantity="other">%1$d grupos</item>
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
     </plurals>
     <plurals name="tv_channels_group_count">
-        <item quantity="one">%1$d canal</item>
-        <item quantity="other">%1$d canales</item>
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
     </plurals>
 
-    <!-- Reproductor -->
-    <string name="tv_player_channels">Canales</string>
-    <string name="tv_player_tracks">Audio y subtítulos</string>
+    <!-- Player -->
+    <string name="tv_player_channels">Channels</string>
+    <string name="tv_player_tracks">Audio and subtitles</string>
     <string name="tv_player_audio_tracks">Audio</string>
-    <string name="tv_player_text_tracks">Subtítulos</string>
-    <string name="tv_player_text_off">Desactivados</string>
-    <string name="tv_player_reconnecting">Reconectando… (%1$d de 3)</string>
-    <string name="tv_player_retry">Reintentar</string>
-    <string name="tv_player_close">Cerrar</string>
-    <string name="tv_player_position">%1$d de %2$d</string>
+    <string name="tv_player_text_tracks">Subtitles</string>
+    <string name="tv_player_text_off">Off</string>
+    <string name="tv_player_reconnecting">Reconnecting… (%1$d of 3)</string>
+    <string name="tv_player_retry">Retry</string>
+    <string name="tv_player_close">Close</string>
+    <string name="tv_player_position">%1$d of %2$d</string>
 
-    <!-- Guía (EPG) y cuentas Xtream -->
-    <string name="tv_nav_guide">Guía</string>
-    <string name="tv_sources_add_xtream">Cuenta Xtream Codes</string>
-    <string name="tv_sources_refresh_guide">Actualizar guía</string>
-    <string name="tv_editor_server">Servidor (http://host:puerto)</string>
-    <string name="tv_editor_username">Usuario</string>
-    <string name="tv_editor_password">Contraseña</string>
-    <string name="tv_editor_password_keep">Déjala en blanco para conservar la guardada.</string>
-    <string name="tv_editor_format">Formato de emisión: %1$s (pulsa OK para cambiar)</string>
-    <string name="tv_editor_epg_url">URL de la guía XMLTV (opcional)</string>
-    <string name="tv_editor_epg_hint">Vacía: se usa la de la lista (url-tvg). Admite varias separadas por comas.</string>
-    <string name="tv_guide_title">Guía</string>
-    <string name="tv_guide_favorites">Favoritos</string>
-    <string name="tv_guide_empty">Sin canales que mostrar. Añade una lista o marca favoritos.</string>
-    <string name="tv_guide_no_programmes">Sin datos de guía</string>
+    <!-- Guide (EPG) and Xtream accounts -->
+    <string name="tv_nav_guide">Guide</string>
+    <string name="tv_sources_add_xtream">Xtream Codes account</string>
+    <string name="tv_sources_refresh_guide">Update guide</string>
+    <string name="tv_editor_server">Server (http://host:port)</string>
+    <string name="tv_editor_username">Username</string>
+    <string name="tv_editor_password">Password</string>
+    <string name="tv_editor_password_keep">Leave it empty to keep the saved one.</string>
+    <string name="tv_editor_format">Stream format: %1$s (press OK to change)</string>
+    <string name="tv_editor_epg_url">XMLTV guide URL (optional)</string>
+    <string name="tv_editor_epg_hint">Empty: the list\'s own (url-tvg) is used. Several allowed, separated by commas.</string>
+    <string name="tv_guide_title">Guide</string>
+    <string name="tv_guide_favorites">Favorites</string>
+    <string name="tv_guide_empty">No channels to show. Add a list or mark favorites.</string>
+    <string name="tv_guide_no_programmes">No guide data</string>
     <string name="tv_guide_time_range">%1$s – %2$s</string>
-    <string name="tv_player_next">A continuación, %1$s · %2$s</string>
-    <string name="tv_player_vod_hint">Izquierda y derecha: ±10 s · OK: pausa · Arriba y abajo: episodio siguiente o anterior</string>
+    <string name="tv_player_next">Next, %1$s · %2$s</string>
+    <string name="tv_player_vod_hint">Left and right: ±10 s · OK: pause · Up and down: next or previous episode</string>
 
-    <!-- Películas y series de Xtream (F4b) -->
-    <string name="tv_nav_movies">Películas</string>
+    <!-- Xtream movies and series (F4b) -->
+    <string name="tv_nav_movies">Movies</string>
     <string name="tv_nav_series">Series</string>
-    <string name="tv_catalog_movies">Películas</string>
+    <string name="tv_catalog_movies">Movies</string>
     <string name="tv_catalog_series">Series</string>
-    <string name="tv_catalog_all">Todas</string>
-    <string name="tv_catalog_uncategorized">Sin categoría</string>
-    <string name="tv_catalog_search">Buscar</string>
-    <string name="tv_catalog_search_active">Búsqueda: %1$s</string>
+    <string name="tv_catalog_all">All</string>
+    <string name="tv_catalog_uncategorized">Uncategorized</string>
+    <string name="tv_catalog_search">Search</string>
+    <string name="tv_catalog_search_active">Search: %1$s</string>
     <plurals name="tv_catalog_episode_count">
-        <item quantity="one">%d episodio</item>
-        <item quantity="other">%d episodios</item>
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
     </plurals>
-    <string name="tv_catalog_no_account">Añade una cuenta Xtream Codes en Fuentes, o una lista con películas y series, para verlas aquí.</string>
-    <string name="tv_catalog_error">No se pudo cargar el catálogo: %1$s</string>
-    <string name="tv_catalog_empty">No hay títulos en esta categoría.</string>
-    <string name="tv_catalog_loading">Cargando…</string>
-    <string name="tv_retry">Reintentar</string>
-    <string name="tv_detail_play">Ver</string>
-    <string name="tv_detail_cast">Reparto: %1$s</string>
-    <string name="tv_detail_director">Dirección: %1$s</string>
-    <string name="tv_detail_season">Temporada %1$d</string>
-    <string name="tv_detail_episode">Episodio %1$d</string>
-    <string name="tv_guide_catchup_hint">OK: ver desde el principio</string>
+    <string name="tv_catalog_no_account">Add an Xtream Codes account, or a playlist with movies and series, in Sources to see them here.</string>
+    <string name="tv_catalog_error">The catalog could not be loaded: %1$s</string>
+    <string name="tv_catalog_empty">There are no titles in this category.</string>
+    <string name="tv_catalog_loading">Loading…</string>
+    <string name="tv_retry">Retry</string>
+    <string name="tv_detail_play">Watch</string>
+    <string name="tv_detail_cast">Cast: %1$s</string>
+    <string name="tv_detail_director">Director: %1$s</string>
+    <string name="tv_detail_season">Season %1$d</string>
+    <string name="tv_detail_episode">Episode %1$d</string>
+    <string name="tv_guide_catchup_hint">OK: watch from the start</string>
 </resources>

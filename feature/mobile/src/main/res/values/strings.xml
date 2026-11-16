@@ -1,159 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Navegación -->
-    <string name="tab_channels">Canales</string>
-    <string name="tab_favorites">Favoritos</string>
-    <string name="tab_recents">Recientes</string>
-    <string name="tab_sources">Fuentes</string>
-    <string name="back">Atrás</string>
-    <string name="cancel">Cancelar</string>
-    <string name="delete">Eliminar</string>
-    <string name="save">Guardar</string>
-    <string name="retry">Reintentar</string>
+    <!-- Navigation -->
+    <string name="tab_channels">Channels</string>
+    <string name="tab_favorites">Favorites</string>
+    <string name="tab_recents">Recent</string>
+    <string name="tab_sources">Sources</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="retry">Retry</string>
 
-    <!-- Canales -->
-    <string name="channels_title">Canales</string>
-    <string name="channels_search">Buscar canales</string>
-    <string name="channels_search_hint">Buscar por nombre</string>
-    <string name="channels_search_close">Cerrar búsqueda</string>
-    <string name="channels_no_results">Sin resultados</string>
-    <string name="channels_no_results_message">Ningún canal coincide con «%1$s».</string>
-    <string name="channels_no_sources">Aún no tienes listas</string>
-    <string name="channels_no_sources_message">Añade una lista M3U por URL o desde un fichero para ver tus canales.</string>
-    <string name="channels_add_source">Añadir lista</string>
-    <string name="channels_empty">Esta lista no tiene canales</string>
-    <string name="channels_all_sources">Todas</string>
+    <!-- Channels -->
+    <string name="channels_title">Channels</string>
+    <string name="channels_search">Search channels</string>
+    <string name="channels_search_hint">Search by name</string>
+    <string name="channels_search_close">Close search</string>
+    <string name="channels_no_results">No results</string>
+    <string name="channels_no_results_message">No channel matches “%1$s”.</string>
+    <string name="channels_no_sources">You have no playlists yet</string>
+    <string name="channels_no_sources_message">Add an M3U playlist by URL or from a file to see your channels.</string>
+    <string name="channels_add_source">Add playlist</string>
+    <string name="channels_empty">This playlist has no channels</string>
+    <string name="channels_all_sources">All</string>
     <plurals name="channels_group_count">
-        <item quantity="one">%1$d canal</item>
-        <item quantity="other">%1$d canales</item>
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
     </plurals>
-    <string name="channels_manage_groups">Gestionar grupos</string>
-    <string name="channels_manage_groups_done">Terminar de gestionar grupos</string>
-    <string name="channels_hide_group">Ocultar grupo</string>
-    <string name="channels_add_cinema">Mostrar en VOD</string>
-    <string name="channels_remove_cinema">Quitar de VOD</string>
-    <string name="channels_vod_section">Canales VOD</string>
+    <string name="channels_manage_groups">Manage groups</string>
+    <string name="channels_manage_groups_done">Finish managing groups</string>
+    <string name="channels_hide_group">Hide group</string>
+    <string name="channels_add_cinema">Show in VOD</string>
+    <string name="channels_remove_cinema">Remove from VOD</string>
+    <string name="channels_vod_section">VOD channels</string>
     <plurals name="channels_vod_group_count">
-        <item quantity="one">%d grupo</item>
-        <item quantity="other">%d grupos</item>
+        <item quantity="one">%d group</item>
+        <item quantity="other">%d groups</item>
     </plurals>
-    <string name="channels_vod_expand">Desplegar</string>
-    <string name="channels_vod_collapse">Plegar</string>
-    <string name="channels_show_group">Mostrar grupo</string>
-    <string name="channels_all_hidden">Todos los grupos están ocultos</string>
-    <string name="channels_all_hidden_message">Usa «Gestionar grupos» para volver a mostrarlos.</string>
+    <string name="channels_vod_expand">Expand</string>
+    <string name="channels_vod_collapse">Collapse</string>
+    <string name="channels_show_group">Show group</string>
+    <string name="channels_all_hidden">All groups are hidden</string>
+    <string name="channels_all_hidden_message">Use “Manage groups” to show them again.</string>
 
-    <!-- Favoritos y recientes -->
-    <string name="favorites_title">Favoritos</string>
-    <string name="favorites_empty">Sin favoritos</string>
-    <string name="favorites_empty_message">Pulsa la estrella de un canal para añadirlo aquí.</string>
-    <string name="favorites_move_up">Subir</string>
-    <string name="favorites_move_down">Bajar</string>
-    <string name="recents_title">Recientes</string>
-    <string name="recents_empty">Sin canales recientes</string>
-    <string name="recents_empty_message">Aquí aparecerán los últimos canales que veas.</string>
+    <!-- Favorites and recents -->
+    <string name="favorites_title">Favorites</string>
+    <string name="favorites_empty">No favorites</string>
+    <string name="favorites_empty_message">Tap a channel\'s star to add it here.</string>
+    <string name="favorites_move_up">Move up</string>
+    <string name="favorites_move_down">Move down</string>
+    <string name="recents_title">Recent</string>
+    <string name="recents_empty">No recent channels</string>
+    <string name="recents_empty_message">The last channels you watch will show up here.</string>
 
-    <!-- Fuentes -->
-    <string name="sources_title">Fuentes</string>
-    <string name="sources_empty">Sin fuentes</string>
-    <string name="sources_empty_message">Añade tu primera lista M3U.</string>
-    <string name="sources_add">Añadir fuente</string>
-    <string name="sources_add_url">Desde una URL</string>
-    <string name="sources_add_file">Desde un fichero</string>
-    <string name="sources_refresh">Actualizar</string>
-    <string name="sources_refresh_all">Actualizar todas</string>
-    <string name="sources_edit">Editar</string>
-    <string name="sources_more">Más opciones</string>
-    <string name="sources_refreshing">Actualizando…</string>
-    <string name="sources_never_refreshed">Sin descargar todavía</string>
-    <string name="sources_updated">Actualizada %1$s</string>
-    <string name="sources_type_url">Lista por URL</string>
-    <string name="sources_type_file">Fichero local</string>
-    <string name="sources_delete_title">¿Eliminar «%1$s»?</string>
-    <string name="sources_delete_message">Se borrarán también sus canales, favoritos y recientes.</string>
-    <string name="sources_failed_prefix">No se pudo actualizar: %1$s</string>
+    <!-- Sources -->
+    <string name="sources_title">Sources</string>
+    <string name="sources_empty">No sources</string>
+    <string name="sources_empty_message">Add your first M3U playlist.</string>
+    <string name="sources_add">Add source</string>
+    <string name="sources_add_url">From a URL</string>
+    <string name="sources_add_file">From a file</string>
+    <string name="sources_refresh">Refresh</string>
+    <string name="sources_refresh_all">Refresh all</string>
+    <string name="sources_edit">Edit</string>
+    <string name="sources_more">More options</string>
+    <string name="sources_refreshing">Refreshing…</string>
+    <string name="sources_never_refreshed">Not downloaded yet</string>
+    <string name="sources_updated">Updated %1$s</string>
+    <string name="sources_type_url">URL playlist</string>
+    <string name="sources_type_file">Local file</string>
+    <string name="sources_delete_title">Delete “%1$s”?</string>
+    <string name="sources_delete_message">Its channels, favorites and recents will be deleted too.</string>
+    <string name="sources_failed_prefix">Could not refresh: %1$s</string>
 
-    <!-- Editor de fuentes -->
-    <string name="editor_title_new">Nueva fuente</string>
-    <string name="editor_title_edit">Editar fuente</string>
-    <string name="editor_name">Nombre</string>
-    <string name="editor_url">URL de la lista</string>
-    <string name="editor_file">Fichero</string>
-    <string name="editor_choose_file">Elegir fichero</string>
-    <string name="editor_change_file">Cambiar fichero</string>
-    <string name="editor_no_file">Ningún fichero elegido</string>
-    <string name="editor_user_agent">User-Agent (opcional)</string>
-    <string name="editor_referer">Referer (opcional)</string>
-    <string name="editor_interval">Actualización automática</string>
-    <string name="editor_saving">Descargando la lista…</string>
-    <string name="editor_import_failed">La fuente se ha guardado, pero no se pudo descargar la lista.</string>
+    <!-- Source editor -->
+    <string name="editor_title_new">New source</string>
+    <string name="editor_title_edit">Edit source</string>
+    <string name="editor_name">Name</string>
+    <string name="editor_url">Playlist URL</string>
+    <string name="editor_file">File</string>
+    <string name="editor_choose_file">Choose file</string>
+    <string name="editor_change_file">Change file</string>
+    <string name="editor_no_file">No file chosen</string>
+    <string name="editor_user_agent">User-Agent (optional)</string>
+    <string name="editor_referer">Referer (optional)</string>
+    <string name="editor_interval">Automatic refresh</string>
+    <string name="editor_saving">Downloading the playlist…</string>
+    <string name="editor_import_failed">The source was saved, but the playlist could not be downloaded.</string>
 
-    <!-- Errores de importación -->
+    <!-- Import errors -->
 
-    <!-- Reproductor -->
-    <string name="player_back">Salir del reproductor</string>
-    <string name="player_play">Reproducir</string>
-    <string name="player_pause">Pausa</string>
-    <string name="player_previous">Canal anterior</string>
-    <string name="player_next">Canal siguiente</string>
-    <string name="player_audio_only">Solo audio</string>
-    <string name="player_audio_only_on">Solo audio activado</string>
-    <string name="player_audio_only_note">Solo audio: el vídeo se sigue descargando.</string>
-    <string name="player_tracks">Audio y subtítulos</string>
+    <!-- Player -->
+    <string name="player_back">Leave player</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_previous">Previous channel</string>
+    <string name="player_next">Next channel</string>
+    <string name="player_audio_only">Audio only</string>
+    <string name="player_audio_only_on">Audio only is on</string>
+    <string name="player_audio_only_note">Audio only: video is still being downloaded.</string>
+    <string name="player_tracks">Audio and subtitles</string>
     <string name="player_audio_tracks">Audio</string>
-    <string name="player_text_tracks">Subtítulos</string>
-    <string name="player_text_off">Desactivados</string>
-    <string name="player_pip">Imagen en imagen</string>
-    <string name="player_reconnecting">Reconectando… (%1$d de 3)</string>
-    <string name="player_data_warning_title">Modo solo audio</string>
-    <string name="player_data_warning_message">El sonido se mantiene con la pantalla apagada, pero el vídeo se sigue descargando, así que el consumo de datos es el mismo.</string>
-    <string name="player_data_warning_confirm">Entendido</string>
+    <string name="player_text_tracks">Subtitles</string>
+    <string name="player_text_off">Off</string>
+    <string name="player_pip">Picture-in-picture</string>
+    <string name="player_reconnecting">Reconnecting… (%1$d of 3)</string>
+    <string name="player_data_warning_title">Audio-only mode</string>
+    <string name="player_data_warning_message">Sound keeps playing with the screen off, but the video is still downloaded, so data usage stays the same.</string>
+    <string name="player_data_warning_confirm">Got it</string>
 
-    <!-- Guía (EPG) y cuentas Xtream -->
-    <string name="tab_guide">Guía</string>
-    <string name="sources_add_xtream">Cuenta Xtream Codes</string>
-    <string name="sources_type_xtream">Cuenta Xtream Codes</string>
-    <string name="sources_refresh_guide">Actualizar guía</string>
-    <string name="editor_server">Servidor (http://host:puerto)</string>
-    <string name="editor_username">Usuario</string>
-    <string name="editor_password">Contraseña</string>
-    <string name="editor_password_keep">Déjala en blanco para conservar la guardada.</string>
-    <string name="editor_format">Formato de emisión</string>
-    <string name="editor_epg_url">URL de la guía XMLTV (opcional)</string>
-    <string name="editor_epg_hint">Vacía: se usa la de la lista (url-tvg). Admite varias separadas por comas.</string>
-    <string name="guide_title">Guía</string>
-    <string name="guide_favorites">Favoritos</string>
-    <string name="guide_empty">Sin canales que mostrar</string>
-    <string name="guide_empty_message">Añade una lista o marca favoritos para ver su programación.</string>
-    <string name="guide_no_programmes">Sin datos de guía</string>
-    <string name="guide_now_line">Ahora</string>
-    <string name="guide_watch">Ver canal</string>
-    <string name="guide_close">Cerrar</string>
+    <!-- Guide (EPG) and Xtream accounts -->
+    <string name="tab_guide">Guide</string>
+    <string name="sources_add_xtream">Xtream Codes account</string>
+    <string name="sources_type_xtream">Xtream Codes account</string>
+    <string name="sources_refresh_guide">Update guide</string>
+    <string name="editor_server">Server (http://host:port)</string>
+    <string name="editor_username">Username</string>
+    <string name="editor_password">Password</string>
+    <string name="editor_password_keep">Leave it empty to keep the saved one.</string>
+    <string name="editor_format">Stream format</string>
+    <string name="editor_epg_url">XMLTV guide URL (optional)</string>
+    <string name="editor_epg_hint">Empty: the list\'s own (url-tvg) is used. Several allowed, separated by commas.</string>
+    <string name="guide_title">Guide</string>
+    <string name="guide_favorites">Favorites</string>
+    <string name="guide_empty">No channels to show</string>
+    <string name="guide_empty_message">Add a list or mark favorites to see their schedule.</string>
+    <string name="guide_no_programmes">No guide data</string>
+    <string name="guide_now_line">Now</string>
+    <string name="guide_watch">Watch channel</string>
+    <string name="guide_close">Close</string>
     <string name="guide_time_range">%1$s – %2$s</string>
-    <string name="player_rewind">Retroceder 10 segundos</string>
-    <string name="player_forward">Avanzar 10 segundos</string>
+    <string name="player_rewind">Rewind 10 seconds</string>
+    <string name="player_forward">Forward 10 seconds</string>
 
-    <!-- Cine: películas y series de Xtream (F4b) -->
+    <!-- Cinema: Xtream movies and series (F4b) -->
     <string name="tab_cinema">VOD</string>
-    <string name="catalog_title">Películas y series</string>
-    <string name="catalog_movies">Películas</string>
+    <string name="catalog_title">Movies and series</string>
+    <string name="catalog_movies">Movies</string>
     <string name="catalog_series">Series</string>
-    <string name="catalog_all">Todas</string>
-    <string name="catalog_uncategorized">Sin categoría</string>
-    <string name="catalog_search">Buscar títulos</string>
-    <string name="catalog_reload">Volver a cargar</string>
+    <string name="catalog_all">All</string>
+    <string name="catalog_uncategorized">Uncategorized</string>
+    <string name="catalog_search">Search titles</string>
+    <string name="catalog_reload">Reload</string>
     <plurals name="catalog_episode_count">
-        <item quantity="one">%d episodio</item>
-        <item quantity="other">%d episodios</item>
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
     </plurals>
-    <string name="catalog_no_account">No hay películas ni series</string>
-    <string name="catalog_no_account_message">Añade una cuenta Xtream Codes en Fuentes, o marca un grupo de una lista como VOD en Canales > Gestionar grupos.</string>
-    <string name="catalog_error">No se pudo cargar el catálogo</string>
-    <string name="catalog_empty">No hay títulos en esta categoría</string>
-    <string name="detail_play">Ver</string>
-    <string name="detail_cast">Reparto:</string>
-    <string name="detail_director">Dirección:</string>
-    <string name="detail_season">Temporada %1$d</string>
-    <string name="detail_episode">Episodio %1$d</string>
-    <string name="guide_catchup">Ver desde el principio</string>
+    <string name="catalog_no_account">No movies or series</string>
+    <string name="catalog_no_account_message">Add an Xtream Codes account in Sources, or mark a playlist group as VOD in Channels > Manage groups.</string>
+    <string name="catalog_error">The catalog could not be loaded</string>
+    <string name="catalog_empty">There are no titles in this category</string>
+    <string name="detail_play">Watch</string>
+    <string name="detail_cast">Cast:</string>
+    <string name="detail_director">Director:</string>
+    <string name="detail_season">Season %1$d</string>
+    <string name="detail_episode">Episode %1$d</string>
+    <string name="guide_catchup">Watch from the start</string>
 </resources>
