@@ -28,7 +28,7 @@ Kotlin, Coroutines/Flow, Jetpack Compose + Material 3 (móvil), Compose for TV (
 - Los parsers (`:core:parser`) son Kotlin puro sin dependencias de Android, con tests JVM.
 - Todo parser lleva tests con ficheros de ejemplo en `src/test/resources/`. Nunca subas listas reales con credenciales o URLs privadas: anonimízalas.
 - Nada de credenciales en logs. Las contraseñas de Xtream se guardan cifradas (Android Keystore).
-- Strings de UI en `strings.xml` (español por defecto, inglés como segunda locale).
+- Strings de UI en `strings.xml`: inglés por defecto (`values/`) y español en `values-es/` (D50). Cada texto nuevo va en los dos.
 
 ## Comandos
 
