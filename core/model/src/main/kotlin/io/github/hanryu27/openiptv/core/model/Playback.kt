@@ -5,6 +5,9 @@ enum class PlaybackFailure {
     /** Sin conexión, tiempo de espera o error del servidor (5xx). */
     NETWORK,
 
+    /** El stream está en la red local y falta el permiso para acceder a ella (Android 17+, D54). */
+    LOCAL_NETWORK,
+
     /** El servidor rechazó la petición (401/403). */
     FORBIDDEN,
 

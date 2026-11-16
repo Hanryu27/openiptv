@@ -6,6 +6,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
 import io.github.hanryu27.openiptv.core.model.Channel
+import io.github.hanryu27.openiptv.core.model.LocalNetworkDeniedException
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.Source
@@ -58,6 +59,19 @@ class PlaybackLogicTest {
         assertEquals(PlaybackFailure.NOT_FOUND, FailureClassifier.classify(httpError(404)))
         assertEquals(PlaybackFailure.NOT_FOUND, FailureClassifier.classify(httpError(410)))
         assertEquals(PlaybackFailure.NETWORK, FailureClassifier.classify(httpError(503)))
+    }
+
+    @Test
+    fun `a blocked local network connection is not a plain network error`() {
+        val blocked =
+            PlaybackException(
+                "blocked",
+                java.io.IOException(LocalNetworkDeniedException()),
+                PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+            )
+        val failure = FailureClassifier.classify(blocked)
+        assertEquals(PlaybackFailure.LOCAL_NETWORK, failure)
+        assertFalse(FailureClassifier.isRetryable(failure))
     }
 
     @Test

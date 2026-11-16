@@ -2,6 +2,7 @@ package io.github.hanryu27.openiptv.core.playback
 
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.HttpDataSource
+import io.github.hanryu27.openiptv.core.model.LocalNetworkDeniedException
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 
 /** Traduce un [PlaybackException] a uno de los motivos que la UI sabe explicar (REQ-PLAY-07). */
@@ -12,6 +13,9 @@ object FailureClassifier {
     private const val HTTP_GONE = 410
 
     fun classify(error: PlaybackException): PlaybackFailure =
+        if (error.hasCause<LocalNetworkDeniedException>()) PlaybackFailure.LOCAL_NETWORK else classifyCode(error)
+
+    private fun classifyCode(error: PlaybackException): PlaybackFailure =
         when (error.errorCode) {
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
@@ -48,6 +52,9 @@ object FailureClassifier {
             HTTP_NOT_FOUND, HTTP_GONE -> PlaybackFailure.NOT_FOUND
             else -> PlaybackFailure.NETWORK
         }
+
+    private inline fun <reified T : Throwable> Throwable.hasCause(): Boolean =
+        generateSequence(this as Throwable?) { it.cause }.any { it is T }
 
     private fun httpStatus(error: Throwable): Int? {
         var cause: Throwable? = error

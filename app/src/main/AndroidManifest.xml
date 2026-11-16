@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Servidores de la red local en Android 17+ (D54). Se pide al guardar una fuente local. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!-- Una sola APK para móvil y TV: ni la pantalla táctil ni Leanback son obligatorias. -->
     <uses-feature

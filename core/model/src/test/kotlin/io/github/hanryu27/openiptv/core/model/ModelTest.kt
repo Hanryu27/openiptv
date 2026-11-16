@@ -43,10 +43,16 @@ class ModelTest {
             listOf(
                 ImportError.InvalidUrl,
                 ImportError.Unreachable,
+                ImportError.LocalNetworkDenied,
                 ImportError.Http(404),
                 ImportError.FileUnavailable,
                 ImportError.Empty,
                 ImportError.NotPlaylist,
+                ImportError.NotGuide,
+                ImportError.NotXtream,
+                ImportError.AuthFailed,
+                ImportError.AccountInactive("Expired"),
+                ImportError.AccountInactive(null),
                 ImportError.Unknown,
             )
         errors.forEach { assertEquals(it, ImportError.decode(it.encode())) }

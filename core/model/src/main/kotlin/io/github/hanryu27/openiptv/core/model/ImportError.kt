@@ -8,6 +8,9 @@ sealed interface ImportError {
     /** No se pudo conectar (sin red, DNS, tiempo de espera...). */
     data object Unreachable : ImportError
 
+    /** El servidor está en la red local y falta el permiso para acceder a ella (Android 17+, D54). */
+    data object LocalNetworkDenied : ImportError
+
     /** El servidor respondió con un código HTTP de error. */
     data class Http(
         val code: Int,
@@ -43,6 +46,7 @@ sealed interface ImportError {
         when (this) {
             InvalidUrl -> "invalid_url"
             Unreachable -> "unreachable"
+            LocalNetworkDenied -> "local_network"
             is Http -> "http:$code"
             FileUnavailable -> "file_unavailable"
             Empty -> "empty"
@@ -55,20 +59,27 @@ sealed interface ImportError {
         }
 
     companion object {
+        /** Errores sin datos, por su forma compacta. */
+        private val FIXED: Map<String, ImportError> by lazy {
+            listOf(
+                InvalidUrl,
+                Unreachable,
+                LocalNetworkDenied,
+                FileUnavailable,
+                Empty,
+                NotPlaylist,
+                NotGuide,
+                NotXtream,
+                AuthFailed,
+            ).associateBy { it.encode() }
+        }
+
         fun decode(value: String?): ImportError? =
             when {
                 value == null -> null
-                value == "invalid_url" -> InvalidUrl
-                value == "unreachable" -> Unreachable
                 value.startsWith("http:") -> Http(value.removePrefix("http:").toIntOrNull() ?: 0)
-                value == "file_unavailable" -> FileUnavailable
-                value == "empty" -> Empty
-                value == "not_playlist" -> NotPlaylist
-                value == "not_guide" -> NotGuide
-                value == "not_xtream" -> NotXtream
-                value == "auth_failed" -> AuthFailed
                 value.startsWith("inactive:") -> AccountInactive(value.removePrefix("inactive:").ifEmpty { null })
-                else -> Unknown
+                else -> FIXED[value] ?: Unknown
             }
     }
 }

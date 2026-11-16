@@ -2,6 +2,7 @@ package io.github.hanryu27.openiptv.core.data.catalog
 
 import io.github.hanryu27.openiptv.core.data.epg.EpgClock
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
+import io.github.hanryu27.openiptv.core.data.network.importError
 import io.github.hanryu27.openiptv.core.data.repo.DefaultSourceRepository
 import io.github.hanryu27.openiptv.core.data.secret.SecretStore
 import io.github.hanryu27.openiptv.core.domain.repository.XtreamCatalogRepository
@@ -170,7 +171,7 @@ class DefaultXtreamCatalogRepository
             return try {
                 withContext(Dispatchers.IO) { opener.api(source, password, action, params) }
             } catch (e: IOException) {
-                throw ImportException(ImportError.Unreachable, e)
+                throw ImportException(e.importError(), e)
             }
         }
 

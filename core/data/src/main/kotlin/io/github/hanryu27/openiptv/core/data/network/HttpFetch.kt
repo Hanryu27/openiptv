@@ -33,6 +33,6 @@ internal fun OkHttpClient.fetch(
         }
         return response.body.byteStream()
     } catch (e: IOException) {
-        throw ImportException(ImportError.Unreachable, e)
+        throw ImportException(e.importError(), e)
     }
 }

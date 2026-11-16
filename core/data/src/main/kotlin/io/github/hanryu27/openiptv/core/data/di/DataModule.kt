@@ -23,6 +23,7 @@ import io.github.hanryu27.openiptv.core.data.network.DefaultPlaylistOpener
 import io.github.hanryu27.openiptv.core.data.network.DefaultXtreamOpener
 import io.github.hanryu27.openiptv.core.data.network.EpgOpener
 import io.github.hanryu27.openiptv.core.data.network.HttpsDowngradeGuard
+import io.github.hanryu27.openiptv.core.data.network.LocalNetworkGuard
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
 import io.github.hanryu27.openiptv.core.data.secret.KeystoreSecretStore
@@ -65,15 +66,21 @@ object DataModule {
     /** Cliente compartido por la descarga de listas, la reproducción y la carga de logos. */
     @Provides
     @Singleton
-    fun okHttpClient(): OkHttpClient =
-        OkHttpClient
+    fun okHttpClient(
+        @ApplicationContext context: Context,
+    ): OkHttpClient {
+        val localNetwork = LocalNetworkGuard(context)
+        return OkHttpClient
             .Builder()
             .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
             .addNetworkInterceptor(HttpsDowngradeGuard())
+            .addInterceptor(localNetwork)
+            .dns(localNetwork)
             .build()
+    }
 
     private const val CONNECT_TIMEOUT_SECONDS = 15L
     private const val READ_TIMEOUT_SECONDS = 30L
