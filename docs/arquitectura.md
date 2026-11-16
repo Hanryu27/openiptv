@@ -19,7 +19,7 @@ Una sola APK con dos interfaces (móvil y TV) sobre la misma lógica, y un servi
 
 | Módulo | Tipo | Contiene | Depende de |
 | --- | --- | --- | --- |
-| `:app` | Android app | `Application`, Hilt, `MainActivity` (móvil) y `TvActivity` (TV), manifiesto con Leanback y Auto, informes de fallos (ACRA) | todos los `:feature` y `:core` |
+| `:app` | Android app | `Application`, Hilt, `MainActivity` (móvil) y `TvActivity` (TV), manifiesto con Leanback y Auto, informes de fallos (ACRA), datos de «Acerca de» (AboutLibraries) | todos los `:feature` y `:core` |
 | `:feature:mobile` | Android lib | Pantallas Compose de móvil | `:core:ui`, `:core:presentation` |
 | `:feature:tv` | Android lib | Pantallas Compose for TV | `:core:ui`, `:core:presentation` |
 | `:core:ui` | Android lib | Tema, componentes comunes, carga de logos | `:core:model` |
@@ -95,6 +95,15 @@ Detalles de la implementación de F1:
 
 - Contenido limitado a versión, Android, marca, modelo, fecha, traza y comentario: sin logcat, preferencias, ajustes ni identificadores.
 - `RedactingAdministrator` (registrado en `META-INF/services` para el `ServiceLoader` de ACRA) pasa la traza por `CrashReportRedactor` antes de guardarla: quita URLs, parámetros de credenciales, rutas de Xtream (`/live/<user>/<pass>/`), servidores e IPs. El comentario del usuario pasa por el mismo filtro al montar la incidencia. Así ni el fichero pendiente ni la incidencia los llevan.
+
+## Acerca de y licencias
+
+Pantalla «Acerca de» (D51): en el móvil, desde el menú ⋮ de Fuentes; en la TV, último elemento del panel lateral.
+
+- `AboutViewModel` (`:core:presentation`) carga una vez `AboutInfo` (`:core:model`) con `GetAboutInfoUseCase`. La interfaz `AboutRepository` (`:core:domain`) la implementa `:app` (`about/DefaultAboutRepository`), porque es quien conoce la versión y empaqueta las licencias.
+- El plugin AboutLibraries (`com.mikepenz.aboutlibraries.plugin.android`, en `:app`) genera al compilar `res/raw/aboutlibraries.json` con las dependencias de la variante release y su licencia, sin red (`offlineMode`). Las librerías que no vienen de Maven (FFmpeg, librtmp, el cliente RTMP y la extensión FFmpeg de Media3) y los textos de MIT, BSD-3-Clause y LGPL-2.1 están en `app/aboutlibraries/`. Sin red el plugin no trae el texto de Apache-2.0; se usa el de `LICENSE`, que es el mismo.
+- La tarea `copyLegalFiles` copia `LICENSE` y `NOTICE` de la raíz a `assets/legal/` del APK: hay una sola copia de cada uno en el repositorio.
+- Móvil: lista con versión, enlace al código, licencia, avisos y librerías; cada una abre su texto en un diálogo. TV: la misma lista; OK abre el texto a pantalla completa, arriba/abajo lo recorren y Atrás vuelve. La dirección del código solo se muestra, porque la TV no suele tener navegador.
 
 ## Refresco en segundo plano
 

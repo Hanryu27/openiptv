@@ -20,6 +20,8 @@ Estado: **F5** (Android Auto, modo radio) sobre **F4d** (extensión FFmpeg opcio
 
 La app no incluye contenido: cada usuario aporta sus listas. Las URLs de las listas pueden contener credenciales; la app no las muestra enteras ni las escribe en logs.
 
+**Acerca de** (móvil: menú ⋮ de Fuentes; TV: último elemento del panel lateral) muestra la versión, el enlace al código fuente, la licencia y todas las librerías de código abierto que usa la app con su licencia.
+
 ## Requisitos de desarrollo
 
 - JDK 17 (el build usa toolchain 17; con otro JDK, Gradle solo lo necesita para arrancar).
