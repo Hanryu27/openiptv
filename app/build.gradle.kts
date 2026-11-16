@@ -28,8 +28,22 @@ android {
         localeFilters += listOf("es", "en")
     }
 
+    // Firma de la release (D52): solo si están las propiedades `openiptv.signing.*` (en `~/.gradle/gradle.properties`
+    // o como `ORG_GRADLE_PROJECT_openiptv.signing.*` en el CI). Sin ellas el APK release sale sin firmar, como en el
+    // CI o en F-Droid, que firma con su propia clave. La clave y sus contraseñas nunca van al repositorio.
+    val signing = releaseSigning()
+    if (signing != null) {
+        signingConfigs.create("release") {
+            storeFile = file(signing.getValue("storeFile"))
+            storePassword = signing.getValue("storePassword")
+            keyAlias = signing.getValue("keyAlias")
+            keyPassword = signing.getValue("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             buildConfigField("boolean", "CRASH_REPORTS", "true")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -118,3 +132,19 @@ fun crashReportsInDebug(): Boolean {
                 ?.let { file -> Properties().apply { file.inputStream().use(::load) }.getProperty(key) }
     return value?.trim().toBoolean()
 }
+
+/**
+ * Las cuatro propiedades `openiptv.signing.{storeFile,storePassword,keyAlias,keyPassword}`, o `null` si no hay
+ * ninguna. Si solo faltan algunas, falla: mejor un error claro que un APK release sin firmar por descuido.
+ */
+fun releaseSigning(): Map<String, String>? {
+    val keys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val values = keys.associateWith { signingProperty(it) }
+    if (values.values.all { it == null }) return null
+    val missing = values.filterValues { it == null }.keys
+    require(missing.isEmpty()) { "Faltan propiedades de firma: ${missing.joinToString { "openiptv.signing.$it" }}" }
+    return values.mapValues { it.value!! }
+}
+
+fun signingProperty(key: String): String? =
+    providers.gradleProperty("openiptv.signing.$key").orNull?.takeIf(String::isNotBlank)
