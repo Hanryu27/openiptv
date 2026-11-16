@@ -33,6 +33,7 @@ import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.model.XtreamFormat
 import io.github.hanryu27.openiptv.core.presentation.SourceEditorViewModel
+import io.github.hanryu27.openiptv.core.ui.permission.rememberLocalNetworkPermission
 import io.github.hanryu27.openiptv.core.ui.text.label
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.tv.R
@@ -53,6 +54,7 @@ fun TvSourceEditorScreen(
     viewModel: SourceEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val requestLocalNetwork = rememberLocalNetworkPermission()
     val context = LocalContext.current
     val nameFocus = remember { FocusRequester() }
     val saveFocus = remember { FocusRequester() }
@@ -191,7 +193,9 @@ fun TvSourceEditorScreen(
         if (state.saving) Text(stringResource(R.string.tv_editor_saving))
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = viewModel::save, enabled = !state.saving, modifier = Modifier.focusRequester(saveFocus)) {
+            Button(onClick = {
+                requestLocalNetwork(state.networkUrls, viewModel::save)
+            }, enabled = !state.saving, modifier = Modifier.focusRequester(saveFocus)) {
                 Text(stringResource(R.string.tv_save))
             }
             Button(onClick = onClose) { Text(stringResource(R.string.tv_cancel)) }

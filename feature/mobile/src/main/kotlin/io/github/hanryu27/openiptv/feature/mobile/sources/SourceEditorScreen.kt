@@ -49,6 +49,7 @@ import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.model.XtreamFormat
 import io.github.hanryu27.openiptv.core.presentation.SourceEditorState
 import io.github.hanryu27.openiptv.core.presentation.SourceEditorViewModel
+import io.github.hanryu27.openiptv.core.ui.permission.rememberLocalNetworkPermission
 import io.github.hanryu27.openiptv.core.ui.text.label
 import io.github.hanryu27.openiptv.core.ui.text.message
 import io.github.hanryu27.openiptv.feature.mobile.R
@@ -68,6 +69,7 @@ fun SourceEditorScreen(
     viewModel: SourceEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val requestLocalNetwork = rememberLocalNetworkPermission()
     val context = LocalContext.current
 
     LaunchedEffect(sourceId, type) {
@@ -244,7 +246,9 @@ fun SourceEditorScreen(
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             }
 
-            Button(onClick = viewModel::save, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = {
+                requestLocalNetwork(state.networkUrls, viewModel::save)
+            }, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.save))
             }
         }
