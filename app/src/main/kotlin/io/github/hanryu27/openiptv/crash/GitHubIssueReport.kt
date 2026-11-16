@@ -1,5 +1,6 @@
 package io.github.hanryu27.openiptv.crash
 
+import io.github.hanryu27.openiptv.about.DefaultAboutRepository
 import java.net.URLEncoder
 
 /**
@@ -8,7 +9,7 @@ import java.net.URLEncoder
  * larga se recorta por el final.
  */
 object GitHubIssueReport {
-    const val NEW_ISSUE_URL = "https://github.com/Hanryu27/openiptv/issues/new"
+    const val NEW_ISSUE_URL = "${DefaultAboutRepository.SOURCE_CODE_URL}/issues/new"
 
     /** Por debajo del límite práctico de GitHub (unos 8 KB por URL). */
     const val MAX_URL_LENGTH = 7_500

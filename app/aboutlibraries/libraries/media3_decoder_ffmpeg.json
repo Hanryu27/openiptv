@@ -1,0 +1,9 @@
+{
+  "uniqueId": "androidx.media3:media3-decoder-ffmpeg",
+  "name": "Media3 FFmpeg decoder extension",
+  "artifactVersion": "1.11.1",
+  "website": "https://github.com/androidx/media/tree/release/libraries/decoder_ffmpeg",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}
