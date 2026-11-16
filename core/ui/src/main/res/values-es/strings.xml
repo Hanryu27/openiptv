@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_none">Sin grupo</string>
+    <string name="favorite_add">Añadir a favoritos</string>
+    <string name="favorite_remove">Quitar de favoritos</string>
+    <string name="channel_number_format">%1$d</string>
+
+    <!-- Errores y etiquetas compartidos por las interfaces de móvil y TV -->
+    <string name="import_error_invalid_url">La dirección no es una URL http o https válida.</string>
+    <string name="import_error_unreachable">No se pudo conectar con el servidor. Revisa la dirección y tu conexión.</string>
+    <string name="import_error_http_auth">El servidor rechazó el acceso (error %1$d). Revisa la dirección, el User-Agent y el Referer.</string>
+    <string name="import_error_http_not_found">La lista no existe en esa dirección (error %1$d).</string>
+    <string name="import_error_http_other">El servidor respondió con el error %1$d.</string>
+    <string name="import_error_file_unavailable">No se puede leer el fichero. Vuelve a elegirlo.</string>
+    <string name="import_error_empty">La lista está vacía o no contiene canales.</string>
+    <string name="import_error_not_playlist">El contenido no es una lista M3U.</string>
+    <string name="import_error_unknown">Error inesperado al importar la lista.</string>
+    <string name="player_error_network">No se puede conectar con el canal. Revisa tu conexión.</string>
+    <string name="player_error_forbidden">El servidor rechazó el acceso al canal (403).</string>
+    <string name="player_error_not_found">El canal ya no está disponible en el servidor (404).</string>
+    <string name="player_error_unsupported">Este dispositivo no puede reproducir el formato de este canal.</string>
+    <string name="player_error_unknown">No se pudo reproducir el canal.</string>
+    <string name="editor_interval_off">Desactivada</string>
+    <string name="editor_interval_6">Cada 6 horas</string>
+    <string name="editor_interval_12">Cada 12 horas</string>
+    <string name="editor_interval_24">Cada 24 horas</string>
+    <string name="editor_error_name">Escribe un nombre</string>
+    <string name="editor_error_url_required">Escribe la dirección de la lista</string>
+    <string name="editor_error_url_invalid">Debe ser una URL http:// o https:// válida</string>
+    <string name="editor_error_file_required">Elige un fichero</string>
+    <string name="import_error_not_guide">El contenido no es una guía XMLTV.</string>
+    <string name="import_error_not_xtream">El servidor no responde como una cuenta Xtream Codes. Revisa la dirección.</string>
+    <string name="import_error_auth_failed">Usuario o contraseña incorrectos.</string>
+    <string name="import_error_account_inactive">La cuenta no está activa.</string>
+    <string name="import_error_account_status">La cuenta no está activa (estado: %1$s).</string>
+    <string name="editor_error_username">Escribe el usuario.</string>
+    <string name="editor_error_password">Escribe la contraseña.</string>
+    <string name="epg_next">%1$s · %2$s</string>
+    <string name="epg_no_guide">Sin guía</string>
+    <string name="sources_account_active">Cuenta activa</string>
+    <string name="sources_account_inactive">Cuenta no activa (%1$s)</string>
+    <string name="sources_account_expires">caduca el %1$s</string>
+    <string name="sources_account_no_expiry">sin caducidad</string>
+    <string name="sources_guide_importing">Guía: importando…</string>
+    <string name="sources_guide_updated">Guía actualizada %1$s</string>
+    <string name="sources_guide_failed">Guía: %1$s</string>
+    <string name="sources_guide_pending">Guía: pendiente de importar</string>
+    <string name="editor_format_m3u8">HLS (m3u8)</string>
+    <string name="editor_format_ts">MPEG-TS (ts)</string>
+    <plurals name="sources_account_connections">
+        <item quantity="one">%1$d conexión</item>
+        <item quantity="many">%1$d conexiones</item>
+        <item quantity="other">%1$d conexiones</item>
+    </plurals>
+    <string name="backup_export">Exportar copia de seguridad</string>
+    <string name="backup_import">Importar copia de seguridad</string>
+    <string name="backup_export_warning_title">Exportar copia de seguridad</string>
+    <string name="backup_export_warning">El fichero incluye tus fuentes, favoritos y ajustes, con las direcciones de tus listas tal como están (pueden contener usuario y contraseña). Las contraseñas de las cuentas Xtream no se incluyen. Guárdalo en un sitio de confianza.</string>
+    <string name="backup_export_continue">Elegir dónde guardarla</string>
+    <string name="backup_working">Procesando la copia de seguridad…</string>
+    <string name="backup_exported">Copia de seguridad guardada.</string>
+    <string name="backup_imported">Copia importada. Fuentes añadidas: %1$d. Ya estaban: %2$d. Favoritos nuevos: %3$d.</string>
+    <string name="backup_imported_passwords">Escribe de nuevo la contraseña de cada cuenta Xtream al editarla. Las listas nuevas se están descargando.</string>
+    <string name="backup_error_not_a_backup">El fichero no es una copia de seguridad de OpenIPTV.</string>
+    <string name="backup_error_version">La copia es de una versión más nueva de OpenIPTV. Actualiza la app para poder leerla.</string>
+    <string name="backup_error_io">No se pudo leer o escribir el fichero.</string>
+    <string name="backup_ok">Aceptar</string>
+</resources>

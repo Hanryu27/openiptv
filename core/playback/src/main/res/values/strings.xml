@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="playback_channel_name">Reproducción</string>
+    <string name="playback_channel_name">Playback</string>
     <!-- Android Auto (F5) -->
     <string name="auto_root" translatable="false">OpenIPTV</string>
-    <string name="auto_favorites">Favoritos</string>
-    <string name="auto_recents">Recientes</string>
-    <string name="auto_groups">Grupos</string>
-    <string name="auto_data_warning">Con datos móviles se descarga también el vídeo del canal, aunque solo se oiga el sonido.</string>
-    <string name="auto_no_match">No hay ningún canal como «%1$s»</string>
-    <string name="track_unknown">Pista %1$d</string>
+    <string name="auto_favorites">Favorites</string>
+    <string name="auto_recents">Recent</string>
+    <string name="auto_groups">Groups</string>
+    <string name="auto_data_warning">On mobile data the channel\'s video is downloaded too, even though you only hear the sound.</string>
+    <string name="auto_no_match">No channel like “%1$s”</string>
+    <string name="track_unknown">Track %1$d</string>
     <string name="track_channels_mono">mono</string>
-    <string name="track_channels_stereo">estéreo</string>
-    <string name="track_channels_surround">envolvente</string>
+    <string name="track_channels_stereo">stereo</string>
+    <string name="track_channels_surround">surround</string>
 </resources>

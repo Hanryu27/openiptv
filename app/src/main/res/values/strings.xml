@@ -2,10 +2,10 @@
 <resources>
     <string name="app_name">OpenIPTV</string>
 
-    <!-- Informe de fallos (D46) -->
-    <string name="crash_dialog_title">OpenIPTV se ha cerrado</string>
-    <string name="crash_dialog_text">La app se cerró inesperadamente. ¿Quieres informar del fallo? Se abrirá en el navegador una incidencia pública en GitHub (necesitas una cuenta) con la versión, el modelo del dispositivo y el error; nunca tus listas, URLs ni contraseñas. Podrás revisarla antes de publicarla.</string>
-    <string name="crash_dialog_comment">¿Qué estabas haciendo? (opcional)</string>
-    <string name="crash_dialog_send">Abrir en GitHub</string>
-    <string name="crash_dialog_discard">No enviar</string>
+    <!-- Crash reports (D46) -->
+    <string name="crash_dialog_title">OpenIPTV closed</string>
+    <string name="crash_dialog_text">The app closed unexpectedly. Do you want to report the crash? A public GitHub issue will open in your browser (you need an account) with the version, the device model and the error; never your lists, URLs or passwords. You can review it before posting.</string>
+    <string name="crash_dialog_comment">What were you doing? (optional)</string>
+    <string name="crash_dialog_send">Open on GitHub</string>
+    <string name="crash_dialog_discard">Don\'t send</string>
 </resources>
