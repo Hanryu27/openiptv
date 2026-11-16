@@ -1,0 +1,9 @@
+{
+  "uniqueId": "org.ffmpeg:ffmpeg",
+  "name": "FFmpeg",
+  "artifactVersion": "6.0",
+  "website": "https://ffmpeg.org",
+  "licenses": [
+    "LGPL-2.1-or-later"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "uniqueId": "io.antmedia:rtmp-client",
+  "name": "LibRtmp-Client-for-Android",
+  "artifactVersion": "3af6784",
+  "website": "https://github.com/ant-media/LibRtmp-Client-for-Android",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

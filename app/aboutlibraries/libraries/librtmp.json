@@ -1,0 +1,8 @@
+{
+  "uniqueId": "org.rtmpdump:librtmp",
+  "name": "librtmp (RTMPDump)",
+  "website": "https://rtmpdump.mplayerhq.hu",
+  "licenses": [
+    "LGPL-2.1-or-later"
+  ]
+}

@@ -20,6 +20,8 @@ Status: **F5** (Android Auto, radio mode) on top of **F4d** (optional FFmpeg ext
 
 The app includes no content: every user brings their own playlists. Playlist URLs may contain credentials; the app never shows them in full or writes them to logs.
 
+**About** (phone: Sources → ⋮ menu; TV: last item of the side menu) shows the version, a link to the source code, the licence and every open source library the app uses with its licence.
+
 ## Development requirements
 
 - JDK 17 (the build uses toolchain 17; with another JDK, Gradle only needs it to start).
