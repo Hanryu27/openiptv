@@ -28,5 +28,5 @@ En el emulador de Google TV (que solo trae el decodificador de MP3) se reproduje
 
 - El código de Media3 es Apache 2.0.
 - FFmpeg se compila **sin** `--enable-gpl` ni `--enable-nonfree`, solo con decodificadores LGPL 2.1+. Se enlaza de forma **estática** en `libffmpegJNI.so`: para cumplir la LGPL quien reciba un APK debe poder volver a enlazarlo con otra FFmpeg, y para eso basta el código y los scripts de este repositorio (`tools/build-ffmpeg.sh`). Si el repositorio se hace público y se publica un APK, hay que adjuntar la nota de licencia de FFmpeg y la forma de obtener su código fuente.
-- La licencia del propio proyecto sigue pendiente (P3). GPL-3.0 y Apache-2.0 son compatibles con una FFmpeg LGPL en uso así.
+- El proyecto es Apache-2.0 (D49), compatible con una FFmpeg LGPL en uso así. `NOTICE` lista FFmpeg entre el código de terceros.
 - F-Droid construye desde el código fuente: tendrá que compilar FFmpeg en su servidor de compilación (o publicarse la variante sin la extensión). Está por ver al preparar la publicación.

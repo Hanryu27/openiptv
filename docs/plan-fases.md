@@ -15,7 +15,7 @@ Objetivo: un proyecto que compila, con CI y el parser M3U probado. Sin UI real.
 - [x] GitHub Actions: `assembleDebug`, `test`, `lint` en cada PR.
 - [x] Parser M3U en `:core:parser` con los 8 tests de `formatos.md` (REQ-NF-02).
 - [x] README con cómo compilar e instalar en el Chromecast por `adb`.
-- [x] Licencia: pendiente (ver `decisiones.md`); no añadir fichero de licencia hasta decidirla.
+- [x] Licencia: Apache-2.0 (`LICENSE` y `NOTICE`, D49).
 
 Hecho cuando: CI en verde, la APK se instala en móvil y Chromecast y aparece en ambos lanzadores.
 
