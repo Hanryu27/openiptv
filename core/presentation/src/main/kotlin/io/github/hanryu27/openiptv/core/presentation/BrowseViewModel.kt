@@ -50,7 +50,10 @@ data class BrowseUiState(
     val favorites: Set<ChannelRef> = emptySet(),
     /** Títulos de grupo marcados para verse en Cine. */
     val cinemaTitles: Set<String> = emptySet(),
-)
+) {
+    /** Hay canales que buscar: alguna fuente con grupos. Sin fuentes, cargando o con listas vacías, no. */
+    val hasChannels: Boolean get() = !groups.isNullOrEmpty()
+}
 
 @Suppress("LongParameterList")
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)

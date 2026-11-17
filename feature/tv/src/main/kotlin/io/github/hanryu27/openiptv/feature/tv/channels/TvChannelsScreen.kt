@@ -167,9 +167,11 @@ private fun TopBar(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.tv_channels_title), style = MaterialTheme.typography.headlineMedium)
-        Button(onClick = onSearch) {
-            Icon(Icons.Filled.Search, contentDescription = null)
-            Text(stringResource(R.string.tv_channels_search), modifier = Modifier.padding(start = 8.dp))
+        if (state.hasChannels) {
+            Button(onClick = onSearch) {
+                Icon(Icons.Filled.Search, contentDescription = null)
+                Text(stringResource(R.string.tv_channels_search), modifier = Modifier.padding(start = 8.dp))
+            }
         }
         if (state.query.isNotBlank()) {
             Button(

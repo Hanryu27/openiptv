@@ -126,8 +126,10 @@ fun ChannelsTab(
                             viewModel.onQuery("")
                         }) { Icon(Icons.Filled.Close, stringResource(R.string.channels_search_close)) }
                     } else {
-                        IconButton(onClick = { searching = true }) {
-                            Icon(Icons.Filled.Search, stringResource(R.string.channels_search))
+                        if (state.hasChannels) {
+                            IconButton(onClick = { searching = true }) {
+                                Icon(Icons.Filled.Search, stringResource(R.string.channels_search))
+                            }
                         }
                         if (state.openGroup == null && state.sources.isNotEmpty()) {
                             IconButton(onClick = { managing = !managing }) {
