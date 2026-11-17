@@ -1,5 +1,8 @@
 package io.github.hanryu27.openiptv.feature.mobile
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -175,7 +178,10 @@ private fun HomeScreen(
     onOpenAbout: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(HomeTab.CHANNELS) }
+    // Cada pestaña tiene su propio Scaffold con TopAppBar, que ya deja sitio a la barra de estado. Aquí solo se reserva
+    // el sitio de la barra inferior y se marcan sus márgenes como consumidos, para no sumarlos dos veces.
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         bottomBar = {
             NavigationBar {
                 HomeTab.entries.filter { Features.EPG || it != HomeTab.GUIDE }.forEach { entry ->
@@ -189,8 +195,7 @@ private fun HomeScreen(
             }
         },
     ) { padding ->
-        val modifier = Modifier.padding(padding)
-        androidx.compose.foundation.layout.Box(modifier) {
+        Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
             when (tab) {
                 HomeTab.CHANNELS -> ChannelsTab(onOpenPlayer = onOpenPlayer, onAddSource = { tab = HomeTab.SOURCES })
                 HomeTab.GUIDE -> GuideTab(onOpenPlayer = onOpenPlayer)
