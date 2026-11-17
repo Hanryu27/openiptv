@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.hanryu27.openiptv.core.model.Features
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.presentation.SourcesViewModel
@@ -326,7 +327,7 @@ private fun SourceRow(
                 source.account?.let { account ->
                     Text(account.summary(), style = MaterialTheme.typography.bodySmall)
                 }
-                if (source.hasEpg) {
+                if (Features.EPG && source.hasEpg) {
                     Text(
                         text = source.guideStatus(guideBusy),
                         color =
@@ -357,7 +358,7 @@ private fun SourceRow(
                             onRefresh()
                         },
                     )
-                    if (source.hasEpg) {
+                    if (Features.EPG && source.hasEpg) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.sources_refresh_guide)) },
                             onClick = {

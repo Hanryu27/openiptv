@@ -28,10 +28,12 @@ import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
 import io.github.hanryu27.openiptv.core.data.secret.KeystoreSecretStore
 import io.github.hanryu27.openiptv.core.data.secret.SecretStore
+import io.github.hanryu27.openiptv.core.data.work.DisabledEpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.EpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.RefreshScheduler
 import io.github.hanryu27.openiptv.core.data.work.WorkEpgScheduler
 import io.github.hanryu27.openiptv.core.data.work.WorkRefreshScheduler
+import io.github.hanryu27.openiptv.core.model.Features
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
@@ -62,6 +64,10 @@ object DataModule {
     fun contentResolver(
         @ApplicationContext context: Context,
     ): ContentResolver = context.contentResolver
+
+    /** Con la guía apagada (D56) no se programa ninguna importación. */
+    @Provides
+    fun epgScheduler(impl: WorkEpgScheduler): EpgScheduler = if (Features.EPG) impl else DisabledEpgScheduler
 
     /** Cliente compartido por la descarga de listas, la reproducción y la carga de logos. */
     @Provides
@@ -97,9 +103,6 @@ abstract class DataBindings {
 
     @Binds
     abstract fun epgOpener(impl: DefaultEpgOpener): EpgOpener
-
-    @Binds
-    abstract fun epgScheduler(impl: WorkEpgScheduler): EpgScheduler
 
     @Binds
     abstract fun secretStore(impl: KeystoreSecretStore): SecretStore

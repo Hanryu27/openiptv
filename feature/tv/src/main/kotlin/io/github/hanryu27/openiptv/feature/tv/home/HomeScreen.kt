@@ -39,6 +39,7 @@ import androidx.tv.material3.NavigationDrawer
 import androidx.tv.material3.NavigationDrawerItem
 import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.core.model.CatalogKind
+import io.github.hanryu27.openiptv.core.model.Features
 import io.github.hanryu27.openiptv.core.presentation.CatalogItem
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.about.TvAboutScreen
@@ -86,7 +87,7 @@ fun HomeScreen(
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 horizontalAlignment = Alignment.Start,
             ) {
-                Section.entries.forEach { entry ->
+                Section.entries.filter { Features.EPG || it != Section.GUIDE }.forEach { entry ->
                     NavigationDrawerItem(
                         selected = section == entry,
                         onClick = { section = entry },
