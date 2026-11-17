@@ -156,4 +156,4 @@ Versiones SemVer y releases de GitHub firmadas con la clave del autor (D52, D53)
 
 ## Publicación en F-Droid (opcional)
 
-Cuando el repositorio pase a público: build reproducible, metadatos de F-Droid (`fastlane/metadata/android/`), revisar que no haya dependencias no libres.
+Cuando el repositorio pase a público: build reproducible (el APK ya sale igual en dos compilaciones del mismo código, D55; falta comprobarlo con el servidor de F-Droid), metadatos de F-Droid (`fastlane/metadata/android/`), revisar que no haya dependencias no libres.

@@ -31,6 +31,13 @@ android {
         localeFilters += listOf("es", "en")
     }
 
+    // Sin el bloque de dependencias cifrado para Google Play (D55): cambia en cada compilación, así que el APK no
+    // sería reproducible, y F-Droid no acepta un bloque que solo Google puede leer.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     // Firma de la release (D52): solo si están las propiedades `openiptv.signing.*` (en `~/.gradle/gradle.properties`
     // o como `ORG_GRADLE_PROJECT_openiptv.signing.*` en el CI). Sin ellas el APK release sale sin firmar, como en el
     // CI o en F-Droid, que firma con su propia clave. La clave y sus contraseñas nunca van al repositorio.
