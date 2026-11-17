@@ -145,6 +145,15 @@ Probado con el Desktop Head Unit (DHU) contra el Pixel 2 XL: la app aparece en A
 
 Hecho cuando: en el coche se navega por favoritos, recientes y grupos y se escucha un canal sin tocar el móvil.
 
+## Publicación
+
+Versiones SemVer y releases de GitHub firmadas con la clave del autor (D52, D53).
+
+- [x] 1. versionCode calculado a partir de `appVersion` en `app/build.gradle.kts`.
+- [x] 2. Notas de versión en `fastlane/metadata/android/{en-US,es-ES}/changelogs/`.
+- [x] 3. `tools/release.sh`: compila, comprueba la firma y los 16 KB y crea la etiqueta y un borrador de release.
+- [ ] 4. Publicar la 0.1.0.
+
 ## Publicación en F-Droid (opcional)
 
 Cuando el repositorio pase a público: build reproducible, metadatos de F-Droid (`fastlane/metadata/android/`), revisar que no haya dependencias no libres.

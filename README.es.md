@@ -6,6 +6,16 @@ Reproductor IPTV nativo para Android (móvil y Android TV). La app **no incluye 
 
 Estado: **F5** (Android Auto, modo radio) sobre **F4d** (extensión FFmpeg opcional para AC3, E-AC3 y MP2) sobre **F4c** (catch-up) sobre **F4b** (películas y series de Xtream) sobre **F4a** (streams DASH, RTSP y RTMP además de HLS y MPEG-TS, y copia de seguridad), sobre **F3** (Xtream Codes y guía de programación). El móvil permite añadir listas M3U y cuentas Xtream, navegar, buscar, favoritos y recientes, ver y escuchar canales y consultar la guía (programa actual y siguiente en las listas y rejilla de programación); la TV hace lo mismo solo con el mando (panel lateral, lista de canales, zapping con arriba/abajo, lista superpuesta con OK, banner con el programa actual y rejilla de guía). Consulta `docs/` para requisitos, arquitectura y plan por fases.
 
+## Descarga
+
+El APK firmado de cada versión está en [GitHub Releases](https://github.com/Hanryu27/openiptv/releases), con su SHA-256. Para comprobar que un APK es auténtico, `apksigner verify --print-certs openiptv-<versión>.apk` (en las `build-tools` del SDK de Android) debe mostrar esta huella SHA-256 del certificado:
+
+```
+13ac1a1258637c8a8a3c80803bb824ee4f5b73fec58f3ef9ea50b459f1916d45
+```
+
+Un APK publicado no se puede instalar encima de una build de desarrollo (ni al revés) porque están firmados con claves distintas: Android pide desinstalar antes, y eso borra los datos de la app. Exporta una copia de seguridad antes de cambiar.
+
 ## Uso rápido (móvil)
 
 1. **Fuentes → Añadir fuente**: desde una URL (opcionalmente con User-Agent, Referer e intervalo de actualización automática) o desde un fichero local.

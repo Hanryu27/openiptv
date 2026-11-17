@@ -35,6 +35,7 @@ Kotlin, Coroutines/Flow, Jetpack Compose + Material 3 (móvil), Compose for TV (
 - Compilar: `./gradlew assembleDebug`
 - Tests: `./gradlew test`
 - Lint: `./gradlew lint ktlintCheck detekt`
+- Publicar una versión: `tools/release.sh` (D53).
 - Antes de dar una tarea por terminada: compila, pasa tests y lint.
 
 ## Forma de trabajar
