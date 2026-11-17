@@ -12,10 +12,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -325,6 +330,9 @@ private fun Controls(
 ) {
     val playback = state.playback
     val scrim = Color.Black.copy(alpha = 0.45f)
+    // Pantalla completa sin barras del sistema: los controles se apartan del recorte de la cámara y, si el usuario
+    // saca las barras deslizando, también de ellas. El fondo de las barras de controles sí llega al borde.
+    val safeArea = WindowInsets.safeDrawing
     Box(Modifier.fillMaxSize()) {
         Row(
             modifier =
@@ -332,7 +340,8 @@ private fun Controls(
                     .fillMaxWidth()
                     .background(
                         scrim,
-                    ).padding(horizontal = 4.dp, vertical = 4.dp)
+                    ).windowInsetsPadding(safeArea.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .padding(horizontal = 4.dp, vertical = 4.dp)
                     .align(Alignment.TopCenter),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -446,6 +455,7 @@ private fun Controls(
                 Modifier
                     .fillMaxWidth()
                     .background(scrim)
+                    .windowInsetsPadding(safeArea.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                     .padding(8.dp)
                     .align(Alignment.BottomCenter),
         ) {
