@@ -42,7 +42,9 @@ rm -rf ./*/build/intermediates/lint* ./*/*/build/intermediates/lint*
 [[ -f "$APK" ]] || fail "No hay APK firmado ($APK): faltan las propiedades openiptv.signing.*"
 
 step "Leyendo la versión"
-badging="$("$BUILD_TOOLS/aapt2" dump badging "$APK" | head -1)"
+# Sin `| head`: con pipefail, cortar la salida de aapt2 hace fallar el script (SIGPIPE).
+badging="$("$BUILD_TOOLS/aapt2" dump badging "$APK")"
+badging="${badging%%$'\n'*}"
 VERSION_NAME="$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<< "$badging")"
 VERSION_CODE="$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<< "$badging")"
 TAG="v$VERSION_NAME"
@@ -55,7 +57,7 @@ git rev-parse -q --verify "refs/tags/$TAG" > /dev/null && fail "La etiqueta $TAG
 
 step "Comprobando la firma"
 "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" > /dev/null || fail "La firma no es válida"
-cert="$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
+cert="$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | sed -n '0,/certificate SHA-256 digest: /s/.*certificate SHA-256 digest: //p')"
 [[ "$cert" == "$CERT_SHA256" ]] || fail "El APK no está firmado con la clave de publicación (SHA-256 $cert)"
 echo "Certificado $cert"
 
