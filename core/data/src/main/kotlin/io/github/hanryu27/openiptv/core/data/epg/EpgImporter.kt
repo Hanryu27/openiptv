@@ -9,6 +9,7 @@ import io.github.hanryu27.openiptv.core.data.db.ProgrammeEntity
 import io.github.hanryu27.openiptv.core.data.db.toModel
 import io.github.hanryu27.openiptv.core.data.network.EpgOpener
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
+import io.github.hanryu27.openiptv.core.data.network.importError
 import io.github.hanryu27.openiptv.core.data.secret.SecretStore
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
@@ -163,7 +164,7 @@ class EpgImporter
                     input.use { stream -> target.outputStream().use { stream.copyTo(it) } }
                 }
             } catch (e: IOException) {
-                throw ImportException(ImportError.Unreachable, e)
+                throw ImportException(e.importError(), e)
             }
         }
 

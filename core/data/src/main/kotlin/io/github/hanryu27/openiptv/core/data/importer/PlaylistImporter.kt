@@ -8,6 +8,7 @@ import io.github.hanryu27.openiptv.core.data.db.toHeadersJson
 import io.github.hanryu27.openiptv.core.data.db.toModel
 import io.github.hanryu27.openiptv.core.data.epg.EpgLinker
 import io.github.hanryu27.openiptv.core.data.network.PlaylistOpener
+import io.github.hanryu27.openiptv.core.data.network.importError
 import io.github.hanryu27.openiptv.core.model.HEADER_REFERER
 import io.github.hanryu27.openiptv.core.model.HEADER_USER_AGENT
 import io.github.hanryu27.openiptv.core.model.ImportError
@@ -90,7 +91,7 @@ class PlaylistImporter
                 try {
                     opener.open(source).use { input -> target.outputStream().use { input.copyTo(it) } }
                 } catch (e: IOException) {
-                    throw ImportException(ImportError.Unreachable, e)
+                    throw ImportException(e.importError(), e)
                 }
             }
 

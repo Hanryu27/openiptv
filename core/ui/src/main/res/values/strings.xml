@@ -7,6 +7,7 @@
 
     <!-- Errors and labels shared by the phone and TV interfaces -->
     <string name="import_error_invalid_url">The address is not a valid http or https URL.</string>
+    <string name="import_error_local_network">The server is on your local network and OpenIPTV is not allowed to access it. Allow the Nearby devices permission in the app\'s settings.</string>
     <string name="import_error_unreachable">Could not reach the server. Check the address and your connection.</string>
     <string name="import_error_http_auth">The server denied access (error %1$d). Check the address, User-Agent and Referer.</string>
     <string name="import_error_http_not_found">The playlist does not exist at that address (error %1$d).</string>
@@ -15,6 +16,7 @@
     <string name="import_error_empty">The playlist is empty or has no channels.</string>
     <string name="import_error_not_playlist">The content is not an M3U playlist.</string>
     <string name="import_error_unknown">Unexpected error while importing the playlist.</string>
+    <string name="player_error_local_network">The channel is on your local network and OpenIPTV is not allowed to access it. Allow the Nearby devices permission in the app\'s settings.</string>
     <string name="player_error_network">Could not reach the channel. Check your connection.</string>
     <string name="player_error_forbidden">The server denied access to the channel (403).</string>
     <string name="player_error_not_found">The channel is no longer available on the server (404).</string>

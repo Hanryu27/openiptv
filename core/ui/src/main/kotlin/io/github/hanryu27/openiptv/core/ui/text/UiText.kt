@@ -25,6 +25,7 @@ fun ImportError.message(): String =
     when (this) {
         ImportError.InvalidUrl -> stringResource(R.string.import_error_invalid_url)
         ImportError.Unreachable -> stringResource(R.string.import_error_unreachable)
+        ImportError.LocalNetworkDenied -> stringResource(R.string.import_error_local_network)
         is ImportError.Http ->
             when (code) {
                 HTTP_UNAUTHORIZED, HTTP_FORBIDDEN -> stringResource(R.string.import_error_http_auth, code)
@@ -51,6 +52,7 @@ fun PlaybackFailure.message(): String =
     stringResource(
         when (this) {
             PlaybackFailure.NETWORK -> R.string.player_error_network
+            PlaybackFailure.LOCAL_NETWORK -> R.string.player_error_local_network
             PlaybackFailure.FORBIDDEN -> R.string.player_error_forbidden
             PlaybackFailure.NOT_FOUND -> R.string.player_error_not_found
             PlaybackFailure.UNSUPPORTED_FORMAT -> R.string.player_error_unsupported

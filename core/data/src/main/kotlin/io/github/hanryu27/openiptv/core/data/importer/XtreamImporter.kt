@@ -7,6 +7,7 @@ import io.github.hanryu27.openiptv.core.data.db.ChannelEntity
 import io.github.hanryu27.openiptv.core.data.db.OpenIptvDatabase
 import io.github.hanryu27.openiptv.core.data.epg.EpgLinker
 import io.github.hanryu27.openiptv.core.data.network.XtreamOpener
+import io.github.hanryu27.openiptv.core.data.network.importError
 import io.github.hanryu27.openiptv.core.data.secret.SecretStore
 import io.github.hanryu27.openiptv.core.model.ImportError
 import io.github.hanryu27.openiptv.core.model.ImportException
@@ -110,7 +111,7 @@ class XtreamImporter
                             file.outputStream().use { input.copyTo(it) }
                         }
                     } catch (e: IOException) {
-                        throw ImportException(ImportError.Unreachable, e)
+                        throw ImportException(e.importError(), e)
                     }
                 }
                 return file.inputStream().use { input -> consume(XtreamParser.parseLiveStreams(input)) }

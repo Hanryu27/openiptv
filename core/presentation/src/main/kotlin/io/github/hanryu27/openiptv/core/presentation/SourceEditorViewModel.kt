@@ -46,7 +46,11 @@ data class SourceEditorState(
     /** Fallo de la última importación; la fuente ya está guardada y se puede corregir. */
     val importError: ImportError? = null,
     val done: Boolean = false,
-)
+) {
+    /** Direcciones de red de la fuente: la lista o el servidor y las guías. */
+    val networkUrls: List<String>
+        get() = listOf(location) + epgUrl.split(',').map(String::trim)
+}
 
 @HiltViewModel
 class SourceEditorViewModel

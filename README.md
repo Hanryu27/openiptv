@@ -28,6 +28,8 @@ A release APK cannot be installed over a development build (or the other way rou
 8. **Android Auto**: the app shows up as a media app. In the car there are Favorites, Recent and Groups (from the source chosen on the phone, without movies or series), and only the channel's sound plays, with the current programme. "Play <channel> on OpenIPTV" plays the closest match. The first time on mobile data it warns that the video is downloaded too. Since the app is not on Google Play, enable developer mode and "Unknown sources" in Android Auto.
 9. In the player: audio and subtitle tracks, favorite, **audio only** (video is still downloaded) and picture-in-picture. Pressing Home switches the video to picture-in-picture, and audio keeps playing in the background with a notification.
 
+On Android 17 and later, a source on your local network (a NAS, Tvheadend, a server at `192.168.x.x`...) needs the local network permission, which Android shows as *Nearby devices*: the app asks for it when you save that source. If you deny it, allow it later in the app's permissions.
+
 The app includes no content: every user brings their own playlists. Playlist URLs may contain credentials; the app never shows them in full or writes them to logs.
 
 **About** (phone: Sources → ⋮ menu; TV: last item of the side menu) shows the version, a link to the source code, the licence and every open source library the app uses with its licence.

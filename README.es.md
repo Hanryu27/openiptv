@@ -28,6 +28,8 @@ Un APK publicado no se puede instalar encima de una build de desarrollo (ni al r
 8. **Android Auto**: la app aparece como app multimedia. En el coche hay Favoritos, Recientes y Grupos (de la fuente elegida en el móvil, sin películas ni series), y se escucha solo el sonido del canal con el programa actual. "Pon <canal> en OpenIPTV" reproduce el canal más parecido. La primera vez con datos móviles avisa de que también se descarga el vídeo. Como la app no está en Google Play, activa en Android Auto el modo desarrollador y "fuentes desconocidas".
 9. En el reproductor: pistas de audio y subtítulos, favorito, **solo audio** (el vídeo se sigue descargando) e imagen en imagen. Al pulsar Inicio, el vídeo pasa a imagen en imagen y el audio sigue sonando en segundo plano con notificación.
 
+En Android 17 o posterior, una fuente de tu red local (un NAS, Tvheadend, un servidor en `192.168.x.x`...) necesita el permiso de red local, que Android llama *Dispositivos cercanos*: la app lo pide al guardar esa fuente. Si lo deniegas, puedes darlo después en los permisos de la app.
+
 La app no incluye contenido: cada usuario aporta sus listas. Las URLs de las listas pueden contener credenciales; la app no las muestra enteras ni las escribe en logs.
 
 **Acerca de** (móvil: menú ⋮ de Fuentes; TV: último elemento del panel lateral) muestra la versión, el enlace al código fuente, la licencia y todas las librerías de código abierto que usa la app con su licencia.
