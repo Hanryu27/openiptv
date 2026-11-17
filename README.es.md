@@ -6,6 +6,8 @@ Reproductor IPTV nativo para Android (móvil y Android TV). La app **no incluye 
 
 Estado: **F5** (Android Auto, modo radio) sobre **F4d** (extensión FFmpeg opcional para AC3, E-AC3 y MP2) sobre **F4c** (catch-up) sobre **F4b** (películas y series de Xtream) sobre **F4a** (streams DASH, RTSP y RTMP además de HLS y MPEG-TS, y copia de seguridad), sobre **F3** (Xtream Codes y guía de programación). El móvil permite añadir listas M3U y cuentas Xtream, navegar, buscar, favoritos y recientes, ver y escuchar canales y consultar la guía (programa actual y siguiente en las listas y rejilla de programación); la TV hace lo mismo solo con el mando (panel lateral, lista de canales, zapping con arriba/abajo, lista superpuesta con OK, banner con el programa actual y rejilla de guía). Consulta `docs/` para requisitos, arquitectura y plan por fases.
 
+**La versión 0.1.0 sale con la guía de programación apagada**: la pestaña Guía, el programa actual y siguiente en las listas y el catch-up (que se elige desde la guía). Todavía no carga bien con listas reales y volverá en una versión posterior (D56). Los pasos marcados *(apagado en la 0.1.0)* no se aplican por ahora.
+
 ## Descarga
 
 El APK firmado de cada versión está en [GitHub Releases](https://github.com/Hanryu27/openiptv/releases), con su SHA-256. Para comprobar que un APK es auténtico, `apksigner verify --print-certs openiptv-<versión>.apk` (en las `build-tools` del SDK de Android) debe mostrar esta huella SHA-256 del certificado:
@@ -21,10 +23,10 @@ Un APK publicado no se puede instalar encima de una build de desarrollo (ni al r
 1. **Fuentes → Añadir fuente**: desde una URL (opcionalmente con User-Agent, Referer e intervalo de actualización automática) o desde un fichero local.
 2. En **Canales** aparecen los grupos de la lista; toca un canal para reproducirlo. Con anterior/siguiente haces zapping dentro del grupo.
 3. **Cuenta Xtream Codes**: en Fuentes → Añadir fuente → Cuenta Xtream Codes, con servidor (`http://host:puerto`), usuario y contraseña. La contraseña se guarda cifrada; se muestran el estado y la caducidad. El formato (HLS o MPEG-TS) se elige en el editor.
-4. **Guía**: las listas con `url-tvg` y las cuentas Xtream importan su guía XMLTV en segundo plano; también puedes escribir su URL a mano en el editor, y «Actualizar guía» (menú de la fuente) la vuelve a importar. La pestaña **Guía** muestra la rejilla de favoritos o de un grupo.
+4. **Guía** *(apagado en la 0.1.0)*: las listas con `url-tvg` y las cuentas Xtream importan su guía XMLTV en segundo plano; también puedes escribir su URL a mano en el editor, y «Actualizar guía» (menú de la fuente) la vuelve a importar. La pestaña **Guía** muestra la rejilla de favoritos o de un grupo.
 5. **Copia de seguridad**: en Fuentes, «Exportar copia de seguridad» y «Importar copia de seguridad» guardan y restauran tus fuentes, favoritos y ajustes en un JSON (sin las contraseñas de Xtream; el fichero lleva las URLs de tus listas, guárdalo en un sitio de confianza).
 6. **Películas y series**: con una cuenta Xtream, la pestaña **VOD** (en la TV, «Películas» y «Series» del panel lateral) muestra su catálogo por categorías, con ficha, sinopsis y reproducción; los episodios de una serie quedan en cola. El catálogo se pide al servidor al abrir cada categoría.
-7. **Catch-up**: en la guía, un programa pasado de un canal con archivo (`catchup` en la lista o `tv_archive` en Xtream) se ve desde el principio: en el móvil, tocándolo y eligiendo «Ver desde el principio»; en la TV, con OK sobre un programa ya terminado. Solo llega hasta donde llega la guía (un día atrás).
+7. **Catch-up** *(apagado en la 0.1.0)*: en la guía, un programa pasado de un canal con archivo (`catchup` en la lista o `tv_archive` en Xtream) se ve desde el principio: en el móvil, tocándolo y eligiendo «Ver desde el principio»; en la TV, con OK sobre un programa ya terminado. Solo llega hasta donde llega la guía (un día atrás).
 8. **Android Auto**: la app aparece como app multimedia. En el coche hay Favoritos, Recientes y Grupos (de la fuente elegida en el móvil, sin películas ni series), y se escucha solo el sonido del canal con el programa actual. "Pon <canal> en OpenIPTV" reproduce el canal más parecido. La primera vez con datos móviles avisa de que también se descarga el vídeo. Como la app no está en Google Play, activa en Android Auto el modo desarrollador y "fuentes desconocidas".
 9. En el reproductor: pistas de audio y subtítulos, favorito, **solo audio** (el vídeo se sigue descargando) e imagen en imagen. Al pulsar Inicio, el vídeo pasa a imagen en imagen y el audio sigue sonando en segundo plano con notificación.
 
@@ -59,7 +61,7 @@ Antes de dar algo por terminado: `./gradlew assembleDebug test lint ktlintCheck 
 
 1. En **Fuentes**, pulsa OK en «Añadir fuente» → «Desde una URL» y rellena cada campo con OK (se abre el teclado en pantalla; «Hecho» confirma).
 2. En **Canales**, el grupo enfocado muestra sus canales a la derecha. OK reproduce; con la flecha derecha llegas a la estrella de favorito.
-3. **Guía**: en la rejilla, izquierda/derecha recorren los programas de un canal, arriba/abajo cambian de canal y OK lo reproduce; el panel inferior detalla el programa. Una cuenta Xtream se añade en Fuentes → «Cuenta Xtream Codes».
+3. **Guía** *(apagado en la 0.1.0)*: en la rejilla, izquierda/derecha recorren los programas de un canal, arriba/abajo cambian de canal y OK lo reproduce; el panel inferior detalla el programa. Una cuenta Xtream se añade en Fuentes → «Cuenta Xtream Codes».
 4. En el reproductor: **arriba** canal siguiente, **abajo** canal anterior, **OK** lista de canales, **Atrás** cierra la lista o sale.
 
 ## Probar en un emulador de Google TV
