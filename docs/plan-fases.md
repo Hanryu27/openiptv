@@ -152,7 +152,8 @@ Versiones SemVer y releases de GitHub firmadas con la clave del autor (D52, D53)
 - [x] 1. versionCode calculado a partir de `appVersion` en `app/build.gradle.kts`.
 - [x] 2. Notas de versión en `fastlane/metadata/android/{en-US,es-ES}/changelogs/`.
 - [x] 3. `tools/release.sh`: compila, comprueba la firma y los 16 KB y crea la etiqueta y un borrador de release.
-- [ ] 4. Publicar la 0.1.0.
+- [ ] 4. Publicar la 0.1.0, con la guía apagada (D56).
+- [ ] 5. Averiguar por qué la guía no carga con la lista real y volver a activarla (`Features.EPG`).
 
 ## Publicación en F-Droid (opcional)
 

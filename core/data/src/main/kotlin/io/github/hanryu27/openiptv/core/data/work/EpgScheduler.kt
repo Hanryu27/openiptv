@@ -16,6 +16,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.hanryu27.openiptv.core.data.epg.EpgImporter
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,6 +28,13 @@ interface EpgScheduler {
 
     /** `id` de las fuentes cuya guía se está importando o está esperando red. */
     fun observeBusy(): Flow<Set<Long>>
+}
+
+/** Guía apagada (D56): no importa nada y nunca hay importaciones en marcha. */
+object DisabledEpgScheduler : EpgScheduler {
+    override fun enqueue(sourceId: Long) = Unit
+
+    override fun observeBusy(): Flow<Set<Long>> = flowOf(emptySet())
 }
 
 /** Implementación con WorkManager: un trabajo único por fuente. */

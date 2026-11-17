@@ -29,6 +29,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
+import io.github.hanryu27.openiptv.core.model.Features
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.model.XtreamFormat
@@ -164,7 +165,7 @@ fun TvSourceEditorScreen(
             onValueChange = viewModel::onReferer,
             keyboardType = KeyboardType.Uri,
         )
-        if (state.type != SourceType.XTREAM) {
+        if (Features.EPG && state.type != SourceType.XTREAM) {
             TvTextField(
                 label = stringResource(R.string.tv_editor_epg_url),
                 value = state.epgUrl,

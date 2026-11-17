@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hanryu27.openiptv.core.domain.usecase.SourceValidation
+import io.github.hanryu27.openiptv.core.model.Features
 import io.github.hanryu27.openiptv.core.model.RefreshInterval
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.model.XtreamFormat
@@ -210,7 +211,7 @@ fun SourceEditorScreen(
             )
             IntervalPicker(state.interval, viewModel::onInterval)
 
-            if (state.type != SourceType.XTREAM) {
+            if (Features.EPG && state.type != SourceType.XTREAM) {
                 val epgError = state.errors[SourceValidation.Field.EPG_URL]
                 OutlinedTextField(
                     value = state.epgUrl,

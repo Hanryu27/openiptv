@@ -27,6 +27,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.github.hanryu27.openiptv.core.model.Features
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.presentation.CatalogItem
 import io.github.hanryu27.openiptv.core.ui.navigation.popKeepingRoot
@@ -177,7 +178,7 @@ private fun HomeScreen(
     Scaffold(
         bottomBar = {
             NavigationBar {
-                HomeTab.entries.forEach { entry ->
+                HomeTab.entries.filter { Features.EPG || it != HomeTab.GUIDE }.forEach { entry ->
                     NavigationBarItem(
                         selected = tab == entry,
                         onClick = { tab = entry },

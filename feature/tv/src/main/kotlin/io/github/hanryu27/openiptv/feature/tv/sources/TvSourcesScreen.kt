@@ -40,6 +40,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.hanryu27.openiptv.core.model.Features
 import io.github.hanryu27.openiptv.core.model.Source
 import io.github.hanryu27.openiptv.core.model.SourceType
 import io.github.hanryu27.openiptv.core.presentation.SourcesViewModel
@@ -197,7 +198,7 @@ fun TvSourcesScreen(
                             viewModel.refresh(source.id)
                         },
                     )
-                    if (source.hasEpg) {
+                    if (Features.EPG && source.hasEpg) {
                         add(
                             DialogAction(stringResource(R.string.tv_sources_refresh_guide)) {
                                 actionsFor = null
@@ -277,7 +278,7 @@ private fun SourceRow(
                     else -> Text(stringResource(R.string.tv_sources_updated, relativeTime(updated)))
                 }
                 source.account?.let { Text(it.summary()) }
-                if (source.hasEpg) {
+                if (Features.EPG && source.hasEpg) {
                     Text(
                         source.guideStatus(guideBusy),
                         color =

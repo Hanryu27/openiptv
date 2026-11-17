@@ -2,7 +2,6 @@ Primera versión.
 
 - Listas M3U y cuentas Xtream Codes: grupos, búsqueda, favoritos y recientes.
 - HLS, MPEG-TS, DASH, RTSP y RTMP; pistas de audio y subtítulos, solo audio, imagen en imagen.
-- Guía XMLTV con rejilla, y catch-up.
 - Películas y series de Xtream.
 - Interfaz de Android TV para el mando, y Android Auto como radio.
 - Copia de seguridad de fuentes, favoritos y ajustes.
