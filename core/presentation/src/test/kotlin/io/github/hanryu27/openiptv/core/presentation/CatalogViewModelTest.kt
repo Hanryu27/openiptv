@@ -79,7 +79,7 @@ class CatalogViewModelTest {
         }
 
     @Test
-    fun `it opens the first category of the first account and loads its movies`() =
+    fun `it opens all the movies of the first account`() =
         runTest(timeout = 30.seconds) {
             serve()
             val id = account()
@@ -88,7 +88,7 @@ class CatalogViewModelTest {
             val state = vm.state.first { it.items?.isNotEmpty() == true }
 
             assertEquals(id, state.accountId)
-            assertEquals("1", state.categoryId)
+            assertNull(state.categoryId)
             assertEquals(listOf("Película Uno (2019)", "Película Dos"), state.items?.map { it.title })
             assertEquals("★ 7.5", state.items?.first()?.subtitle)
             assertEquals(3, state.categories?.size)
