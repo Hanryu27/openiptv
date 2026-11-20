@@ -44,6 +44,9 @@
     <string name="channels_show_group">Mostrar grupo</string>
     <string name="channels_all_hidden">Todos los grupos están ocultos</string>
     <string name="channels_all_hidden_message">Usa «Gestionar grupos» para volver a mostrarlos.</string>
+    <string name="channels_no_channels">Aún no hay canales</string>
+    <string name="channels_no_channels_message">Tus listas no tienen canales. Revísalas en Fuentes.</string>
+    <string name="channels_open_sources">Ir a Fuentes</string>
 
     <!-- Favoritos y recientes -->
     <string name="favorites_title">Favoritos</string>

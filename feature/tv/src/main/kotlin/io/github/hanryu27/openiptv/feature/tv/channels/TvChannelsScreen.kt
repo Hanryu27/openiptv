@@ -99,6 +99,12 @@ fun TvChannelsScreen(
                     stringResource(R.string.tv_channels_no_sources),
                     style = MaterialTheme.typography.bodyLarge,
                 )
+            // Hay fuentes pero ningún canal: la importación falló o falta la contraseña de una cuenta.
+            !state.hasChannels && state.groups != null && state.results == null ->
+                Text(
+                    stringResource(R.string.tv_channels_no_channels),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
             state.results != null -> {
                 val results = state.results.orEmpty()
                 if (results.isEmpty()) {

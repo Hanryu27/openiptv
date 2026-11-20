@@ -50,6 +50,7 @@
     <string name="tv_channels_search_clear">Quitar búsqueda: «%1$s»</string>
     <string name="tv_channels_no_results">Ningún canal coincide con «%1$s».</string>
     <string name="tv_channels_no_sources">Aún no tienes listas. Añade una en Fuentes.</string>
+    <string name="tv_channels_no_channels">Tus listas aún no tienen canales. Revísalas en Fuentes.</string>
     <string name="tv_channels_all_sources">Todas</string>
     <string name="tv_channels_empty">Esta lista no tiene canales</string>
     <string name="tv_favorites_title">Favoritos</string>

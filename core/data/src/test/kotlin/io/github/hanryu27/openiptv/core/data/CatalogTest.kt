@@ -151,7 +151,10 @@ class CatalogTest {
             serve()
             val id = account()
             env.secrets.remove(assertNotNull(env.sources.getSource(id)?.credentialRef))
-            assertEquals(ImportError.AuthFailed, assertFailsWith<ImportException> { catalog.movies(id, null) }.error)
+            assertEquals(
+                ImportError.PasswordMissing,
+                assertFailsWith<ImportException> { catalog.movies(id, null) }.error,
+            )
 
             val m3u = env.addUrlSource()
             assertEquals(ImportError.Unknown, assertFailsWith<ImportException> { catalog.movies(m3u, null) }.error)

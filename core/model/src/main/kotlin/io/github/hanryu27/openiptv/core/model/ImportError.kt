@@ -34,6 +34,9 @@ sealed interface ImportError {
     /** El servidor rechazó el usuario o la contraseña de Xtream. */
     data object AuthFailed : ImportError
 
+    /** La cuenta de Xtream no tiene contraseña guardada (p. ej. viene de una copia, D30); no se llama al servidor. */
+    data object PasswordMissing : ImportError
+
     /** La cuenta de Xtream no está activa (caducada, desactivada...). [status] es el que informa el servidor. */
     data class AccountInactive(
         val status: String?,
@@ -54,6 +57,7 @@ sealed interface ImportError {
             NotGuide -> "not_guide"
             NotXtream -> "not_xtream"
             AuthFailed -> "auth_failed"
+            PasswordMissing -> "password_missing"
             is AccountInactive -> "inactive:${status.orEmpty()}"
             Unknown -> "unknown"
         }
@@ -71,6 +75,7 @@ sealed interface ImportError {
                 NotGuide,
                 NotXtream,
                 AuthFailed,
+                PasswordMissing,
             ).associateBy { it.encode() }
         }
 

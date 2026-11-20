@@ -131,7 +131,7 @@ fun ChannelsTab(
                                 Icon(Icons.Filled.Search, stringResource(R.string.channels_search))
                             }
                         }
-                        if (state.openGroup == null && state.sources.isNotEmpty()) {
+                        if (state.openGroup == null && state.hasChannels) {
                             IconButton(onClick = { managing = !managing }) {
                                 Icon(
                                     imageVector = if (managing) Icons.Outlined.Visibility else Icons.Outlined.Edit,
@@ -165,6 +165,15 @@ fun ChannelsTab(
                         onAction = onAddSource,
                     )
                 state.groups == null -> Loading()
+                // Hay fuentes pero ningún canal: la importación falló o falta la contraseña de una cuenta.
+                !state.hasChannels && state.results == null ->
+                    EmptyState(
+                        icon = Icons.Filled.Tv,
+                        title = stringResource(R.string.channels_no_channels),
+                        message = stringResource(R.string.channels_no_channels_message),
+                        actionLabel = stringResource(R.string.channels_open_sources),
+                        onAction = onAddSource,
+                    )
                 state.results != null ->
                     ChannelList(
                         channels = state.results.orEmpty(),

@@ -38,6 +38,7 @@ fun ImportError.message(): String =
         ImportError.NotGuide -> stringResource(R.string.import_error_not_guide)
         ImportError.NotXtream -> stringResource(R.string.import_error_not_xtream)
         ImportError.AuthFailed -> stringResource(R.string.import_error_auth_failed)
+        ImportError.PasswordMissing -> stringResource(R.string.import_error_password_missing)
         is ImportError.AccountInactive ->
             if (status.isNullOrBlank()) {
                 stringResource(R.string.import_error_account_inactive)
@@ -137,13 +138,13 @@ fun BackupMessage.text(): String =
                     result.sourcesAlreadyThere,
                     result.favoritesAdded,
                 )
-            if (result.accountsNeedingPassword >
-                0
-            ) {
-                base + "\n" + stringResource(R.string.backup_imported_passwords)
-            } else {
-                base
-            }
+            // Solo se descargan las fuentes nuevas con lo necesario: las cuentas Xtream llegan sin contraseña (D30).
+            val downloading = result.sourcesAdded > result.accountsNeedingPassword
+            listOfNotNull(
+                base,
+                stringResource(R.string.backup_imported_downloading).takeIf { downloading },
+                stringResource(R.string.backup_imported_passwords).takeIf { result.accountsNeedingPassword > 0 },
+            ).joinToString("\n")
         }
         is BackupMessage.Failed ->
             when (error) {

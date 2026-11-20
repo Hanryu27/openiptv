@@ -167,7 +167,7 @@ class DefaultXtreamCatalogRepository
             params: Map<String, String> = emptyMap(),
         ): java.io.InputStream {
             val source = account(sourceId)
-            val password = source.credentialRef?.let(secrets::get) ?: throw ImportException(ImportError.AuthFailed)
+            val password = source.credentialRef?.let(secrets::get) ?: throw ImportException(ImportError.PasswordMissing)
             return try {
                 withContext(Dispatchers.IO) { opener.api(source, password, action, params) }
             } catch (e: IOException) {

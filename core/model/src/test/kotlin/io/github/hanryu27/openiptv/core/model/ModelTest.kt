@@ -51,6 +51,7 @@ class ModelTest {
                 ImportError.NotGuide,
                 ImportError.NotXtream,
                 ImportError.AuthFailed,
+                ImportError.PasswordMissing,
                 ImportError.AccountInactive("Expired"),
                 ImportError.AccountInactive(null),
                 ImportError.Unknown,

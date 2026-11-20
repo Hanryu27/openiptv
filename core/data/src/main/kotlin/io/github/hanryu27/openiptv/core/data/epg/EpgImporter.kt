@@ -156,7 +156,8 @@ class EpgImporter
                     val input =
                         if (url == null) {
                             val password =
-                                source.credentialRef?.let(secrets::get) ?: throw ImportException(ImportError.AuthFailed)
+                                source.credentialRef?.let(secrets::get)
+                                    ?: throw ImportException(ImportError.PasswordMissing)
                             xtream.guide(source, password)
                         } else {
                             opener.open(source, url)

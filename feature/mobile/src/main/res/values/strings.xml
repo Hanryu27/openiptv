@@ -42,6 +42,9 @@
     <string name="channels_show_group">Show group</string>
     <string name="channels_all_hidden">All groups are hidden</string>
     <string name="channels_all_hidden_message">Use “Manage groups” to show them again.</string>
+    <string name="channels_no_channels">No channels yet</string>
+    <string name="channels_no_channels_message">Your playlists have no channels. Check them in Sources.</string>
+    <string name="channels_open_sources">Go to Sources</string>
 
     <!-- Favorites and recents -->
     <string name="favorites_title">Favorites</string>
