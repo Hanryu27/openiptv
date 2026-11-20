@@ -153,7 +153,9 @@ fun PlayerScreen(
                 },
     ) {
         val currentPlayer = player
-        if (currentPlayer != null && !playback.audioOnly) {
+        // Al salir se quita el vídeo antes de la transición: el SurfaceView es una capa aparte que no se desvanece
+        // con la pantalla, y su último fotograma se vería un momento encima de la lista.
+        if (currentPlayer != null && !playback.audioOnly && !leaving) {
             ContentFrame(
                 player = currentPlayer,
                 modifier =
