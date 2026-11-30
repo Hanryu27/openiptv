@@ -25,6 +25,18 @@ class ObserveGroupChannelsUseCase
         ): Flow<List<Channel>> = channels.observeChannels(sourceId, group)
     }
 
+/** Canales en directo de los grupos visibles: sin los de [vodGroups] (grupos de vídeo a la carta, D40). */
+class ObserveLiveChannelsUseCase
+    @Inject
+    constructor(
+        private val channels: ChannelRepository,
+    ) {
+        operator fun invoke(
+            sourceId: Long?,
+            vodGroups: Set<String>,
+        ): Flow<List<Channel>> = channels.observeAllChannels(sourceId, vodGroups)
+    }
+
 class SearchChannelsUseCase
     @Inject
     constructor(

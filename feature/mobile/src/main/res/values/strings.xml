@@ -23,6 +23,7 @@
     <string name="channels_add_source">Add playlist</string>
     <string name="channels_empty">This playlist has no channels</string>
     <string name="channels_all_sources">All</string>
+    <string name="channels_all">All channels</string>
     <plurals name="channels_group_count">
         <item quantity="one">%1$d channel</item>
         <item quantity="other">%1$d channels</item>

@@ -23,6 +23,7 @@
     <string name="channels_add_source">Añadir lista</string>
     <string name="channels_empty">Esta lista no tiene canales</string>
     <string name="channels_all_sources">Todas</string>
+    <string name="channels_all">Todos los canales</string>
     <plurals name="channels_group_count">
         <item quantity="one">%1$d canal</item>
         <item quantity="many">%1$d canales</item>

@@ -72,9 +72,19 @@ fun TvChannelsScreen(
     val groups = remember(state.groups) { state.groups.orEmpty().filterNot { it.hidden } }
 
     // Siempre hay un grupo abierto: así el panel de canales nunca está vacío por no haber elegido uno.
-    LaunchedEffect(groups, state.openGroup) {
-        if (state.openGroup == null || groups.none { it.title == state.openGroup }) {
-            groups.firstOrNull()?.let { viewModel.openGroup(it.title) }
+    // Si se ofrece «Todos los canales», es lo primero de la lista y lo que se abre.
+    LaunchedEffect(groups, state.openGroup, state.allChannelsCount) {
+        val stillThere =
+            if (state.showingAllChannels) {
+                state.allChannelsCount != null
+            } else {
+                groups.any { it.title == state.openGroup }
+            }
+        if (!stillThere) {
+            when {
+                state.allChannelsCount != null -> viewModel.openAllChannels()
+                else -> groups.firstOrNull()?.let { viewModel.openGroup(it.title) }
+            }
         }
     }
 
@@ -129,6 +139,8 @@ fun TvChannelsScreen(
                     GroupList(
                         groups,
                         state.openGroup,
+                        state.allChannelsCount,
+                        onOpenAll = viewModel::openAllChannels,
                         state.cinemaTitles,
                         onOpen = viewModel::openGroup,
                         modifier = Modifier.width(360.dp),
@@ -210,6 +222,8 @@ private fun TopBar(
 private fun GroupList(
     groups: List<io.github.hanryu27.openiptv.core.model.ChannelGroup>,
     openGroup: String?,
+    allChannelsCount: Int?,
+    onOpenAll: () -> Unit,
     cinemaTitles: Set<String>,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -223,8 +237,29 @@ private fun GroupList(
     var vodOpen by remember { mutableStateOf(false) }
     val showVod = vodOpen || vod.any { it.title == openGroup }
     LazyColumn(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // «Todos los canales» va primero y se abre al enfocarlo, como los grupos.
+        if (allChannelsCount != null) {
+            item(key = "all-channels") {
+                ListItem(
+                    selected = openGroup == BrowseUiState.ALL_CHANNELS,
+                    onClick = { focusManager.moveFocus(FocusDirection.Right) },
+                    modifier =
+                        Modifier
+                            .focusRequester(firstFocus)
+                            .onFocusChanged { if (it.isFocused) onOpenAll() },
+                    headlineContent = { Text(stringResource(R.string.tv_channels_all)) },
+                    supportingContent = {
+                        Text(
+                            pluralStringResource(R.plurals.tv_channels_group_count, allChannelsCount, allChannelsCount),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    },
+                )
+            }
+        }
         itemsIndexed(live, key = { _, group -> "${group.sourceId}/${group.title}" }) { index, group ->
-            GroupItem(group, group.title == openGroup, onOpen, focusManager, if (index == 0) firstFocus else null)
+            val focus = if (index == 0 && allChannelsCount == null) firstFocus else null
+            GroupItem(group, group.title == openGroup, onOpen, focusManager, focus)
         }
         if (vod.isNotEmpty()) {
             item(key = "vod-header") {

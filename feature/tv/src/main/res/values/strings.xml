@@ -66,6 +66,7 @@
         <item quantity="one">%1$d group</item>
         <item quantity="other">%1$d groups</item>
     </plurals>
+    <string name="tv_channels_all">All channels</string>
     <plurals name="tv_channels_group_count">
         <item quantity="one">%1$d channel</item>
         <item quantity="other">%1$d channels</item>

@@ -67,6 +67,7 @@
         <item quantity="many">%1$d grupos</item>
         <item quantity="other">%1$d grupos</item>
     </plurals>
+    <string name="tv_channels_all">Todos los canales</string>
     <plurals name="tv_channels_group_count">
         <item quantity="one">%1$d canal</item>
         <item quantity="many">%1$d canales</item>

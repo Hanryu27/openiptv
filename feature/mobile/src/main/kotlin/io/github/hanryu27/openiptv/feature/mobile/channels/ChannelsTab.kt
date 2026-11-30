@@ -105,7 +105,11 @@ fun ChannelsTab(
                         searching -> SearchField(state.query, viewModel::onQuery)
                         state.openGroup != null ->
                             Text(
-                                groupDisplayName(state.openGroup.orEmpty()),
+                                if (state.showingAllChannels) {
+                                    stringResource(R.string.channels_all)
+                                } else {
+                                    groupDisplayName(state.openGroup.orEmpty())
+                                },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -200,6 +204,8 @@ fun ChannelsTab(
                     GroupList(
                         groups = state.groups.orEmpty(),
                         managing = managing,
+                        allChannelsCount = state.allChannelsCount,
+                        onOpenAll = viewModel::openAllChannels,
                         onOpen = viewModel::openGroup,
                         onToggleHidden = viewModel::setGroupHidden,
                         cinemaTitles = state.cinemaTitles,
@@ -272,6 +278,8 @@ private fun Loading() {
 private fun GroupList(
     groups: List<ChannelGroup>,
     managing: Boolean,
+    allChannelsCount: Int?,
+    onOpenAll: () -> Unit,
     onOpen: (String) -> Unit,
     onToggleHidden: (ChannelGroup, Boolean) -> Unit,
     cinemaTitles: Set<String>,
@@ -291,6 +299,18 @@ private fun GroupList(
     var vodOpen by rememberSaveable { mutableStateOf(false) }
     val showVod = vodOpen || managing
     LazyColumn(Modifier.fillMaxSize()) {
+        // «Todos los canales»: los de todos los grupos en directo; no se gestiona (no se oculta ni va a VOD).
+        if (allChannelsCount != null && !managing) {
+            item(key = "all-channels") {
+                ListItem(
+                    modifier = Modifier.clickable(onClick = onOpenAll),
+                    headlineContent = { Text(stringResource(R.string.channels_all)) },
+                    supportingContent = {
+                        Text(pluralStringResource(R.plurals.channels_group_count, allChannelsCount, allChannelsCount))
+                    },
+                )
+            }
+        }
         items(live, key = { "${it.sourceId}/${it.title}" }) { group ->
             GroupRow(group, managing, cinemaTitles, onOpen, onToggleHidden, onToggleCinema)
         }
