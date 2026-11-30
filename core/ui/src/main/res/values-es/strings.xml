@@ -33,6 +33,7 @@
     <string name="import_error_not_guide">El contenido no es una guía XMLTV.</string>
     <string name="import_error_not_xtream">El servidor no responde como una cuenta Xtream Codes. Revisa la dirección.</string>
     <string name="import_error_auth_failed">Usuario o contraseña incorrectos.</string>
+    <string name="import_error_password_missing">La cuenta no tiene contraseña. Edítala para escribirla.</string>
     <string name="import_error_account_inactive">La cuenta no está activa.</string>
     <string name="import_error_account_status">La cuenta no está activa (estado: %1$s).</string>
     <string name="editor_error_username">Escribe el usuario.</string>
@@ -62,7 +63,8 @@
     <string name="backup_working">Procesando la copia de seguridad…</string>
     <string name="backup_exported">Copia de seguridad guardada.</string>
     <string name="backup_imported">Copia importada. Fuentes añadidas: %1$d. Ya estaban: %2$d. Favoritos nuevos: %3$d.</string>
-    <string name="backup_imported_passwords">Escribe de nuevo la contraseña de cada cuenta Xtream al editarla. Las listas nuevas se están descargando.</string>
+    <string name="backup_imported_downloading">Las listas nuevas se están descargando.</string>
+    <string name="backup_imported_passwords">Las cuentas Xtream vienen sin contraseña: edita cada una y escríbela para descargar sus canales.</string>
     <string name="backup_error_not_a_backup">El fichero no es una copia de seguridad de OpenIPTV.</string>
     <string name="backup_error_version">La copia es de una versión más nueva de OpenIPTV. Actualiza la app para poder leerla.</string>
     <string name="backup_error_io">No se pudo leer o escribir el fichero.</string>

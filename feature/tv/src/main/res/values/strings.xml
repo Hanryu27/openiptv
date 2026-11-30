@@ -50,6 +50,7 @@
     <string name="tv_channels_search_clear">Clear search: “%1$s”</string>
     <string name="tv_channels_no_results">No channel matches “%1$s”.</string>
     <string name="tv_channels_no_sources">You have no playlists yet. Add one in Sources.</string>
+    <string name="tv_channels_no_channels">Your playlists have no channels yet. Check them in Sources.</string>
     <string name="tv_channels_all_sources">All</string>
     <string name="tv_channels_empty">This playlist has no channels</string>
     <string name="tv_favorites_title">Favorites</string>
@@ -65,6 +66,7 @@
         <item quantity="one">%1$d group</item>
         <item quantity="other">%1$d groups</item>
     </plurals>
+    <string name="tv_channels_all">All channels</string>
     <plurals name="tv_channels_group_count">
         <item quantity="one">%1$d channel</item>
         <item quantity="other">%1$d channels</item>

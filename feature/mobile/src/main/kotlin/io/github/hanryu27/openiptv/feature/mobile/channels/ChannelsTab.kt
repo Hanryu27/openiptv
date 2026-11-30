@@ -105,7 +105,11 @@ fun ChannelsTab(
                         searching -> SearchField(state.query, viewModel::onQuery)
                         state.openGroup != null ->
                             Text(
-                                groupDisplayName(state.openGroup.orEmpty()),
+                                if (state.showingAllChannels) {
+                                    stringResource(R.string.channels_all)
+                                } else {
+                                    groupDisplayName(state.openGroup.orEmpty())
+                                },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -126,10 +130,12 @@ fun ChannelsTab(
                             viewModel.onQuery("")
                         }) { Icon(Icons.Filled.Close, stringResource(R.string.channels_search_close)) }
                     } else {
-                        IconButton(onClick = { searching = true }) {
-                            Icon(Icons.Filled.Search, stringResource(R.string.channels_search))
+                        if (state.hasChannels) {
+                            IconButton(onClick = { searching = true }) {
+                                Icon(Icons.Filled.Search, stringResource(R.string.channels_search))
+                            }
                         }
-                        if (state.openGroup == null && state.sources.isNotEmpty()) {
+                        if (state.openGroup == null && state.hasChannels) {
                             IconButton(onClick = { managing = !managing }) {
                                 Icon(
                                     imageVector = if (managing) Icons.Outlined.Visibility else Icons.Outlined.Edit,
@@ -163,6 +169,15 @@ fun ChannelsTab(
                         onAction = onAddSource,
                     )
                 state.groups == null -> Loading()
+                // Hay fuentes pero ningún canal: la importación falló o falta la contraseña de una cuenta.
+                !state.hasChannels && state.results == null ->
+                    EmptyState(
+                        icon = Icons.Filled.Tv,
+                        title = stringResource(R.string.channels_no_channels),
+                        message = stringResource(R.string.channels_no_channels_message),
+                        actionLabel = stringResource(R.string.channels_open_sources),
+                        onAction = onAddSource,
+                    )
                 state.results != null ->
                     ChannelList(
                         channels = state.results.orEmpty(),
@@ -189,6 +204,8 @@ fun ChannelsTab(
                     GroupList(
                         groups = state.groups.orEmpty(),
                         managing = managing,
+                        allChannelsCount = state.allChannelsCount,
+                        onOpenAll = viewModel::openAllChannels,
                         onOpen = viewModel::openGroup,
                         onToggleHidden = viewModel::setGroupHidden,
                         cinemaTitles = state.cinemaTitles,
@@ -261,6 +278,8 @@ private fun Loading() {
 private fun GroupList(
     groups: List<ChannelGroup>,
     managing: Boolean,
+    allChannelsCount: Int?,
+    onOpenAll: () -> Unit,
     onOpen: (String) -> Unit,
     onToggleHidden: (ChannelGroup, Boolean) -> Unit,
     cinemaTitles: Set<String>,
@@ -280,6 +299,18 @@ private fun GroupList(
     var vodOpen by rememberSaveable { mutableStateOf(false) }
     val showVod = vodOpen || managing
     LazyColumn(Modifier.fillMaxSize()) {
+        // «Todos los canales»: los de todos los grupos en directo; no se gestiona (no se oculta ni va a VOD).
+        if (allChannelsCount != null && !managing) {
+            item(key = "all-channels") {
+                ListItem(
+                    modifier = Modifier.clickable(onClick = onOpenAll),
+                    headlineContent = { Text(stringResource(R.string.channels_all)) },
+                    supportingContent = {
+                        Text(pluralStringResource(R.plurals.channels_group_count, allChannelsCount, allChannelsCount))
+                    },
+                )
+            }
+        }
         items(live, key = { "${it.sourceId}/${it.title}" }) { group ->
             GroupRow(group, managing, cinemaTitles, onOpen, onToggleHidden, onToggleCinema)
         }

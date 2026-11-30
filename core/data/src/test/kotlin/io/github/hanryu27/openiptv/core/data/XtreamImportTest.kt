@@ -182,7 +182,7 @@ class XtreamImportTest {
         }
 
     @Test
-    fun `a lost password fails as an auth error without calling the server`() =
+    fun `a missing password fails without calling the server`() =
         runTest {
             serve()
             val id = addAccount()
@@ -190,7 +190,7 @@ class XtreamImportTest {
 
             env.sources.refresh(id)
 
-            assertEquals(ImportError.AuthFailed, env.sources.getSource(id)?.lastError)
+            assertEquals(ImportError.PasswordMissing, env.sources.getSource(id)?.lastError)
             assertTrue(env.xtreamOpener.requests.isEmpty())
             assertFalse(env.sources.hasPassword(assertNotNull(env.sources.getSource(id))))
         }

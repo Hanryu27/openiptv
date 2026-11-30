@@ -117,6 +117,32 @@ class ViewModelTest {
         }
 
     @Test
+    fun `all channels joins the live groups and leaves out hidden and VOD ones`() =
+        runTest(timeout = 30.seconds) {
+            env.seed("A", "News" to "G1", "Sport" to "G2", "Film" to "G3", "Kids" to "G4")
+            val vm = env.browseViewModel()
+            vm.state.onEach {}.launchIn(backgroundScope)
+
+            val groups =
+                vm.state
+                    .await { it.groups?.size == 4 }
+                    .groups
+                    .orEmpty()
+                    .associateBy { it.title }
+            assertEquals(4, vm.state.value.allChannelsCount)
+            vm.setGroupHidden(groups.getValue("G4"), true)
+            vm.setGroupInCinema(groups.getValue("G3"), true)
+            vm.state.await { it.allChannelsCount == 2 }
+
+            vm.openAllChannels()
+            val all = vm.state.await { it.showingAllChannels && it.groupChannels.size == 2 }
+            assertEquals(listOf("News", "Sport"), all.groupChannels.map { it.name })
+
+            vm.setGroupHidden(groups.getValue("G2"), true)
+            assertEquals(null, vm.state.await { it.liveGroups.size == 1 }.allChannelsCount)
+        }
+
+    @Test
     fun `hiding a group removes it from the default listing but keeps it manageable`() =
         runTest(timeout = 30.seconds) {
             env.seed("A", "A1" to "G1", "A2" to "G2")

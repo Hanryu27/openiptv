@@ -94,18 +94,25 @@ interface ChannelDao {
         group: String,
     ): Flow<List<ChannelEntity>>
 
-    /** Canales de grupos no ocultos. */
+    /**
+     * Canales de grupos no ocultos, sin los de los grupos [excluded]: no se leen sus filas (pueden ser miles de
+     * películas). SQLite acepta `NOT IN ()` vacío.
+     */
     @Query(
         """
         SELECT c.* FROM channels c
         WHERE (:sourceId IS NULL OR c.sourceId = :sourceId)
+          AND c.groupTitle NOT IN (:excluded)
           AND NOT EXISTS (
             SELECT 1 FROM groups g WHERE g.sourceId = c.sourceId AND g.title = c.groupTitle AND g.hidden = 1
           )
         ORDER BY c.sourceId, c.sortIndex
         """,
     )
-    fun observeVisible(sourceId: Long?): Flow<List<ChannelEntity>>
+    fun observeVisible(
+        sourceId: Long?,
+        excluded: Collection<String>,
+    ): Flow<List<ChannelEntity>>
 
     /** [match] es una expresión FTS ya saneada (ver `SearchQuery`). */
     @Query(

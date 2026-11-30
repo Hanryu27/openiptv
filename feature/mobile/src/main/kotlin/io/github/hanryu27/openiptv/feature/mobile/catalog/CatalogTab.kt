@@ -119,6 +119,8 @@ fun CatalogTab(
                         selected = state.kind == kind,
                         onClick = { viewModel.setKind(kind) },
                         shape = SegmentedButtonDefaults.itemShape(index, CatalogKind.entries.size),
+                        // Sin la marca de seleccionado: el relleno ya lo indica y el texto no se desplaza.
+                        icon = {},
                     ) {
                         Text(
                             stringResource(

@@ -142,7 +142,9 @@ fun TvPlayerScreen(
                     }
                 },
     ) {
-        player?.let {
+        // Al salir se quita el vídeo antes de la transición: el SurfaceView es una capa aparte que no se desvanece
+        // con la pantalla, y su último fotograma se vería un momento encima de la lista.
+        player?.takeUnless { leaving }?.let {
             ContentFrame(
                 player = it,
                 modifier = Modifier.fillMaxSize(),

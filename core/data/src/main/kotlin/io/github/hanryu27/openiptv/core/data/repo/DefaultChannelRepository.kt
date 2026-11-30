@@ -34,9 +34,11 @@ class DefaultChannelRepository
         ): Flow<List<Channel>> =
             database.channelDao().observeByGroup(sourceId, group).map { rows -> rows.map { it.toModel() } }
 
-        /** Todos los canales de grupos visibles. */
-        fun observeAllChannels(sourceId: Long?): Flow<List<Channel>> =
-            database.channelDao().observeVisible(sourceId).map { rows -> rows.map { it.toModel() } }
+        override fun observeAllChannels(
+            sourceId: Long?,
+            excludedGroups: Set<String>,
+        ): Flow<List<Channel>> =
+            database.channelDao().observeVisible(sourceId, excludedGroups).map { rows -> rows.map { it.toModel() } }
 
         /** Búsqueda por prefijo de palabras, sin distinguir mayúsculas ni tildes (REQ-CH-03). */
         override fun search(

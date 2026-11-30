@@ -23,6 +23,7 @@
     <string name="channels_add_source">Add playlist</string>
     <string name="channels_empty">This playlist has no channels</string>
     <string name="channels_all_sources">All</string>
+    <string name="channels_all">All channels</string>
     <plurals name="channels_group_count">
         <item quantity="one">%1$d channel</item>
         <item quantity="other">%1$d channels</item>
@@ -42,6 +43,9 @@
     <string name="channels_show_group">Show group</string>
     <string name="channels_all_hidden">All groups are hidden</string>
     <string name="channels_all_hidden_message">Use “Manage groups” to show them again.</string>
+    <string name="channels_no_channels">No channels yet</string>
+    <string name="channels_no_channels_message">Your playlists have no channels. Check them in Sources.</string>
+    <string name="channels_open_sources">Go to Sources</string>
 
     <!-- Favorites and recents -->
     <string name="favorites_title">Favorites</string>

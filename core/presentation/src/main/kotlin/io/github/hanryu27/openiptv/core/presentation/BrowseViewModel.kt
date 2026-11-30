@@ -7,6 +7,7 @@ import io.github.hanryu27.openiptv.core.domain.usecase.CinemaGroupsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveFavoriteRefsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveGroupsUseCase
+import io.github.hanryu27.openiptv.core.domain.usecase.ObserveLiveChannelsUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveNowNextUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSelectedSourceUseCase
 import io.github.hanryu27.openiptv.core.domain.usecase.ObserveSourcesUseCase
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -50,7 +52,26 @@ data class BrowseUiState(
     val favorites: Set<ChannelRef> = emptySet(),
     /** Títulos de grupo marcados para verse en Cine. */
     val cinemaTitles: Set<String> = emptySet(),
-)
+) {
+    /** Hay canales que buscar: alguna fuente con grupos. Sin fuentes, cargando o con listas vacías, no. */
+    val hasChannels: Boolean get() = !groups.isNullOrEmpty()
+
+    /** Grupos en directo que se ven: ni ocultos ni de vídeo a la carta (D40). */
+    val liveGroups: List<ChannelGroup>
+        get() = groups.orEmpty().filter { !it.hidden && !it.isVod(cinemaTitles) }
+
+    /** Canales de «Todos los canales», o `null` si no se ofrece: solo tiene sentido con más de un grupo en directo. */
+    val allChannelsCount: Int?
+        get() = liveGroups.takeIf { it.size > 1 }?.sumOf { it.channelCount }
+
+    /** Lo abierto es «Todos los canales» y no un grupo. */
+    val showingAllChannels: Boolean get() = openGroup == ALL_CHANNELS
+
+    companion object {
+        /** Valor de [openGroup] para «Todos los canales»; ningún título de grupo puede empezar por `\u0000`. */
+        const val ALL_CHANNELS = "\u0000all"
+    }
+}
 
 @Suppress("LongParameterList")
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -62,6 +83,7 @@ class BrowseViewModel
         observeSelectedSource: ObserveSelectedSourceUseCase,
         observeGroups: ObserveGroupsUseCase,
         observeGroupChannels: ObserveGroupChannelsUseCase,
+        observeLiveChannels: ObserveLiveChannelsUseCase,
         searchChannels: SearchChannelsUseCase,
         observeFavoriteRefs: ObserveFavoriteRefsUseCase,
         observeNowNext: ObserveNowNextUseCase,
@@ -86,6 +108,7 @@ class BrowseViewModel
 
         private val selected: Flow<Long?> = sourcesAndSelected.map { it.second }.distinctUntilChanged()
 
+        // Compartido: lo usan el estado y «Todos los canales», y la consulta de grupos no debe repetirse.
         private val catalogue: Flow<BrowseUiState> =
             sourcesAndSelected
                 .flatMapLatest { (sources, id) ->
@@ -97,17 +120,29 @@ class BrowseViewModel
                             cinemaTitles = marked.mapTo(HashSet()) { it.title },
                         )
                     }
-                }
+                }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), replay = 1)
+
+        /**
+         * Títulos de los grupos de vídeo a la carta (D40), que «Todos los canales» deja fuera. Salen de los grupos ya
+         * cargados: la consulta de grupos cuenta los canales de cada uno y es cara con listas grandes.
+         */
+        private val vodGroups: Flow<Set<String>> =
+            catalogue
+                .map { state ->
+                    state.groups
+                        .orEmpty()
+                        .filter { it.isVod(state.cinemaTitles) }
+                        .mapTo(HashSet()) { it.title }
+                }.distinctUntilChanged()
 
         private val channels: Flow<Pair<String?, List<Channel>>> =
             combine(selected, openGroup) { id, group -> id to group }
                 .flatMapLatest { (id, group) ->
-                    if (group ==
-                        null
-                    ) {
-                        flowOf(null to emptyList())
-                    } else {
-                        observeGroupChannels(id, group).map { group to it }
+                    when (group) {
+                        null -> flowOf(null to emptyList())
+                        BrowseUiState.ALL_CHANNELS ->
+                            vodGroups.flatMapLatest { vod -> observeLiveChannels(id, vod) }.map { group to it }
+                        else -> observeGroupChannels(id, group).map { group to it }
                     }
                 }
 
@@ -146,6 +181,11 @@ class BrowseViewModel
 
         fun openGroup(title: String) {
             openGroup.value = title
+        }
+
+        /** Abre «Todos los canales»: los de todos los grupos en directo; la cola de zapping es esa lista entera. */
+        fun openAllChannels() {
+            openGroup.value = BrowseUiState.ALL_CHANNELS
         }
 
         fun closeGroup() {

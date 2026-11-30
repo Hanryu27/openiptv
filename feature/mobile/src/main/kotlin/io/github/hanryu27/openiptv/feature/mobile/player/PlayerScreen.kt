@@ -1,11 +1,7 @@
 package io.github.hanryu27.openiptv.feature.mobile.player
 
-import android.Manifest
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,10 +12,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -66,7 +67,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -134,7 +134,6 @@ fun PlayerScreen(
 
     ImmersiveMode(enabled = !inPip)
     KeepScreenOn(playback.isPlaying || playback.isBuffering)
-    NotificationPermission()
 
     LaunchedEffect(controlsVisible, playback.isPlaying, interaction, state.playback.failure) {
         if (controlsVisible && playback.isPlaying && playback.failure == null) {
@@ -154,7 +153,9 @@ fun PlayerScreen(
                 },
     ) {
         val currentPlayer = player
-        if (currentPlayer != null && !playback.audioOnly) {
+        // Al salir se quita el vídeo antes de la transición: el SurfaceView es una capa aparte que no se desvanece
+        // con la pantalla, y su último fotograma se vería un momento encima de la lista.
+        if (currentPlayer != null && !playback.audioOnly && !leaving) {
             ContentFrame(
                 player = currentPlayer,
                 modifier =
@@ -331,6 +332,9 @@ private fun Controls(
 ) {
     val playback = state.playback
     val scrim = Color.Black.copy(alpha = 0.45f)
+    // Pantalla completa sin barras del sistema: los controles se apartan del recorte de la cámara y, si el usuario
+    // saca las barras deslizando, también de ellas. El fondo de las barras de controles sí llega al borde.
+    val safeArea = WindowInsets.safeDrawing
     Box(Modifier.fillMaxSize()) {
         Row(
             modifier =
@@ -338,7 +342,8 @@ private fun Controls(
                     .fillMaxWidth()
                     .background(
                         scrim,
-                    ).padding(horizontal = 4.dp, vertical = 4.dp)
+                    ).windowInsetsPadding(safeArea.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .padding(horizontal = 4.dp, vertical = 4.dp)
                     .align(Alignment.TopCenter),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -452,6 +457,7 @@ private fun Controls(
                 Modifier
                     .fillMaxWidth()
                     .background(scrim)
+                    .windowInsetsPadding(safeArea.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                     .padding(8.dp)
                     .align(Alignment.BottomCenter),
         ) {
@@ -571,20 +577,5 @@ private fun ImmersiveMode(enabled: Boolean) {
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.hide(WindowInsetsCompat.Type.systemBars())
         onDispose { controller.show(WindowInsetsCompat.Type.systemBars()) }
-    }
-}
-
-/** Pide el permiso de notificaciones (Android 13+) para que se vean los controles en segundo plano. */
-@Composable
-private fun NotificationPermission() {
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    val context = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
     }
 }

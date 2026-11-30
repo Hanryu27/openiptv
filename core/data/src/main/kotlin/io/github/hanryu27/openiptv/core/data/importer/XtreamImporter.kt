@@ -44,7 +44,7 @@ class XtreamImporter
          * caducada, para mostrarlo.
          */
         suspend fun import(source: Source): Int {
-            val password = source.credentialRef?.let(secrets::get) ?: throw ImportException(ImportError.AuthFailed)
+            val password = source.credentialRef?.let(secrets::get) ?: throw ImportException(ImportError.PasswordMissing)
             login(source, password)
             val categories =
                 withContext(

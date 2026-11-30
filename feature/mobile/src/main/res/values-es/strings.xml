@@ -23,6 +23,7 @@
     <string name="channels_add_source">Añadir lista</string>
     <string name="channels_empty">Esta lista no tiene canales</string>
     <string name="channels_all_sources">Todas</string>
+    <string name="channels_all">Todos los canales</string>
     <plurals name="channels_group_count">
         <item quantity="one">%1$d canal</item>
         <item quantity="many">%1$d canales</item>
@@ -44,6 +45,9 @@
     <string name="channels_show_group">Mostrar grupo</string>
     <string name="channels_all_hidden">Todos los grupos están ocultos</string>
     <string name="channels_all_hidden_message">Usa «Gestionar grupos» para volver a mostrarlos.</string>
+    <string name="channels_no_channels">Aún no hay canales</string>
+    <string name="channels_no_channels_message">Tus listas no tienen canales. Revísalas en Fuentes.</string>
+    <string name="channels_open_sources">Ir a Fuentes</string>
 
     <!-- Favoritos y recientes -->
     <string name="favorites_title">Favoritos</string>

@@ -33,6 +33,7 @@
     <string name="import_error_not_guide">The content is not an XMLTV guide.</string>
     <string name="import_error_not_xtream">The server does not answer like an Xtream Codes account. Check the address.</string>
     <string name="import_error_auth_failed">Wrong username or password.</string>
+    <string name="import_error_password_missing">The account has no password. Edit it to enter the password.</string>
     <string name="import_error_account_inactive">The account is not active.</string>
     <string name="import_error_account_status">The account is not active (status: %1$s).</string>
     <string name="editor_error_username">Enter the username.</string>
@@ -61,7 +62,8 @@
     <string name="backup_working">Processing the backup…</string>
     <string name="backup_exported">Backup saved.</string>
     <string name="backup_imported">Backup imported. Sources added: %1$d. Already there: %2$d. New favorites: %3$d.</string>
-    <string name="backup_imported_passwords">Enter the password of each Xtream account again when you edit it. The new lists are being downloaded.</string>
+    <string name="backup_imported_downloading">The new lists are being downloaded.</string>
+    <string name="backup_imported_passwords">Xtream accounts come without their password: edit each one and enter it to download its channels.</string>
     <string name="backup_error_not_a_backup">The file is not an OpenIPTV backup.</string>
     <string name="backup_error_version">The backup comes from a newer version of OpenIPTV. Update the app to read it.</string>
     <string name="backup_error_io">The file could not be read or written.</string>

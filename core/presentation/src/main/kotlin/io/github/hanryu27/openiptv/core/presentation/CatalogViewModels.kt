@@ -94,11 +94,15 @@ class CatalogViewModel
         private data class Choice(
             val kind: CatalogKind,
             val accountId: Long?,
+            /** `null`: todos los títulos («Todos»), que es lo que se abre por defecto. */
             val categoryId: String?,
-            val allCategories: Boolean,
-        )
+        ) {
+            /** La categoría elegida si sigue existiendo; si no, todos los títulos. */
+            fun validCategory(categories: List<CatalogCategory>): String? =
+                categoryId?.takeIf { id -> categories.any { it.id == id } }
+        }
 
-        private val choice = MutableStateFlow(Choice(CatalogKind.MOVIES, null, null, false))
+        private val choice = MutableStateFlow(Choice(CatalogKind.MOVIES, null, null))
         private val query = MutableStateFlow("")
         private val retry = MutableStateFlow(0)
 
@@ -145,12 +149,7 @@ class CatalogViewModel
             try {
                 if (type != null && type != SourceType.XTREAM) return fetchList(id, picked, base)
                 val categories = load.categories(id, picked.kind)
-                val categoryId =
-                    when {
-                        picked.allCategories -> null
-                        picked.categoryId != null && categories.any { it.id == picked.categoryId } -> picked.categoryId
-                        else -> categories.firstOrNull()?.id
-                    }
+                val categoryId = picked.validCategory(categories)
                 val items =
                     if (picked.kind == CatalogKind.MOVIES) {
                         load.movies(id, categoryId).map { it.toItem() }
@@ -170,12 +169,7 @@ class CatalogViewModel
             base: CatalogUiState,
         ): CatalogUiState {
             val categories = listVideos.categories(id, picked.kind)
-            val categoryId =
-                when {
-                    picked.allCategories -> null
-                    picked.categoryId != null && categories.any { it.id == picked.categoryId } -> picked.categoryId
-                    else -> categories.firstOrNull()?.id
-                }
+            val categoryId = picked.validCategory(categories)
             val items =
                 if (picked.kind == CatalogKind.SERIES) {
                     listVideos.series(id, categoryId).map {
@@ -213,17 +207,17 @@ class CatalogViewModel
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CatalogUiState(loading = true))
 
         fun setKind(kind: CatalogKind) {
-            choice.update { it.copy(kind = kind, categoryId = null, allCategories = false) }
+            choice.update { it.copy(kind = kind, categoryId = null) }
             query.value = ""
         }
 
         fun selectAccount(id: Long) {
-            choice.update { it.copy(accountId = id, categoryId = null, allCategories = false) }
+            choice.update { it.copy(accountId = id, categoryId = null) }
         }
 
         /** Abre [categoryId], o todos los títulos si es `null`. */
         fun selectCategory(categoryId: String?) {
-            choice.update { it.copy(categoryId = categoryId, allCategories = categoryId == null) }
+            choice.update { it.copy(categoryId = categoryId) }
         }
 
         fun onQuery(text: String) {

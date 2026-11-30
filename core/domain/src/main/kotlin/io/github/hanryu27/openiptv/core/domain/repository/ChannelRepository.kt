@@ -17,6 +17,15 @@ interface ChannelRepository {
         group: String,
     ): Flow<List<Channel>>
 
+    /**
+     * Canales de los grupos no ocultos de [sourceId] (o de todas las fuentes), en el orden de las listas, sin los de
+     * los grupos [excludedGroups].
+     */
+    fun observeAllChannels(
+        sourceId: Long?,
+        excludedGroups: Set<String> = emptySet(),
+    ): Flow<List<Channel>>
+
     /** Búsqueda por prefijo de palabras, sin distinguir mayúsculas ni tildes (REQ-CH-03). */
     fun search(
         query: String,

@@ -56,6 +56,9 @@ subprojects {
             // lifecycle-runtime 2.11.0 trae reglas de lint que el lint de AGP 9.5.0 no puede cargar (usan una API de
             // Kotlin retirada). Solo afecta a UnsafeLifecycleWhenUsage y RepeatOnLifecycleWrongUsage, que no se usan.
             lint.disable += "ObsoleteLintCustomCheck"
+            // «Hay una versión más nueva» depende de la fecha: un commit que hoy pasa fallaría mañana sin cambiar nada,
+            // y eso rompe la release y la compilación reproducible (F-Droid). Las versiones se revisan a mano.
+            lint.disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
         }
         tasks.withType<KotlinCompile>().configureEach {
             compilerOptions.jvmTarget.set(JvmTarget.fromTarget(javaVersion.toString()))
