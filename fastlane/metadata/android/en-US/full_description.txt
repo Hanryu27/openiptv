@@ -1,0 +1,25 @@
+OpenIPTV is a native IPTV player for Android phones and Android TV. It includes no content: you add your own playlists.
+
+<b>Sources</b>
+<ul>
+<li>M3U playlists from a URL (with optional User-Agent, Referer and automatic refresh) or from a local file.</li>
+<li>Xtream Codes accounts, with live channels, movies and series. The password is stored encrypted.</li>
+<li>Backups of your sources, favorites and settings as a JSON file.</li>
+</ul>
+
+<b>Watching</b>
+<ul>
+<li>HLS, MPEG-TS, DASH, RTSP and RTMP streams.</li>
+<li>Audio and subtitle tracks, audio-only mode, picture-in-picture and background playback.</li>
+<li>AC3, E-AC3 and MP2 audio plays even on devices without those decoders, through a built-in FFmpeg decoder.</li>
+<li>Automatic reconnection when a stream drops.</li>
+</ul>
+
+<b>Browsing</b>
+<ul>
+<li>Channels by group, an "All channels" list, search, favorites and recents.</li>
+<li>Android TV interface designed for the remote: side menu, zapping with up and down, and a channel list over the video.</li>
+<li>Android Auto: listen to your favorite channels in the car.</li>
+</ul>
+
+No ads, no tracking and no Google services. Playlist URLs may hold credentials: the app never shows them in full or writes them to logs.

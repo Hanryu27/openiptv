@@ -1,0 +1,36 @@
+Categories:
+  - Connectivity
+  - Multimedia
+License: Apache-2.0
+AuthorName: Hanryu27
+SourceCode: https://github.com/Hanryu27/openiptv
+IssueTracker: https://github.com/Hanryu27/openiptv/issues
+Changelog: https://github.com/Hanryu27/openiptv/releases
+
+AutoName: OpenIPTV
+
+RepoType: git
+Repo: https://github.com/Hanryu27/openiptv.git
+Binaries: https://github.com/Hanryu27/openiptv/releases/download/v%v/openiptv-%v.apk
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 100
+    commit: v0.1.0
+    subdir: app
+    gradle:
+      - yes
+    srclibs:
+      - FFmpeg@573f2b81ebd97da81def2ba762e81b0328547004
+    prebuild:
+      - sdkmanager 'cmake;3.22.1'
+      - ln -s $$FFmpeg$$ ../decoder-ffmpeg/src/main/jni/ffmpeg
+      - NDK_PATH=$$NDK$$ ../tools/build-ffmpeg.sh
+    ndk: r26d
+
+AllowedAPKSigningKeys: 13ac1a1258637c8a8a3c80803bb824ee4f5b73fec58f3ef9ea50b459f1916d45
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 0.1.0
+CurrentVersionCode: 100
