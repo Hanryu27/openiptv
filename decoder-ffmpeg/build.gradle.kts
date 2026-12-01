@@ -25,8 +25,11 @@ android {
             path = file("src/main/jni/CMakeLists.txt")
             version = "3.22.1"
         }
-        // Páginas de 16 KB (Android 15+): la librería nativa debe poder cargarse en ellas.
-        defaultConfig.externalNativeBuild.cmake.arguments("-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384")
+        // Páginas de 16 KB (Android 15+): la librería nativa debe poder cargarse en ellas. Sin build ID, para que la
+        // compilación sea reproducible desde cualquier carpeta (D58).
+        defaultConfig.externalNativeBuild.cmake.arguments(
+            "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384 -Wl,--build-id=none",
+        )
     }
 }
 
