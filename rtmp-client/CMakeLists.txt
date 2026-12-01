@@ -19,5 +19,7 @@ target_compile_definitions(rtmp-jni PRIVATE NO_CRYPTO)
 # Código C de 2016: el Clang del NDK r26 rechaza un `memcpy` sin `#include <string.h>` en flvmuxer (la parte de
 # publicar streams, que Media3 no usa). Clang conoce su firma, así que basta con dejarlo en aviso; el código no se toca.
 target_compile_options(rtmp-jni PRIVATE -Wno-error=implicit-function-declaration)
-target_link_options(rtmp-jni PRIVATE "-Wl,-z,max-page-size=16384")
+# Sin build ID: el enlazador lo calcula antes de quitar la información de depuración, que lleva la ruta de la
+# carpeta de compilación, y cambiaría entre compilaciones del mismo código (D58).
+target_link_options(rtmp-jni PRIVATE "-Wl,-z,max-page-size=16384" "-Wl,--build-id=none")
 target_link_libraries(rtmp-jni log)

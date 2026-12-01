@@ -13,6 +13,9 @@ plugins {
 
 android {
     namespace = "io.github.hanryu27.openiptv"
+    // El NDK de los módulos nativos: sin él, AGP no puede quitar los símbolos de depuración de las librerías y las
+    // empaqueta con la ruta de la carpeta de compilación dentro (D58).
+    ndkVersion = "26.3.11579264"
 
     defaultConfig {
         applicationId = "io.github.hanryu27.openiptv"
