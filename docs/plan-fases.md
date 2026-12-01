@@ -157,4 +157,12 @@ Versiones SemVer y releases de GitHub firmadas con la clave del autor (D52, D53)
 
 ## Publicación en F-Droid (opcional)
 
-Cuando el repositorio pase a público: build reproducible (el APK ya sale igual en dos compilaciones del mismo código, D55; falta comprobarlo con el servidor de F-Droid), metadatos de F-Droid (`fastlane/metadata/android/`), revisar que no haya dependencias no libres.
+Ver `docs/fdroid.md`. F-Droid publicará el APK firmado por el autor, verificado con su propia compilación.
+
+- [x] Build reproducible desde cualquier carpeta, con FFmpeg (D55, D58).
+- [x] FFmpeg en un commit fijo; `tools/release.sh` la compila y comprueba que va en el APK.
+- [x] Metadatos de `fastlane/` (textos en inglés y español, icono, banner y capturas de móvil y TV).
+- [x] Receta para fdroiddata (`docs/fdroid/`), que pasa `fdroid lint`.
+- [ ] Hacer público el repositorio y publicar la 0.1.0.
+- [ ] Compilar la receta con el servidor de compilación de F-Droid.
+- [ ] Enviar la merge request a fdroiddata y la petición a IzzyOnDroid.

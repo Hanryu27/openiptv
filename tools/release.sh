@@ -7,7 +7,7 @@
 # La firma usa las propiedades `openiptv.signing.*` de `~/.gradle/gradle.properties` (D52); este script no las lee.
 #
 # Uso: tools/release.sh [--dry-run]   (--dry-run se para antes de crear la etiqueta y la release)
-# Necesita: git, gh (con sesión iniciada), JDK 17 y las build-tools del SDK de Android.
+# Necesita: git, gh (con sesión iniciada), JDK 17, las build-tools y el NDK r26 del SDK de Android, y make.
 set -euo pipefail
 
 REPO="Hanryu27/openiptv"
@@ -36,10 +36,16 @@ step "Comprobando el repositorio"
 git_gh fetch --quiet "$REPO_URL" main
 [[ "$(git rev-parse HEAD)" == "$(git rev-parse FETCH_HEAD)" ]] || fail "main no coincide con main de GitHub"
 
+# FFmpeg se vuelve a compilar desde el commit fijado: el APK publicado tiene que coincidir byte a byte con el que
+# compila F-Droid (D58), y una copia antigua o sin FFmpeg daría otro APK.
+step "Compilando FFmpeg"
+tools/build-ffmpeg.sh
+
 step "Compilando y pasando tests y análisis"
 rm -rf ./*/build/intermediates/lint* ./*/*/build/intermediates/lint*
 ./gradlew assembleRelease test lint ktlintCheck detekt --no-build-cache --console=plain
 [[ -f "$APK" ]] || fail "No hay APK firmado ($APK): faltan las propiedades openiptv.signing.*"
+unzip -l "$APK" | grep -q "lib/arm64-v8a/libffmpegJNI.so" || fail "El APK no lleva la extensión FFmpeg"
 
 step "Leyendo la versión"
 # Sin `| head`: con pipefail, cortar la salida de aapt2 hace fallar el script (SIGPIPE).
