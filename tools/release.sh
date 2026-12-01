@@ -45,7 +45,9 @@ step "Compilando y pasando tests y análisis"
 rm -rf ./*/build/intermediates/lint* ./*/*/build/intermediates/lint*
 ./gradlew assembleRelease test lint ktlintCheck detekt --no-build-cache --console=plain
 [[ -f "$APK" ]] || fail "No hay APK firmado ($APK): faltan las propiedades openiptv.signing.*"
-unzip -l "$APK" | grep -q "lib/arm64-v8a/libffmpegJNI.so" || fail "El APK no lleva la extensión FFmpeg"
+# El listado va a una variable: con pipefail, `grep -q` cortaría la salida de unzip y haría fallar la comprobación.
+listing="$(unzip -l "$APK")"
+grep -q "lib/arm64-v8a/libffmpegJNI.so" <<< "$listing" || fail "El APK no lleva la extensión FFmpeg"
 
 step "Leyendo la versión"
 # Sin `| head`: con pipefail, cortar la salida de aapt2 hace fallar el script (SIGPIPE).
