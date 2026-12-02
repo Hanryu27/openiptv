@@ -1,8 +1,5 @@
 import java.util.Properties
 
-// Versión de la app (D53): SemVer `X.Y.Z`. El versionCode se calcula a partir de ella.
-val appVersion = "0.1.0"
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -19,8 +16,10 @@ android {
 
     defaultConfig {
         applicationId = "io.github.hanryu27.openiptv"
-        versionCode = versionCodeOf(appVersion)
-        versionName = appVersion
+        // Versión de la app (D53): SemVer `X.Y.Z` y su versionCode, los dos literales para que F-Droid los lea al
+        // buscar versiones nuevas. Más abajo se comprueba que el versionCode sigue la fórmula.
+        versionCode = 100
+        versionName = "0.1.0"
 
         // Informes de fallos como incidencias de GitHub (D46). En debug solo si se piden, para no abrirlas al desarrollar.
         buildConfigField("boolean", "CRASH_REPORTS", crashReportsInDebug().toString())
@@ -161,6 +160,14 @@ fun releaseSigning(): Map<String, String>? {
 
 fun signingProperty(key: String): String? =
     providers.gradleProperty("openiptv.signing.$key").orNull?.takeIf(String::isNotBlank)
+
+// El versionCode sigue la fórmula de versionCodeOf (D53): si no, la compilación falla.
+android.defaultConfig.let { config ->
+    val expected = versionCodeOf(requireNotNull(config.versionName))
+    check(config.versionCode == expected) {
+        "versionCode debe ser $expected para versionName ${config.versionName} (D53)"
+    }
+}
 
 /**
  * `X.Y.Z` → `X * 10000 + Y * 100 + Z` (D53): cada versión publicada tiene un versionCode mayor que la anterior sin

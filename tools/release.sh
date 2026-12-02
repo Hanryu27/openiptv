@@ -2,7 +2,7 @@
 # Publica una versión (D53): compila el APK release firmado, lo comprueba y crea la etiqueta `vX.Y.Z` y un borrador
 # de release en GitHub con el APK y su SHA-256. El borrador se revisa y se publica a mano en GitHub.
 #
-# Antes: subir `appVersion` en `app/build.gradle.kts`, escribir
+# Antes: subir `versionName` y `versionCode` en `app/build.gradle.kts`, escribir
 # `fastlane/metadata/android/{en-US,es-ES}/changelogs/<versionCode>.txt` y fusionarlo en `main`.
 # La firma usa las propiedades `openiptv.signing.*` de `~/.gradle/gradle.properties` (D52); este script no las lee.
 #
