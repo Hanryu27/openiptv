@@ -16,7 +16,7 @@ Binaries: https://github.com/Hanryu27/openiptv/releases/download/v%v/openiptv-%v
 Builds:
   - versionName: 0.1.0
     versionCode: 100
-    commit: v0.1.0
+    commit: 8eba5db24abfd41ba26e1f8435ab9a6942553384
     subdir: app
     sudo:
       - echo "deb https://deb.debian.org/debian bookworm main" > /etc/apt/sources.list.d/bookworm.list
