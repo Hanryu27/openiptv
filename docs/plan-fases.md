@@ -165,4 +165,5 @@ Ver `docs/fdroid.md`. F-Droid publicará el APK firmado por el autor, verificado
 - [x] Receta para fdroiddata (`docs/fdroid/`), que pasa `fdroid lint`.
 - [x] Hacer público el repositorio y publicar la 0.1.0.
 - [x] Compilar la receta con el servidor de compilación de F-Droid (imagen de la CI de fdroiddata; el APK coincide con el firmado).
-- [ ] Enviar la merge request a fdroiddata y la petición a IzzyOnDroid.
+- [x] Enviar la merge request a fdroiddata (!60226, abierta el 2026-12-02). Espera al 22 de enero de 2027 (3 meses de desarrollo) y a la 0.1.1, que corrige `checkupdates`.
+- IzzyOnDroid descartado: no admite código escrito con IA (ver `docs/fdroid.md`).
