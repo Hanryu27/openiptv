@@ -163,6 +163,6 @@ Ver `docs/fdroid.md`. F-Droid publicará el APK firmado por el autor, verificado
 - [x] FFmpeg en un commit fijo; `tools/release.sh` la compila y comprueba que va en el APK.
 - [x] Metadatos de `fastlane/` (textos en inglés y español, icono, banner y capturas de móvil y TV).
 - [x] Receta para fdroiddata (`docs/fdroid/`), que pasa `fdroid lint`.
-- [ ] Hacer público el repositorio y publicar la 0.1.0.
-- [ ] Compilar la receta con el servidor de compilación de F-Droid.
+- [x] Hacer público el repositorio y publicar la 0.1.0.
+- [x] Compilar la receta con el servidor de compilación de F-Droid (imagen de la CI de fdroiddata; el APK coincide con el firmado).
 - [ ] Enviar la merge request a fdroiddata y la petición a IzzyOnDroid.
