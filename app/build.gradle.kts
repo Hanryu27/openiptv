@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.hanryu27.openiptv"
         // Versión de la app (D53): SemVer `X.Y.Z` y su versionCode, los dos literales para que F-Droid los lea al
         // buscar versiones nuevas. Más abajo se comprueba que el versionCode sigue la fórmula.
-        versionCode = 100
-        versionName = "0.1.0"
+        versionCode = 101
+        versionName = "0.1.1"
 
         // Informes de fallos como incidencias de GitHub (D46). En debug solo si se piden, para no abrirlas al desarrollar.
         buildConfigField("boolean", "CRASH_REPORTS", crashReportsInDebug().toString())

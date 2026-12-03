@@ -1,0 +1,3 @@
+- When a channel's server sends no video, the player now says so instead of reporting an unsupported format.
+- Android TV: scrolling through the groups no longer lags; a group's channels load once you stop on it.
+- Android TV: the player no longer flickers when opening or closing a channel.

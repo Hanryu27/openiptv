@@ -1,0 +1,3 @@
+- Cuando el servidor de un canal no envía vídeo, el reproductor lo dice en lugar de indicar un formato no compatible.
+- Android TV: recorrer los grupos ya no va con retraso; los canales de un grupo se cargan al pararte en él.
+- Android TV: el reproductor ya no parpadea al abrir o cerrar un canal.
