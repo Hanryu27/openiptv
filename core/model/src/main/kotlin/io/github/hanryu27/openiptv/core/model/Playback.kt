@@ -14,6 +14,12 @@ enum class PlaybackFailure {
     /** El stream no existe (404/410). */
     NOT_FOUND,
 
+    /**
+     * El servidor responde, pero lo que manda no es un stream reconocible: normalmente nada (canal caído) o una
+     * página de error.
+     */
+    NO_STREAM,
+
     /** Contenedor o códec que el dispositivo no puede reproducir. */
     UNSUPPORTED_FORMAT,
 

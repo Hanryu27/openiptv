@@ -2,6 +2,7 @@ package io.github.hanryu27.openiptv.core.playback
 
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.source.UnrecognizedInputFormatException
 import io.github.hanryu27.openiptv.core.model.LocalNetworkDeniedException
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
 
@@ -13,7 +14,13 @@ object FailureClassifier {
     private const val HTTP_GONE = 410
 
     fun classify(error: PlaybackException): PlaybackFailure =
-        if (error.hasCause<LocalNetworkDeniedException>()) PlaybackFailure.LOCAL_NETWORK else classifyCode(error)
+        when {
+            error.hasCause<LocalNetworkDeniedException>() -> PlaybackFailure.LOCAL_NETWORK
+            // Ningún extractor reconoce lo recibido: el servidor no manda vídeo (p. ej. un 200 sin datos), no es que
+            // el dispositivo no sepa reproducirlo.
+            error.hasCause<UnrecognizedInputFormatException>() -> PlaybackFailure.NO_STREAM
+            else -> classifyCode(error)
+        }
 
     private fun classifyCode(error: PlaybackException): PlaybackFailure =
         when (error.errorCode) {
