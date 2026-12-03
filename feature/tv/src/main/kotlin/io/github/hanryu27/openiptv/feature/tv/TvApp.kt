@@ -1,5 +1,8 @@
 package io.github.hanryu27.openiptv.feature.tv
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -99,7 +102,9 @@ fun TvApp() {
                         onPlay = { backStack.add(Player) },
                     )
                 }
-                entry<Player> {
+                // Sin fundido al entrar ni al salir: el vídeo va en un SurfaceView, una capa aparte que no se
+                // funde con la pantalla, y durante los 700 ms del fundido el reproductor parpadeaba.
+                entry<Player>(metadata = NoTransition) {
                     TvPlayerScreen(onClose = { backStack.popKeepingRoot() })
                 }
                 entry<SourceEditor> { key ->
@@ -114,3 +119,7 @@ fun TvApp() {
             },
     )
 }
+
+private val NoTransition: Map<String, Any> =
+    NavDisplay.transitionSpec { EnterTransition.None togetherWith ExitTransition.None } +
+        NavDisplay.popTransitionSpec { EnterTransition.None togetherWith ExitTransition.None }

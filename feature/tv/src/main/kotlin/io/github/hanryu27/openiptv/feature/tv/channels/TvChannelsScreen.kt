@@ -54,6 +54,7 @@ import io.github.hanryu27.openiptv.core.ui.components.rememberMinuteClock
 import io.github.hanryu27.openiptv.feature.tv.R
 import io.github.hanryu27.openiptv.feature.tv.components.TvChannelRow
 import io.github.hanryu27.openiptv.feature.tv.components.TvTextInputDialog
+import kotlinx.coroutines.delay
 
 /**
  * Canales en TV (REQ-TV-02 y 06): grupos a la izquierda y los canales del grupo enfocado a la derecha, con búsqueda
@@ -69,6 +70,18 @@ fun TvChannelsScreen(
     val nowNext by viewModel.nowNext.collectAsStateWithLifecycle()
     val nowMillis by rememberMinuteClock()
     var searching by remember { mutableStateOf(false) }
+    // Grupo con el foco. Se resalta al momento, pero sus canales solo se cargan si el foco se queda en él un poco: al
+    // recorrer la lista rápido no se carga y dibuja la lista de cada grupo por el que se pasa.
+    var focusedGroup by remember { mutableStateOf<String?>(null) }
+
+    fun open(group: String) {
+        if (group == BrowseUiState.ALL_CHANNELS) viewModel.openAllChannels() else viewModel.openGroup(group)
+    }
+    LaunchedEffect(focusedGroup) {
+        val group = focusedGroup ?: return@LaunchedEffect
+        delay(GROUP_OPEN_DELAY_MS)
+        open(group)
+    }
     val groups = remember(state.groups) { state.groups.orEmpty().filterNot { it.hidden } }
 
     // Siempre hay un grupo abierto: así el panel de canales nunca está vacío por no haber elegido uno.
@@ -138,11 +151,12 @@ fun TvChannelsScreen(
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     GroupList(
                         groups,
-                        state.openGroup,
+                        highlighted = focusedGroup ?: state.openGroup,
                         state.allChannelsCount,
-                        onOpenAll = viewModel::openAllChannels,
                         state.cinemaTitles,
-                        onOpen = viewModel::openGroup,
+                        onFocus = { focusedGroup = it },
+                        // OK abre el grupo sin esperar, antes de pasar el foco a sus canales.
+                        onOpenNow = ::open,
                         modifier = Modifier.width(360.dp),
                     )
                     if (state.groupChannels.isEmpty()) {
@@ -221,11 +235,11 @@ private fun TopBar(
 @Composable
 private fun GroupList(
     groups: List<io.github.hanryu27.openiptv.core.model.ChannelGroup>,
-    openGroup: String?,
+    highlighted: String?,
     allChannelsCount: Int?,
-    onOpenAll: () -> Unit,
     cinemaTitles: Set<String>,
-    onOpen: (String) -> Unit,
+    onFocus: (String) -> Unit,
+    onOpenNow: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
@@ -235,18 +249,21 @@ private fun GroupList(
     val (vod, live) = groups.partition { it.isVod(cinemaTitles) }
     // Si el grupo abierto es de VOD la sección ya está desplegada.
     var vodOpen by remember { mutableStateOf(false) }
-    val showVod = vodOpen || vod.any { it.title == openGroup }
+    val showVod = vodOpen || vod.any { it.title == highlighted }
     LazyColumn(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         // «Todos los canales» va primero y se abre al enfocarlo, como los grupos.
         if (allChannelsCount != null) {
             item(key = "all-channels") {
                 ListItem(
-                    selected = openGroup == BrowseUiState.ALL_CHANNELS,
-                    onClick = { focusManager.moveFocus(FocusDirection.Right) },
+                    selected = highlighted == BrowseUiState.ALL_CHANNELS,
+                    onClick = {
+                        onOpenNow(BrowseUiState.ALL_CHANNELS)
+                        focusManager.moveFocus(FocusDirection.Right)
+                    },
                     modifier =
                         Modifier
                             .focusRequester(firstFocus)
-                            .onFocusChanged { if (it.isFocused) onOpenAll() },
+                            .onFocusChanged { if (it.isFocused) onFocus(BrowseUiState.ALL_CHANNELS) },
                     headlineContent = { Text(stringResource(R.string.tv_channels_all)) },
                     supportingContent = {
                         Text(
@@ -259,7 +276,7 @@ private fun GroupList(
         }
         itemsIndexed(live, key = { _, group -> "${group.sourceId}/${group.title}" }) { index, group ->
             val focus = if (index == 0 && allChannelsCount == null) firstFocus else null
-            GroupItem(group, group.title == openGroup, onOpen, focusManager, focus)
+            GroupItem(group, group.title == highlighted, onFocus, onOpenNow, focusManager, focus)
         }
         if (vod.isNotEmpty()) {
             item(key = "vod-header") {
@@ -284,7 +301,7 @@ private fun GroupList(
             }
             if (showVod) {
                 itemsIndexed(vod, key = { _, group -> "${group.sourceId}/${group.title}" }) { _, group ->
-                    GroupItem(group, group.title == openGroup, onOpen, focusManager, null)
+                    GroupItem(group, group.title == highlighted, onFocus, onOpenNow, focusManager, null)
                 }
             }
         }
@@ -295,18 +312,22 @@ private fun GroupList(
 private fun GroupItem(
     group: io.github.hanryu27.openiptv.core.model.ChannelGroup,
     selected: Boolean,
-    onOpen: (String) -> Unit,
+    onFocus: (String) -> Unit,
+    onOpenNow: (String) -> Unit,
     focusManager: FocusManager,
     firstFocus: FocusRequester?,
 ) {
     ListItem(
         selected = selected,
-        onClick = { focusManager.moveFocus(FocusDirection.Right) },
+        onClick = {
+            onOpenNow(group.title)
+            focusManager.moveFocus(FocusDirection.Right)
+        },
         modifier =
             Modifier
                 .let { if (firstFocus != null) it.focusRequester(firstFocus) else it }
-                // El grupo enfocado es el abierto: se ven sus canales sin tener que pulsar OK.
-                .onFocusChanged { if (it.isFocused) onOpen(group.title) },
+                // El grupo enfocado se abre solo, sin pulsar OK, cuando el foco se detiene en él.
+                .onFocusChanged { if (it.isFocused) onFocus(group.title) },
         headlineContent = {
             Text(
                 groupDisplayName(group.title),
@@ -350,3 +371,6 @@ private fun ChannelList(
         }
     }
 }
+
+/** Lo que el foco tiene que quedarse en un grupo para que se carguen sus canales. */
+private const val GROUP_OPEN_DELAY_MS = 150L
