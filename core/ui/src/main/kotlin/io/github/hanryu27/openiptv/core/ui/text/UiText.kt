@@ -56,6 +56,7 @@ fun PlaybackFailure.message(): String =
             PlaybackFailure.LOCAL_NETWORK -> R.string.player_error_local_network
             PlaybackFailure.FORBIDDEN -> R.string.player_error_forbidden
             PlaybackFailure.NOT_FOUND -> R.string.player_error_not_found
+            PlaybackFailure.NO_STREAM -> R.string.player_error_no_stream
             PlaybackFailure.UNSUPPORTED_FORMAT -> R.string.player_error_unsupported
             PlaybackFailure.UNKNOWN -> R.string.player_error_unknown
         },

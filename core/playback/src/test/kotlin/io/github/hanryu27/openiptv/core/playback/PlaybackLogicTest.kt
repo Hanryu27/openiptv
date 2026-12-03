@@ -5,6 +5,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.source.UnrecognizedInputFormatException
 import io.github.hanryu27.openiptv.core.model.Channel
 import io.github.hanryu27.openiptv.core.model.LocalNetworkDeniedException
 import io.github.hanryu27.openiptv.core.model.PlaybackFailure
@@ -102,6 +103,20 @@ class PlaybackLogicTest {
             PlaybackFailure.UNKNOWN,
             FailureClassifier.classify(error(PlaybackException.ERROR_CODE_UNSPECIFIED)),
         )
+    }
+
+    @Test
+    fun `a stream no extractor recognizes is reported as no stream, not as an unsupported format`() {
+        // The server answers 200 but sends nothing (or an error page), so every extractor's sniff fails.
+        val error =
+            PlaybackException(
+                "Source error",
+                UnrecognizedInputFormatException("None of the available extractors", Uri.parse("http://h/1.ts")),
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+            )
+
+        assertEquals(PlaybackFailure.NO_STREAM, FailureClassifier.classify(error))
+        assertFalse(FailureClassifier.isRetryable(PlaybackFailure.NO_STREAM))
     }
 
     @Test

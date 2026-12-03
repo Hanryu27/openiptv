@@ -20,6 +20,7 @@
     <string name="player_error_network">Could not reach the channel. Check your connection.</string>
     <string name="player_error_forbidden">The server denied access to the channel (403).</string>
     <string name="player_error_not_found">The channel is no longer available on the server (404).</string>
+    <string name="player_error_no_stream">The server is not sending video for this channel. It may be down; try again later.</string>
     <string name="player_error_unsupported">This device cannot play this channel\'s format.</string>
     <string name="player_error_unknown">The channel could not be played.</string>
     <string name="editor_interval_off">Off</string>

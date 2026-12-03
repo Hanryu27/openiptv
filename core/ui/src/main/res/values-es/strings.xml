@@ -20,6 +20,7 @@
     <string name="player_error_network">No se puede conectar con el canal. Revisa tu conexión.</string>
     <string name="player_error_forbidden">El servidor rechazó el acceso al canal (403).</string>
     <string name="player_error_not_found">El canal ya no está disponible en el servidor (404).</string>
+    <string name="player_error_no_stream">El servidor no está enviando vídeo de este canal. Puede estar caído; prueba más tarde.</string>
     <string name="player_error_unsupported">Este dispositivo no puede reproducir el formato de este canal.</string>
     <string name="player_error_unknown">No se pudo reproducir el canal.</string>
     <string name="editor_interval_off">Desactivada</string>
